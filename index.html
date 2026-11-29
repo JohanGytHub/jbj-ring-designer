@@ -8798,7 +8798,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='40cd03c51502', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='c421912a8b60', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
@@ -9201,6 +9201,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     var h=document.getElementById('acc-body-summary'), s=S(); if(!h) return;
     var nb=on(); if(h.classList.contains('nb-rd')!==nb) h.classList.toggle('nb-rd',nb);
     paintBar(); if(!nb||!s) return;
+    if(window.__NB_S7__&&__NB_S7__.on()) return;
     try{ if(window.__V2_QUOTESTEP__) window.__V2_QUOTESTEP__.apply(); }catch(e){}
     var form=h.querySelector(':scope > .email-form'), rec=kid(h,'nb-receipt'); if(!form||!rec) return;
     var title=h.querySelector(':scope > .panel-title'), desc=h.querySelector(':scope > .panel-desc');
@@ -9289,7 +9290,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
 })();
 (function(){
   'use strict';
-  var KEY='nb-ring-design', VERS=1, DAY=864e5;
+  var KEY='nb-ring-design', VERS=1, DAY=2592e6;
   var H={ ready:false, busy:false, silent:0, timer:null, pending:false, need:false, touched:false, sent:false, restored:null, link:false, at:null, saveT:null, keepY:null, log:[],
     a:null, far:null, sig:null, stray:false, n:0, tapN:0, popN:0 };
   function st(){ try{ return (typeof state!=='undefined'&&state)?state:null; }catch(e){ return null; } }
@@ -9457,7 +9458,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     for(k=r+1;k<l.length;k++) if(l[k]<=far) want.push(l[k]);
     if(fwd<0||fwd===want.length) return;
     if(want.length){ for(k=0;k<want.length;k++){ d++; push(make(want[k],0,d)); } silentGo(-want.length); }
-    else if(cd>0) silentGo(-1);
+    else if(cd>(H.lo||0)) silentGo(-1);
   }
   function onPop(e){
     if(!H.ready) return;
