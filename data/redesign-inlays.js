@@ -2068,7 +2068,7 @@
     var w=pv.getBoundingClientRect().width, target=Math.round(Math.max(300,Math.min(innerWidth*0.3,480))), ov=Math.max(0,Math.round(w-target));
     if(de.style.getPropertyValue('--nb-s7-ov')!==ov+'px') de.style.setProperty('--nb-s7-ov',ov+'px');
     if(de.style.getPropertyValue('--nb-s7-pw')!==target+'px') de.style.setProperty('--nb-s7-pw',target+'px');
-    var cv=pv.querySelector('#ringPreview canvas'), cw=cv?cv.getBoundingClientRect().width:0, k=cw>0?Math.min(1,Math.round((target-40)/cw*100)/100):1;
+    var cv=pv.querySelector('#ringPreview canvas'), cw=cv?cv.offsetWidth:0, k=cw>0?Math.min(1,Math.round((target-40)/cw*100)/100):1;
     if(de.style.getPropertyValue('--nb-s7-sc')!==String(k)) de.style.setProperty('--nb-s7-sc',String(k));
   }
   function pic(){
