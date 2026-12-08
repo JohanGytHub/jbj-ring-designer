@@ -1457,6 +1457,8 @@
     try{ var mq=matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener?mq.addEventListener('change',th):mq.addListener(th); }catch(e){}
     try{ var R0=ringAudit.record; if(typeof R0==='function'&&!R0.__nbih){ var rw=function(t,n,p){ try{ if(t==='navigation'&&(n==='section_closed'||(n==='section_opened'&&p&&p.to!=='compose'))) clearMsg(); }catch(e){} return R0.apply(this,arguments); }; rw.__nbih=true; ringAudit.record=rw; } }catch(e){}
     taps();
+    var t0=Date.now(), wake=function(){ var c=col(); if(st.broken||!c||c.classList.contains('nb-ih-on')) return; if(on()){ try{ draw(null); }catch(x){ fail(x); } return; } if(Date.now()-t0<10000) setTimeout(wake,100); };
+    setTimeout(wake,0);
   }
   function clearMsg(){ st.msg=''; st.sr=''; if(st.msgEl){ st.msgEl.firstChild.textContent=''; st.msgEl.lastChild.textContent=''; } }
   function taps(){
