@@ -6408,7 +6408,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     }
   }
   var V2_PRECUT_LOCKED_STEPS=['sleeve','finish','summary'];
-  function v2RimListed(n){ var l=BUILDER.precut_rim_blocked_materials; return Array.isArray(l)&&l.indexOf(n)>=0; }
+  function v2RimListed(n){ var l=BUILDER.precut_rim_blocked_materials; return Array.isArray(l)&&l.indexOf(n)>=0||n!==state.baseMetal&&metalEdgeRuleOn()&&!isEdgeExempt(n); }
   function v2RimName(strips){ if(!v2IsPrecut()) return null; var a=v2ClosedStrips(strips||state.strips); if(!a.length) return null; return v2RimListed(a[0].material)?a[0].material:(v2RimListed(a[a.length-1].material)?a[a.length-1].material:null); }
   function v2RimMessage(n){ return '"'+n+'" cannot be the outside edge of a '+state.baseMetal+' ring. Choose another material for the outside edge.'; }
   window.__V2_RIM__={ listed:v2RimListed, name:v2RimName, message:v2RimMessage };
@@ -8325,7 +8325,9 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
       if(!ok) continue;
       if(!chans.length&&!(keepS||[]).length) out=[];
       s.ringWidth=Number(cd.bl.width); s.profile=cd.bl.profile; s.strips=out;
+      var ps=s.precutStyle; s.precutStyle='~'+c;
       var bad=null; try{ bad=validateProposedStrips(out.map(function(x){ return {material:x.material,width:x.width}; })); }catch(e){ bad=null; }
+      s.precutStyle=ps;
       if(bad){ s.ringWidth=keepW; s.profile=keepP; s.strips=keepS; continue; }
       var dropped=chans.filter(function(ch){ return cd.keep.indexOf(ch)<0; }).map(function(ch){ return ch.items.map(function(it){ return it.s.material; }).join(' + '); });
       var txt=plain(cd.bl)?'a plain band':out.map(function(x){ return x.width+'mm '+x.material; }).join(' · ');
@@ -8556,7 +8558,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     var o=cp(a);
     for(var k=c.g.length-1;k>=0;k--){ var g=c.g[k], gap=r2(g.w-g.sum); if(gap<=E()) continue;
       var q=-1; for(var j=g.s;j<g.e;j++) if(o[j].material===Q){ q=j; break; }
-      if(q>=0) o[q].width=r2(o[q].width+gap); else o.splice(hint>=g.s&&hint<g.e?hint+1:g.e,0,{ material:Q, width:gap }); }
+      if(q>=0) o[q].width=r2(o[q].width+gap); else o.splice(hint>=g.s&&hint<g.e?hint+(!hint||g.e<o.length):g.e,0,{ material:Q, width:gap }); }
     return o;
   }
   function stepOf(n){ var m=BUILDER.rules.width_increment_materials||{}, v=parseFloat(m[n]); return v>0?v:BUILDER.strip_width.step; }
