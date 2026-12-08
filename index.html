@@ -6408,9 +6408,9 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     }
   }
   var V2_PRECUT_LOCKED_STEPS=['sleeve','finish','summary'];
-  function v2RimListed(n){ var l=BUILDER.precut_rim_blocked_materials; return Array.isArray(l)&&l.indexOf(n)>=0||n!==state.baseMetal&&metalEdgeRuleOn()&&!isEdgeExempt(n); }
+  function v2RimListed(n){ var l=BUILDER.precut_rim_blocked_materials; return Array.isArray(l)&&l.indexOf(n)>=0||metalEdgeRuleOn()&&!isEdgeExempt(n); }
   function v2RimName(strips){ if(!v2IsPrecut()) return null; var a=v2ClosedStrips(strips||state.strips); if(!a.length) return null; return v2RimListed(a[0].material)?a[0].material:(v2RimListed(a[a.length-1].material)?a[a.length-1].material:null); }
-  function v2RimMessage(n){ return '"'+n+'" cannot be the outside edge of a '+state.baseMetal+' ring. Choose another material for the outside edge.'; }
+  function v2RimMessage(n){ return '"'+n+'" cannot be the outside edge of a '+state.baseMetal+' ring. Choose another material for the outside edge, or make it narrower.'; }
   window.__V2_RIM__={ listed:v2RimListed, name:v2RimName, message:v2RimMessage };
   function v2Choosing(){ return (state.strips||[]).some(function(s){ return s.material==='(choose)'; }); }
   function v2PrecutLocked(){ return v2IsPrecut() && (!v2MatchBlank(state.strips)||!!v2RimName()||(v2Choosing()&&!(window.__V2_CHANNELS__&&__V2_CHANNELS__.grow(1)))); }    
@@ -8558,7 +8558,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     var o=cp(a);
     for(var k=c.g.length-1;k>=0;k--){ var g=c.g[k], gap=r2(g.w-g.sum); if(gap<=E()) continue;
       var q=-1; for(var j=g.s;j<g.e;j++) if(o[j].material===Q){ q=j; break; }
-      if(q>=0) o[q].width=r2(o[q].width+gap); else o.splice(hint>=g.s&&hint<g.e?hint+(!hint||g.e<o.length):g.e,0,{ material:Q, width:gap }); }
+      if(q>=0) o[q].width=r2(o[q].width+gap); else o.splice(hint>=g.s&&hint<g.e?hint+(hint?hint<g.e-1||g.e<o.length||__V2_RIM__.listed(o[hint].material):!__V2_RIM__.listed(o[hint].material)):g.e,0,{ material:Q, width:gap }); }
     return o;
   }
   function stepOf(n){ var m=BUILDER.rules.width_increment_materials||{}, v=parseFloat(m[n]); return v>0?v:BUILDER.strip_width.step; }
@@ -8645,7 +8645,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     var mi=document.getElementById('addStripModalInner');
     if(mi) new MutationObserver(function(){ if(!document.body.classList.contains('nb-pch')) return; mi.querySelectorAll('.mat-card .name').forEach(function(n){ if(n.textContent.trim().split(' (min ')[0]===state.baseMetal) n.closest('.mat-card').style.display='none'; }); rimCards(mi); }).observe(mi,{ childList:true, subtree:true });
     function rimSlot(){ return !!window.__V2_RIM__&&ed>=0&&(ed===0||ed===state.strips.length-1); }
-    function rimCards(m){ if(!rimSlot()) return; m.querySelectorAll('.mat-card:not(.nb-rim-off)').forEach(function(c){ var n=c.querySelector('.name'); if(!n) return; var nm=n.textContent.trim(), k=nm.lastIndexOf(' ('); if(!__V2_RIM__.listed(nm)&&k>0) nm=nm.slice(0,k); if(!__V2_RIM__.listed(nm)) return; c.classList.add('nb-rim-off','disabled'); c.classList.remove('selected'); c.setAttribute('data-nb-rim',nm); n.textContent=nm+' (not on the outside edge)'; }); }
+    function rimCards(m){ if(!rimSlot()) return; m.querySelectorAll('.mat-card:not(.nb-rim-off)').forEach(function(c){ var n=c.querySelector('.name'); if(!n) return; var nm=n.textContent.trim(), k=nm.lastIndexOf(' ('); if(!__V2_RIM__.listed(nm)&&k>0) nm=nm.slice(0,k); if(!__V2_RIM__.listed(nm)||minOf(nm)<state.strips[ed].width-E()) return; c.classList.add('nb-rim-off','disabled'); c.classList.remove('selected'); c.setAttribute('data-nb-rim',nm); n.textContent=nm+' (not on the outside edge)'; }); }
     if(mi) mi.addEventListener('click',function(e){ var c=e.target.closest&&e.target.closest('.mat-card.nb-rim-off'); if(!c) return; stop(e); say(__V2_RIM__.message(c.getAttribute('data-nb-rim'))); },true);
     h.addEventListener('click',function(e){
       if(!document.body.classList.contains('nb-pch')||!e.target.closest) return;
@@ -8800,7 +8800,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='2e2b41678e9f', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='8a48c7307e75', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
