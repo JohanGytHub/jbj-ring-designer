@@ -889,7 +889,7 @@
   }
   function drag(c,k,xMm){
     var L=c.L, it=L.items[k]; if(!it) return no('missing','');
-    if(c.blank) return no('blank',text('blank_fixed',{base:L.base}),{over:(q(xMm)-it.x)/Q});
+    if(c.blank) return blankDrag(c,k,xMm);
     var want=q(xMm), lo=k?L.items[k-1].x+L.items[k-1].w:0, hi=(L.items[k+1]?L.items[k+1].x:L.W)-it.w, xs=[];
     for(var x=lo;x<=hi;x++) xs.push(x);
     xs.sort(function(a,b){ return Math.abs(a-want)-Math.abs(b-want)||Math.abs(a-it.x)-Math.abs(b-it.x); });
@@ -913,27 +913,36 @@
     var L=parse(merge(list),c.L.base,c.L.W)||c.L;
     return { ok:true, model:model(L,e,true), sel:Math.min(k,L.items.length-1), line:line||'', strips:list, sig:c.sig, rule:e||null };
   }
+  function blankPlace(c,k,xq){
+    var B=c.L.base, cells=[], mats={}, n=-1, me=null;
+    c.strips.forEach(function(s){ var tag; if(s.material===B) tag='B'; else { n++; tag=s.material===CH?'?'+n:'i'+n; mats[tag]=s.material; if(n===k) me=tag; }
+      for(var z=q(s.width);z>0;z--) cells.push(tag); });
+    if(!me||me.charAt(0)!=='i') return no('blank',text('blank_fixed',{base:B}));
+    var w=0; cells.forEach(function(t,i){ if(t===me){ cells[i]='?'; w++; } else if(t.charAt(0)==='?') cells[i]='?'; });
+    if(xq<0||xq+w>cells.length) return no('edge','');
+    for(var i=xq;i<xq+w;i++) if(cells[i]!=='?') return no('missing','');
+    for(i=xq;i<xq+w;i++) cells[i]=me;
+    var list=[], last=null, kk=-1, cnt=-1;
+    cells.forEach(function(t){ if(t!==last){ list.push({material:t==='B'?B:t==='?'?CH:mats[t],width:0}); if(t!=='B'){ cnt++; if(t===me) kk=cnt; } last=t; } list[list.length-1].width+=1/Q; });
+    list.forEach(function(s){ s.width=Math.round(s.width*100)/100; });
+    var r=blankDone(c,list,kk,''); if(r.ok){ r.blank=true; r.x=xq/Q; } return r;
+  }
+  function blankX(c,k){ var x=0, n=-1; for(var i=0;i<c.strips.length;i++){ var s=c.strips[i]; if(s.material!==c.L.base){ n++; if(n===k) return q(x); } x+=s.width; } return -1; }
   function blankMove(c,k,d){
-    var B=c.L.base, si=blankIx(c,k), a=c.strips.map(function(s){ return {material:s.material,width:s.width}; }), me=a[si];
-    if(si<0) return no('missing','');
-    if(me.material===CH) return no('blank',text('blank_fixed',{base:B}));
-    var n=si+d, r0=null;
-    if(a[n]&&a[n].material!==B){ var sw=a.slice(); sw[si]=a[n]; sw[n]=me; r0=blankDone(c,sw,k+d,''); if(r0.ok) return r0;
-      n=si+d; while(a[n]&&a[n].material!==B) n+=d; }
-    {
-      var j=n; while(a[j]&&a[j].material===B) j+=d;
-      if(j===n||!a[j]) return r0||no('blank',text('blank_fixed',{base:B}));
-      var run=[]; for(var x=j;a[x]&&a[x].material!==B;x+=d) run.push(x);
-      var tq=-1; for(var r=0;r<run.length;r++){ var y=run[r]; if(a[y].material===CH&&a[y].width>=me.width-1e-6){ tq=y; break; } }
-      if(tq<0) return r0||no('blank',text('blank_fixed',{base:B}));
-      var rest=Math.round((a[tq].width-me.width)*100)/100, put=[me]; if(rest>0.001){ if(d>0) put.push({material:CH,width:rest}); else put.unshift({material:CH,width:rest}); }
-      a[si]={material:CH,width:me.width};
-      a.splice.apply(a,[tq,1].concat(put));
-    }
-    var at=0; for(var z=0;a[z]!==me;z++) at+=a[z].width;
-    a=merge(a);
-    var kk=-1, cnt=-1, p=0; a.forEach(function(s){ if(s.material!==B){ cnt++; if(Math.abs(p-at)<1e-6&&s.material===me.material) kk=cnt; } p+=s.width; });
-    return blankDone(c,a,kk<0?k:kk,'');
+    var x0=blankX(c,k), why=null; if(x0<0) return no('missing','');
+    if(c.strips[blankIx(c,k)].material===CH) return no('blank',text('blank_fixed',{base:c.L.base}));
+    for(var x=x0+d;x>=0&&x<=q(c.L.W);x+=d){ var r=blankPlace(c,k,x); if(r.ok) return r; if(!why&&r.code==='rule'&&r.reason) why=r; }
+    return why||no('edge',text('cant_move'));
+  }
+  function blankDrag(c,k,xMm){
+    var x0=blankX(c,k), want=q(xMm), W=q(c.L.W), xs=[]; if(x0<0) return no('missing','');
+    for(var x=0;x<=W;x++) xs.push(x);
+    xs.sort(function(a,b){ return Math.abs(a-want)-Math.abs(b-want)||Math.abs(a-x0)-Math.abs(b-x0); });
+    var why=null;
+    var over=(want-x0)/Q;
+    for(var i=0;i<xs.length;i++){ var r=blankPlace(c,k,xs[i]); if(r.ok){ r.over=xs[i]===x0?over:0; return r; } if(!why&&r.code==='rule'&&r.reason) why=r; if(r.code==='blank') break; }
+    if(why){ why.over=over; return why; }
+    return no('blank',text('blank_fixed',{base:c.L.base}),{over:over});
   }
   function swap(c,k,j){
     var L=c.L; if(!L.items[k]||!L.items[j]||Math.abs(k-j)!==1) return no('missing','');
@@ -1383,11 +1392,12 @@
     var d=st.drag; if(!d||e.pointerId!==d.id) return;
     var dx=e.clientX-d.x0;
     if(!d.on){ if(Math.abs(dx)<TH) return; d.on=true; st.ms=null; d.R.msp=-1; core.sel=d.k; say(''); d.els[d.k].classList.add('nb-ih-drag'); }
-    var want=d.mm0+dx/d.ppm, r=virt(d,function(){ return core.act.drag(d.k,want); });
+    var want=d.mm0+dx/d.ppm, k0=d.bk!=null?d.bk:d.k, r=virt(d,function(){ return core.act.drag(k0,want); });
     if(r.ok){ d.last=r; d.model=r.model; if(!d.pushed) d.sig0=r.sig; }
+    if(r.ok&&r.blank){ if(d.bk==null) d.bk=d.k; d.k=r.sel; d.els=rebuild(d,r.model); d.els.forEach(function(b,i){ b.classList.toggle('nb-ih-drag',i===d.k); }); }
     var over=r.over||0;
     if(over){ var p=virt(d,function(){ return core.act.push(d.k,over); });
-      if(p.ok){ var j=p.sel, A=d.els; if(!d.pushed) d.sig0=p.sig; d.pushed=true;
+      if(p.ok){ var j=p.sel, A=d.els; if(!d.pushed) d.sig0=p.sig; d.pushed=true; d.bk=null;
         if(p.model.inlays.length===A.length&&A[j]){ var t=A[d.k]; A[d.k]=A[j]; A[j]=t; } else { d.els=A=rebuild(d,p.model); }
         A.forEach(function(b,i){ b.classList.toggle('nb-ih-drag',i===j); });
         d.cur=p.strips.map(function(x){ return {material:x.material,width:x.width}; }); d.k=j; d.last=p; d.model=p.model; d.mm0=p.model.inlays[j].x; d.x0=e.clientX; d.why=null;
