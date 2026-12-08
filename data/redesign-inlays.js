@@ -2805,6 +2805,21 @@ void 'nb-s7-p3b-369w1';
     if(typeof n==='string'&&n.indexOf(BOTH)===0){ n=n.slice(BOTH.length); return '"'+n+'" cannot be the outside edge of a '+state.baseMetal+' ring. Put a metal or meteorite on each edge first, then add "'+n+'" between them.'; }
     return msg0.apply(this,arguments);
   };
+  var V0=window.validateProposedStrips;
+  if(typeof V0==='function') window.validateProposedStrips=validateProposedStrips=function(a){
+    try{
+      var bl=state.precutStyle!=null&&((BUILDER.rules.precut_blanks||{})[state.baseMetal]||[]).length;
+      if(bl&&Array.isArray(a)&&!a.some(function(x){ return x&&x.material===Q; })){
+        var used=a.reduce(function(t,x){ return t+(Number(x&&x.width)||0); },0), free=Math.round((state.ringWidth-used)*100)/100;
+        if(free>eps()) for(var i=0;i<a.length-1;i++){ var m=a[i]&&a[i].material;
+          if(m&&m!==state.baseMetal&&a[i+1]&&a[i+1].material===m){
+            var t=a.map(function(x){ return { material:x.material, width:x.width }; }); t.splice(i+1,0,{ material:Q, width:free });
+            if(!V0.call(this,t)) a.splice(i+1,0,{ material:Q, width:free });
+            break; } }
+      }
+    }catch(e){}
+    return V0.apply(this,arguments);
+  };
   R.__nbGap=1;
 })();
 (function(){
