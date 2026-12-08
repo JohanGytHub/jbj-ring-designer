@@ -2792,7 +2792,7 @@ void 'nb-s7-p3b-369w1';
   }
   var name0=R.name, msg0=R.message;
   R.name=function(f){
-    var n=name0.apply(this,arguments); if(!f||!f.length) return n;
+    wrapSplit(); var n=name0.apply(this,arguments); if(!f||!f.length) return n;
     var a=f[0], z=f[f.length-1];
     if(n){ var other=(a&&a.material===n)?z:a, one=!f.some(function(x){ return x&&x.material===state.baseMetal; });
       return one&&other&&(other.material===Q||f.length===1)?BOTH+n:n; }
@@ -2805,8 +2805,8 @@ void 'nb-s7-p3b-369w1';
     if(typeof n==='string'&&n.indexOf(BOTH)===0){ n=n.slice(BOTH.length); return '"'+n+'" cannot be the outside edge of a '+state.baseMetal+' ring. Put a metal or meteorite on each edge first, then add "'+n+'" between them.'; }
     return msg0.apply(this,arguments);
   };
-  var V0=window.validateProposedStrips;
-  if(typeof V0==='function') window.validateProposedStrips=validateProposedStrips=function(a){
+  function wrapSplit(){ var V0=window.validateProposedStrips; if(typeof V0!=='function'||V0.__nbSplit) return;
+  var f=function(a){
     try{
       var bl=state.precutStyle!=null&&((BUILDER.rules.precut_blanks||{})[state.baseMetal]||[]).length;
       if(bl&&Array.isArray(a)&&!a.some(function(x){ return x&&x.material===Q; })){
@@ -2820,6 +2820,8 @@ void 'nb-s7-p3b-369w1';
     }catch(e){}
     return V0.apply(this,arguments);
   };
+  f.__nbSplit=1; window.validateProposedStrips=validateProposedStrips=f; }
+  wrapSplit(); var t0=Date.now(), tick=setInterval(function(){ wrapSplit(); if(Date.now()-t0>60000) clearInterval(tick); },250);
   R.__nbGap=1;
 })();
 (function(){
