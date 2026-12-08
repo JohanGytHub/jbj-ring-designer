@@ -2839,7 +2839,7 @@ void 'nb-s7-p3b-369w1';
       try{ ringAudit.record('navigation','new_design',{}); }catch(e){}
       var N=window.__V2_NEW_DESIGN__;
       if(N){ N.leaving=true; try{ var f=new URL(N.freshUrl()); f.searchParams.delete('ps'); f.searchParams.delete('sb'); N.go(f.toString()); return; }catch(e){} }
-      try{ var u=new URL(location.href); ['design','su','sg','ps','sb'].forEach(function(k){ u.searchParams.delete(k); }); u.hash=''; try{ localStorage.removeItem('nb-ring-design'); }catch(x){} location.replace(u.toString()); }catch(e){}
+      try{ var u=new URL(location.href); ['design','su','sg','ps','sb','step'].forEach(function(k){ u.searchParams.delete(k); }); u.hash=''; try{ localStorage.removeItem('nb-ring-design'); }catch(x){} location.replace(u.toString()); }catch(e){}
     }
     function warn(){
       if(S.shown||document.getElementById('nbPsoAsk')) return;
