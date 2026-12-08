@@ -876,7 +876,7 @@
 
   function move(c,k,dir){
     var L=c.L, it=L.items[k]; if(!it) return no('missing','');
-    if(c.blank) return no('blank',text('blank_fixed',{base:L.base}));
+    if(c.blank) return blankMove(c,k,dir<0?-1:1);
     dir=dir<0?-1:1;
     var lo=k?L.items[k-1].x+L.items[k-1].w:0, hi=(L.items[k+1]?L.items[k+1].x:L.W)-it.w, cands=[];
     for(var x=it.x+dir;x>=lo&&x<=hi;x+=dir) cands.push(with1(L,k,x));
@@ -913,10 +913,32 @@
     var L=parse(merge(list),c.L.base,c.L.W)||c.L;
     return { ok:true, model:model(L,e,true), sel:Math.min(k,L.items.length-1), line:line||'', strips:list, sig:c.sig, rule:e||null };
   }
+  function blankMove(c,k,d){
+    var B=c.L.base, si=blankIx(c,k), a=c.strips.map(function(s){ return {material:s.material,width:s.width}; }), me=a[si];
+    if(si<0) return no('missing','');
+    if(me.material===CH) return no('blank',text('blank_fixed',{base:B}));
+    var n=si+d, r0=null;
+    if(a[n]&&a[n].material!==B){ var sw=a.slice(); sw[si]=a[n]; sw[n]=me; r0=blankDone(c,sw,k+d,''); if(r0.ok) return r0;
+      n=si+d; while(a[n]&&a[n].material!==B) n+=d; }
+    {
+      var j=n; while(a[j]&&a[j].material===B) j+=d;
+      if(j===n||!a[j]) return r0||no('blank',text('blank_fixed',{base:B}));
+      var run=[]; for(var x=j;a[x]&&a[x].material!==B;x+=d) run.push(x);
+      var tq=-1; for(var r=0;r<run.length;r++){ var y=run[r]; if(a[y].material===CH&&a[y].width>=me.width-1e-6){ tq=y; break; } }
+      if(tq<0) return r0||no('blank',text('blank_fixed',{base:B}));
+      var rest=Math.round((a[tq].width-me.width)*100)/100, put=[me]; if(rest>0.001){ if(d>0) put.push({material:CH,width:rest}); else put.unshift({material:CH,width:rest}); }
+      a[si]={material:CH,width:me.width};
+      a.splice.apply(a,[tq,1].concat(put));
+    }
+    var at=0; for(var z=0;a[z]!==me;z++) at+=a[z].width;
+    a=merge(a);
+    var kk=-1, cnt=-1, p=0; a.forEach(function(s){ if(s.material!==B){ cnt++; if(Math.abs(p-at)<1e-6&&s.material===me.material) kk=cnt; } p+=s.width; });
+    return blankDone(c,a,kk<0?k:kk,'');
+  }
   function swap(c,k,j){
     var L=c.L; if(!L.items[k]||!L.items[j]||Math.abs(k-j)!==1) return no('missing','');
     var line=text('swapped',{material:L.items[k].mat,inlays:L.items[j].mat});
-    if(noQ(c,k)||noQ(c,j)) return pickFirst();
+    if(!c.blank&&(noQ(c,k)||noQ(c,j))) return pickFirst();
     if(c.blank){ var si=blankIx(c,k), sj=blankIx(c,j); if(si<0||Math.abs(si-sj)!==1) return no('blank',text('blank_fixed',{base:L.base}));
       var a=c.strips.map(function(s){ return {material:s.material,width:s.width}; }), t=a[si]; a[si]=a[sj]; a[sj]=t; return blankDone(c,a,j,line); }
     var lo=Math.min(k,j), r=swapL(c,lo,lo+1);
@@ -1233,6 +1255,7 @@
   function picked(r){ if(!r||!r.ok) return; var u=UQ(); if(r.at!=null&&st.msOpen&&u&&u.length) msU.set(u[u.length-1],st.msOpen); st.msOpen=null; st.ms=null;
     if(typeof r.sel==='number') core.sel=r.sel; say(r.line||''); mark(); paint(); }
   function pick(k){
+    if(k==null){ var m0=core.model(); if(m0&&m0.blank&&core.sel>=0&&m0.inlays[core.sel]&&m0.inlays[core.sel].mat===CH) k=core.sel; }
     var P=NS.picker, r=null, g=k==null?msFind(core.model()):-1;
     st.msOpen=g>=0?st.ms:null;
     try{ r=k!=null?P.openChange(k,picked):g>=0?P.openAdd(picked,g):P.openAdd(picked); }catch(e){ if(window.console) console.error('inlay handling picker:',e); }
