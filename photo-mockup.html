@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KPcpnw2LUdpx+CHJBmb+6vqoDmypCNnuE7FX2ZmIPxw='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>JBJ Photo Mockup</title>
+<!-- 2026-12-09 PHOTO-MOCKUP (package B, contract claude\photo-mockup-design-2026-12-09.md section 4 + AMENDMENTS 1 and 2): the staff page behind the
+     "Photo mockup" link of the staff email. One self-contained page: no outside script, style or font; one inline script whose sha256 is in the
+     meta CSP above (the CSP test checks it; after ANY change of the script run the hash again) and in site-prod-new\_headers. The link opens it as
+     photo-mockup.html#m=<mid>&x=<x>&s=<s> (fragment only: never sent to a server by the browser). The page asks the quote worker to make
+     (or fetch) the picture and shows it. It holds no customer name, email or location: the worker never sends them. Every text from the worker is
+     put on screen with textContent, never as HTML. Linked from no page. -->
+<style>
+/* 2026-12-09 PHOTO-MOCKUP: the staff pages' dark navy + gold look; phone first */
+:root{--bg:#141a33;--card:#1c2547;--card2:#222d57;--line:#46537f;--text:#f3f4f8;--muted:#c9cede;--gold:#f0c14b;--ink:#141a33;--bad:#ffb4b4;--badbg:#4a1c1c;--focus:#7fd0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#141a33;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;padding:12px 16px 40px;max-width:900px;margin:0 auto;overflow-wrap:anywhere}
+h1{color:var(--gold);font-size:1.35rem;line-height:1.25}
+.nb-pmk-sub{color:var(--muted);font-size:.95rem;margin-top:2px;min-height:1.4em}
+.nb-pmk-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.nb-pmk-main{font-size:1.05rem}
+.nb-pmk-note{color:var(--muted);font-size:.95rem;margin-top:8px}
+.nb-pmk-bar{height:10px;border-radius:5px;background:linear-gradient(rgba(240,193,75,.28),rgba(240,193,75,.28)),var(--card2);border:1px solid var(--line);overflow:hidden;margin:14px 0 8px;position:relative}
+.nb-pmk-bar i{position:absolute;top:0;bottom:0;width:35%;background:var(--gold);border-radius:5px;animation:nbpmkslide 1.6s ease-in-out infinite}
+@keyframes nbpmkslide{0%{left:-35%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.nb-pmk-bar i{animation:none;left:0;width:100%;opacity:.5}}
+.nb-pmk-time{font-variant-numeric:tabular-nums;color:var(--muted)}
+.nb-pmk-pic{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--card2);margin:10px 0 0}
+.nb-pmk-picbox{min-height:80px}
+.nb-pmk-meta{color:var(--muted);margin-top:10px}
+.nb-pmk-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.nb-pmk-btn{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:var(--ink);cursor:pointer}
+.nb-pmk-btn.nb-pmk-alt{background:transparent;color:var(--gold)}
+.nb-pmk-btn:focus-visible,.nb-pmk-num:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.nb-pmk-btn[disabled]{opacity:.55;cursor:default}
+.nb-pmk-lbl{color:var(--muted)}
+.nb-pmk-num{font:inherit;min-width:44px;min-height:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
+.nb-pmk-num[aria-current="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700}
+.nb-pmk-err{background:var(--badbg);border-color:#a54a4a;color:var(--bad)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
+.nb-pmk-sent{white-space:pre-wrap;font:.9rem/1.45 ui-monospace,Consolas,monospace;padding:0 14px 14px;color:var(--muted);overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (min-width:700px){body{padding-top:24px}}
+</style>
+</head>
+<body>
+<h1>Photo mockup</h1>
+<p class="nb-pmk-sub" id="quoteLine" data-nb-pmk="quote"></p>
+
+<section class="nb-pmk-card" id="wait" data-nb-pmk="waiting" role="status" aria-live="polite" hidden>
+  <p class="nb-pmk-main" id="waitMain"></p>
+  <div class="nb-pmk-bar" aria-hidden="true"><i></i></div>
+  <p class="nb-pmk-time" id="waitTime" data-nb-pmk="timer"></p>
+  <p class="nb-pmk-note" id="waitSlow" data-nb-pmk="slow" hidden></p>
+</section>
+
+<section class="nb-pmk-card nb-pmk-err" id="err" data-nb-pmk="error" role="alert" hidden>
+  <p class="nb-pmk-main" id="errText"></p>
+  <div class="nb-pmk-row"><button type="button" class="nb-pmk-btn" id="errBtn" hidden></button></div>
+</section>
+
+<section id="done" data-nb-pmk="done" hidden>
+  <div class="nb-pmk-card">
+    <p class="nb-pmk-meta" id="doneMeta" data-nb-pmk="meta" style="margin-top:0"></p>
+    <div class="nb-pmk-picbox">
+      <p class="nb-pmk-note" id="picNote" data-nb-pmk="picnote" role="status" hidden></p>
+      <div class="nb-pmk-row" id="picRow" hidden><button type="button" class="nb-pmk-btn" id="picBtn" data-nb-pmk="picretry">Try again</button></div>
+      <img class="nb-pmk-pic" id="pic" data-nb-pmk="picture" alt="Photo mockup of the ring" hidden>
+    </div>
+    <p class="nb-pmk-note" id="dlNote" data-nb-pmk="dlnote" role="status" hidden></p>
+    <div class="nb-pmk-row">
+      <button type="button" class="nb-pmk-btn" id="againBtn" data-nb-pmk="again">Make another</button>
+      <button type="button" class="nb-pmk-btn nb-pmk-alt" id="dlBtn" data-nb-pmk="download">Download</button>
+    </div>
+    <div class="nb-pmk-row" id="earlier" data-nb-pmk="earlier" hidden>
+      <span class="nb-pmk-lbl">Earlier pictures:</span><span id="earlierNums" class="nb-pmk-row" style="margin-top:0"></span>
+    </div>
+    <details id="sentBox" data-nb-pmk="sent" hidden>
+      <summary>What was sent to OpenAI</summary>
+      <div class="nb-pmk-sent" id="sentText"></div>
+    </details>
+  </div>
+</section>
+
+<script>
+/* 2026-12-09 PHOTO-MOCKUP: the one inline script (hash in the meta CSP and in _headers). */
+(function () {
+  'use strict';
+  // the API is chosen ONLY from this page's own address (contract section 4)
+  var LIVE_API = 'https://designer-api.jewelrybyjohan.com';
+  var TEST_API = 'https://jbj-ring-quote-test.johan-475.workers.dev';
+  var TIMEOUT_S = 180;                       // the worker's OPENAI_TIMEOUT_SECONDS (amendment 2)
+  var GIVE_UP_MS = (TIMEOUT_S + 30) * 1000;  // re-ask at most this long
+  var POLL_MS = 5000, SLOW_MS = 90000, PIC_RETRY_MS = 5000, PIC_RETRY_TOTAL_MS = 60000;
+  var TXT = {
+    wait: 'Making the photo mockup… about 30 to 60 seconds. Keep this page open.',
+    auto: 'The automatic picture is being made. It appears here when ready (about 1 to 3 minutes).',
+    slow: 'Still working; OpenAI is slow right now.',
+    notstaff: 'This page only works from the staff email link.',
+    picLate: 'The picture is not ready yet. Press Try again.',
+    dlFail: 'The picture could not be downloaded. Press Download again.',
+    bad_link: 'This link is not valid. Open the link from the staff email again.',
+    link_expired: 'This link has expired (photo mockups are kept 90 days).',
+    quote_not_found: 'This quote\x27s ring details are no longer stored, so no picture can be made.',
+    photo_mockup_off: 'Photo mockups are switched off. Ask Johan.',
+    key_missing: 'Photo mockups are not set up (no OpenAI key). Ask Johan.',
+    key_rejected: 'OpenAI did not accept the key. Ask Johan to check the OpenAI account.',
+    refused: 'OpenAI refused to draw this ring. Press Make another, or change the instruction sentence on the staff page.',
+    openai_busy: 'OpenAI is busy. Wait a minute and press Try again.',
+    timeout: 'OpenAI did not finish in time. Press Try again (this counts toward today\x27s limit).',
+    openai_error: 'OpenAI had a problem making the picture. Press Try again.',
+    guard_unavailable: 'The limit counter is not reachable, so no picture is made. Try again in a minute.',
+    kv_error: 'The picture could not be saved. Press Try again.',
+    too_many_requests: 'Too many tries in a short time. Wait a minute and press Try again.',
+    bad_request: 'This link is not valid. Open the link from the staff email again.',
+    body_too_large: 'This link is not valid. Open the link from the staff email again.',
+    unknown: 'Something went wrong. Press Try again.',
+    net: 'No connection. Check the internet and press Try again.'
+  };
+  // 2026-12-09 PHOTO-MOCKUP: the two limit sentences carry a number (the answer's cap); without it the number is left out, never guessed
+  function limitText(code, cap) {
+    if (code === 'daily_limit') return cap ? 'Today\x27s limit of ' + cap + ' photo mockups is reached. Try again tomorrow.' : 'Today\x27s limit of photo mockups is reached. Try again tomorrow.';
+    return cap ? 'This quote already has ' + cap + ' pictures, the most allowed.' : 'This quote already has the most pictures allowed.';
+  }
+  // buttons by code: 'again' = Try again (asks the same question), 'another' = Make another, none = no button
+  var BTN = { openai_busy: 'again', timeout: 'again', openai_error: 'again', guard_unavailable: 'again', kv_error: 'again', too_many_requests: 'again', unknown: 'again', net: 'again', refused: 'another' };
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, t) { $(id).textContent = t; }
+  function show(id, on) { $(id).hidden = !on; }
+
+  // ---- everything the page knows about the worker's answers sits in these small readers (one place to adjust) ----
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function str(v) { return typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''); }
+  function readOk(b) { var n = num(b.n); return { n: n, count: num(b.count) || n, quoteId: str(b.quoteId), used: num(b.usedToday), cap: num(b.capDay), sent: str(b.sent) }; }
+  function readCode(b) { return str(b.error || b.code); }
+  function readCap(b) { return num(b.cap || b.capDay || b.capQuote || b.limit || b.max); }
+  function readAuto(b) { var s = str(b.state || b.status); return b.auto === true || s === 'queued' || s === 'running'; }
+  function bodyOf(L, again) { return { m: L.m, x: /^\d+$/.test(L.x) ? Number(L.x) : L.x, s: L.s, again: !!again }; }
+  function classify(r) {
+    if (r.net) return { k: 'net' };
+    var b = r.body || {};
+    if (r.status === 200 && b.n != null && num(b.n) > 0) return { k: 'ok', v: readOk(b) };
+    if (r.status === 202 || (r.status === 200 && readAuto(b) && b.n == null)) return { k: 'busy', auto: readAuto(b) };
+    var code = readCode(b);
+    if (!Object.prototype.hasOwnProperty.call(TXT, code) && code !== 'daily_limit' && code !== 'quote_limit') {
+      if (r.status === 403) code = 'bad_link'; else if (r.status === 410) code = 'link_expired'; else code = 'unknown';
+    }
+    return { k: 'err', code: code, cap: readCap(b) };
+  }
+
+  // ---- the link ----
+  function parseLink() {
+    var q = {}; String(location.hash || '').replace(/^#/, '').split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) q[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1)); });
+    if (!/^[0-9a-f]{32}$/.test(q.m || '') || !/^\d{1,16}$/.test(q.x || '') || !/^[0-9a-f]{64}$/.test(q.s || '')) return null;
+    return { m: q.m, x: q.x, s: q.s };
+  }
+  function apiBase() {
+    var h = location.hostname;
+    if (location.protocol === 'https:' && h === 'designer.jewelrybyjohan.com') return LIVE_API;
+    if (location.protocol === 'https:' && h === 'johangythub.github.io' && /^\/jbj-ring-designer\//.test(location.pathname)) return TEST_API;
+    return '';
+  }
+  var API = apiBase(), L = null;
+
+  function fail(t) { hideAll(); setText('errText', t); show('errBtn', false); show('err', true); }
+  function hideAll() { show('wait', false); show('err', false); show('done', false); }
+
+  var wake = null;
+  function lockOn() { try { if (navigator.wakeLock && navigator.wakeLock.request && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; w.addEventListener && w.addEventListener('release', function () { wake = null; }); }, function () {}); } catch (e) {} }
+  function lockOff() { try { if (wake) { wake.release(); } } catch (e) {} wake = null; }
+
+  // ---- calls ----
+  function callMake(again) {
+    return fetch(API + '/photo-mockup/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyOf(L, again)), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.text().then(function (t) { var b = null; try { b = JSON.parse(t); } catch (e) {} return { status: r.status, body: b && typeof b === 'object' ? b : {} }; }); }, function () { return { net: true }; });
+  }
+  function picUrl(n) { return API + '/photo-mockup/picture/' + L.m + '/' + n + '?x=' + encodeURIComponent(L.x) + '&s=' + encodeURIComponent(L.s); }
+
+  // ---- the run: one ask, then re-asks every 5 s once the worker says busy (or after the tab was hidden), until timeout + 30 s ----
+  var run = 0, S = null;
+  function stopTimers() { if (S) { clearInterval(S.tick); clearInterval(S.poll); S.settled = true; } lockOff(); }
+  function start(again) {
+    stopTimers();
+    var my = ++run;
+    S = { my: my, t0: Date.now(), polling: false, inflight: false, settled: false, pending: false, tick: 0, poll: 0 };
+    hideAll(); show('wait', true);
+    setText('waitMain', TXT.wait); show('waitSlow', false); setText('waitTime', 'Waiting 0:00');
+    lockOn();
+    S.tick = setInterval(tick, 1000);
+    S.poll = setInterval(pollTick, POLL_MS);
+    callMake(again).then(function (r) { if (my !== run || S.settled) return; handle(classify(r)); });
+  }
+  // a re-ask (again:false) while the first call is still open: the worker answers 202 while the picture is being made, 200 when it exists
+  function reask() {
+    if (!S || S.settled || S.inflight) return;
+    var my = S.my; S.inflight = true;
+    callMake(false).then(function (r) { if (my !== run || S.settled) return; S.inflight = false; handle(classify(r)); });
+  }
+  function handle(c) {
+    if (c.k === 'ok') { stopTimers(); showDone(c.v); return; }
+    if (c.k === 'busy') { S.polling = true; S.pending = false; setText('waitMain', c.auto ? TXT.auto : TXT.wait); return; }
+    if (c.k === 'net' && document.hidden) { S.pending = true; return; }   // a hidden phone tab loses its connection: ask again when it is back
+    stopTimers();
+    var code = c.k === 'net' ? 'net' : c.code;
+    showError(code, c.cap || 0);
+  }
+  function tick() {
+    if (!S || S.settled) return;
+    var ms = Date.now() - S.t0, s = Math.floor(ms / 1000);
+    setText('waitTime', 'Waiting ' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60));
+    if (ms >= SLOW_MS) { setText('waitSlow', TXT.slow); show('waitSlow', true); }
+    if (ms >= GIVE_UP_MS) { stopTimers(); showError('timeout', 0); }
+  }
+  function pollTick() { if (S && !S.settled && S.polling && !document.hidden) reask(); }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !S || S.settled) return;
+    lockOn(); S.polling = true; reask();
+  });
+
+  function showError(code, cap) {
+    hideAll();
+    var t = (code === 'daily_limit' || code === 'quote_limit') ? limitText(code, cap) : (TXT[code] || TXT.openai_error);
+    setText('errText', t);
+    var kind = BTN[code], b = $('errBtn');
+    b.hidden = !kind; b.textContent = kind === 'another' ? 'Make another' : 'Try again'; b.dataset.nbPmk = kind || '';
+    b.onclick = kind ? function () { start(kind === 'another'); } : null;
+    show('err', true);
+    if (kind) b.focus && b.focus();
+  }
+
+  // ---- the picture ----
+  var D = null, picTimer = 0;
+  function showDone(v) {
+    D = v; hideAll(); show('done', true);
+    setText('quoteLine', v.quoteId ? 'Quote ' + v.quoteId : '');
+    renderPicture(v.n);
+    var sb = $('sentBox'); setText('sentText', v.sent); sb.hidden = !v.sent;
+    $('againBtn').disabled = false;
+  }
+  function renderPicture(n) {
+    clearTimeout(picTimer);
+    D.cur = n;
+    var meta = 'Picture ' + n + ' of ' + D.count;
+    if (D.cap) meta += ' · ' + D.used + ' of ' + D.cap + ' used today';
+    setText('doneMeta', meta);
+    var box = $('earlierNums'); box.textContent = '';
+    for (var k = 1; k <= D.count; k++) (function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'nb-pmk-num'; b.textContent = String(k); b.setAttribute('data-nb-pmk', 'num'); b.setAttribute('aria-label', 'Picture ' + k);
+      if (k === n) b.setAttribute('aria-current', 'true');
+      b.onclick = function () { renderPicture(k); };
+      box.appendChild(b);
+    })(k);
+    show('earlier', D.count > 1);
+    loadPicture(n, Date.now(), 0);
+  }
+  function loadPicture(n, t0, tries) {
+    var img = $('pic'), note = $('picNote');
+    if (tries === 0) { show('picRow', false); img.hidden = true; img.removeAttribute('src'); setText('picNote', 'Loading the picture…'); show('picNote', true); }
+    var probe = new Image();
+    probe.onload = function () { if (!D || D.cur !== n) return; img.src = probe.src; img.hidden = false; show('picNote', false); };
+    probe.onerror = function () {
+      if (!D || D.cur !== n) return;
+      if (Date.now() - t0 >= PIC_RETRY_TOTAL_MS) {   // a 404 right after the picture was stored: retried every 5 s for 60 s, then the staff may press the button
+        setText('picNote', TXT.picLate); show('picNote', true);
+        show('picRow', true); return;
+      }
+      picTimer = setTimeout(function () { loadPicture(n, t0, tries + 1); }, PIC_RETRY_MS);
+    };
+    probe.src = picUrl(n);
+  }
+  function download() {
+    var n = D.cur, note = $('dlNote'); show('dlNote', false);
+    fetch(picUrl(n), { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw new Error('x'); return r.blob(); }).then(function (blob) {
+      var ext = /png/i.test(blob.type) ? 'png' : (/webp/i.test(blob.type) ? 'webp' : 'jpg');
+      var u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = 'mockup-' + (D.quoteId || 'quote') + '-' + n + '.' + ext; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+    }).catch(function () { setText('dlNote', TXT.dlFail); show('dlNote', true); });
+  }
+
+  // ---- go ----
+  $('againBtn').onclick = function () { start(true); };
+  $('dlBtn').onclick = download;
+  $('picBtn').onclick = function () { renderPicture(D.cur); };
+  if (!API) { fail(TXT.notstaff); return; }
+  L = parseLink();
+  if (!L) { fail(TXT.bad_link); return; }
+  start(false);
+})();
+</script>
+</body>
+</html>

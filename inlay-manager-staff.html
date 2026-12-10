@@ -780,7 +780,7 @@ function bsRender() {
 // Was: var NB_PM_KINDS = { set_ui_text: 1, set_price_range: 1, set_size_band: 1, set_business_days: 1 };
 var NB_PM_KINDS = { set_ui_text: 1, set_price_range: 1, set_size_band: 1, set_business_days: 1, set_washer_labor: 1 };
 var NB_PM_NA = 'not available';
-var NB_PM_GROUP_NAMES = { inlays: 'Inlays', common: 'Common words', metal: 'Base metal', width: 'Width & profile', finish: 'Finish', size: 'Ring size', inlay_dialog: 'Inlay dialog', sleeve: 'Sleeve', summary: 'Summary', summary_page: 'Summary page' };   // 2026-11-28 SUMMARY-PAGE: + summary_page
+var NB_PM_GROUP_NAMES = { inlays: 'Inlays', common: 'Common words', metal: 'Base metal', width: 'Width & profile', finish: 'Finish', size: 'Ring size', inlay_dialog: 'Inlay dialog', sleeve: 'Sleeve', summary: 'Summary', summary_page: 'Summary page', photo_mockup: 'Photo mockup (staff only, sent to OpenAI)' };   // 2026-11-28 SUMMARY-PAGE: + summary_page; 2026-12-09 PHOTO-MOCKUP: + photo_mockup
 var NB_PM_RANGE_NAMES = {
   rounding_step: 'Rounding step ($)',
   other_percent_below: 'Other rings: % below', other_percent_above: 'Other rings: % above',
@@ -824,7 +824,7 @@ function nbPmTextGroups() {
     if (keys.length) out.push({ group: g, keys: keys });
   });
   // 2026-11-28 SUMMARY-PAGE: Inlays first, the other screens in their stored order, "Summary page" last. Was: (a.group === 'inlays' ? 0 : 1) - (b.group === 'inlays' ? 0 : 1)
-  var rank = function (g) { return g === 'inlays' ? 0 : g === 'summary_page' ? 2 : 1; };
+  var rank = function (g) { return g === 'inlays' ? 0 : g === 'photo_mockup' ? 3 : g === 'summary_page' ? 2 : 1; };   // 2026-12-09 PHOTO-MOCKUP: photo_mockup after summary_page
   out.sort(function (a, b) { return rank(a.group) - rank(b.group); });
   return out;
 }
@@ -841,6 +841,7 @@ function nbPmShowTexts(group) {
     '<div class="nb-pm-tabs" role="group" aria-label="Screens">' + groups.map(function (x) {
       return '<button type="button" class="nb-pm-tab" data-nbpm-group="' + esc(x.group) + '" aria-pressed="' + (x.group === nbPmGroup ? 'true' : 'false') + '" onclick="nbPmShowTexts(this.getAttribute(\'data-nbpm-group\'))">' + esc(nbPmGroupName(x.group)) + ' (' + x.keys.length + ')</button>';
     }).join('') + '</div>' +
+    (nbPmGroup === 'photo_mockup' ? '<div class="hint" data-nbpm="photo-mockup-hint" style="margin:0 0 8px">The first text is the sentence sent to OpenAI before the ring details. engraving_instruction is the extra sentence sent when the ring has an engraving text. The customer_ texts are read by customers in the picture email.</div>' : '') +   // 2026-12-09 PHOTO-MOCKUP
     '<input type="text" class="nb-pm-search" id="nbPmTextSearch" data-nbpm="text-search" autocomplete="off" placeholder="Search these words…" oninput="nbPmFilterTexts()">' +
     '<div id="nbPmTextRows" data-nbpm="text-rows"></div>';
   nbPmOpen(html);
