@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iAgJQy0iyIDKobQ7EeI2oow3rNXsZmMCWWyv4E9tVmo='; style-src 'unsafe-inline'; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hbVD0OmPhRiwSCQeKgCDHj3qS6x91N569Cvc7fECfno='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -14,6 +14,9 @@
      The address of the API is chosen ONLY from this page's own address (like the picture page): designer.jewelrybyjohan.com = LIVE,
      johangythub.github.io/jbj-ring-designer/ = TEST. The key sits only in the key box (page memory): never in storage, a URL or a log.
      Every text from the worker goes on screen with textContent or the text box value, never as HTML. The brief is never trimmed or changed here. -->
+<!-- 2026-12-11 PHOTO-BRIEF IMAGES (owner: "Allow images in the pasted area."): the brief also holds reference pictures (paste, drop, "Add pictures"). The text
+     still goes in exactly as pasted (the box takes the clipboard's plain text by itself; the page never writes into it). Pictures show as numbered thumbnails
+     (blob: addresses only: img-src blob:), are saved with the text and sent to OpenAI in their order. Picture types are decided by the bytes (PNG, JPEG, WebP). -->
 <style>
 /* 2026-12-11 PHOTO-BRIEF: the staff pages' dark navy + gold look; phone first */
 :root{--bg:#141a33;--card:#1c2547;--card2:#222d57;--line:#46537f;--text:#f3f4f8;--muted:#c9cede;--gold:#f0c14b;--ink:#141a33;--bad:#ffb4b4;--badbg:#4a1c1c;--good:#b8f0c4;--goodbg:#173a24;--warn:#ffe08a;--focus:#7fd0ff}
@@ -51,6 +54,15 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:700}
 ol,ul{margin:6px 0 0 1.3em}
 li{margin-top:4px}
 [hidden]{display:none!important}
+/* 2026-12-11 PHOTO-BRIEF IMAGES */
+.pics{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pic{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;margin:0}
+.pic img{display:block;width:100%;height:120px;object-fit:contain;background:#fff;border-radius:6px}
+.pic .pn{font-weight:700;margin-top:6px}
+.pic .ps{color:var(--muted);font-size:.85rem}
+.pic .row{margin-top:6px;gap:6px}
+.pic .btn{min-height:40px;padding:4px 10px;font-size:.9rem}
+.drop{outline:3px dashed var(--focus);outline-offset:2px}
 @media (min-width:700px){body{padding-top:24px}}
 </style>
 </head>
@@ -83,10 +95,20 @@ li{margin-top:4px}
     <button type="button" class="btn alt" id="prevBtn" disabled>Put back the previous brief</button>
     <button type="button" class="btn alt" id="reloadBtn" disabled>Reload</button>
   </div>
+  <h2 style="margin-top:16px">Pictures</h2>
+  <p class="note" style="margin-top:0">Paste pictures into the box (Ctrl+V), drop picture files on this card, or press Add pictures. PNG, JPEG or WebP.</p>
+  <div class="row">
+    <button type="button" class="btn alt" id="addPicsBtn" disabled>Add pictures</button>
+    <input type="file" id="picFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  </div>
+  <ol class="pics" id="pics"></ol>
+  <p class="note" id="picsNote" hidden>The pictures are sent to OpenAI together with the brief, in this order, as reference pictures.</p>
+  <div class="msg bad" id="picMsg" role="alert" hidden></div>
   <div class="msg" id="msg" role="alert" hidden></div>
 
   <div class="msg bad" id="conflict" hidden>
     <p id="conflictText"></p>
+    <p class="note" id="newerPics"></p>
     <p class="note">The brief that someone saved meanwhile:</p>
     <textarea id="newerText" rows="8" readonly style="min-height:10rem;margin-top:8px"></textarea>
     <div class="row">
@@ -147,10 +169,77 @@ li{margin-top:4px}
   var OPEN = API === TEST_API;   /* 2026-12-11 PHOTO-BRIEF OPEN-ON-TEST: on the TEST address no key is asked or sent (the TEST worker has PHOTO_BRIEF_OPEN); LIVE is unchanged */
 
   // ---- state ----
-  var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null };
+  var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null,
+    pics: [], savedPics: [], prevImageCount: 0, imgMax: 10, imgBytesMax: 5242880, imgTotalMax: 15728640 };   /* 2026-12-11 PHOTO-BRIEF IMAGES: + pics (in order), savedPics, limits */
   var ta = $('brief');
 
-  function dirty() { return S.loaded && ta.value !== S.saved; }
+  /* 2026-12-11 PHOTO-BRIEF IMAGES: the pictures. A picture = { bytes: Uint8Array, type, url (blob:) }. */
+  function picType(b) {   /* by the bytes only, like the worker: PNG, JPEG, WebP; anything else (SVG too) = '' */
+    if (!b || b.length < 16) return '';
+    var png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    if (png.every(function (v, i) { return b[i] === v; })) return 'image/png';
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+    if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
+    return '';
+  }
+  function toB64(b) { var s = ''; for (var i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); }
+  function fromB64(s) { var bin = atob(s), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+  function mb(n) { return (Math.round(n / 104857.6) / 10).toLocaleString('en-US') + ' MB'; }
+  function makePic(bytes, type) { return { bytes: bytes, type: type, url: URL.createObjectURL(new Blob([bytes], { type: type })) }; }
+  function dropUrls(list, keep) { list.forEach(function (p) { if (keep.indexOf(p) < 0) { try { URL.revokeObjectURL(p.url); } catch (e) {} } }); }
+  function picsDirty() { return S.pics.length !== S.savedPics.length || S.pics.some(function (p, i) { return p !== S.savedPics[i]; }); }
+  function picMsg(text) { var m = $('picMsg'); m.textContent = text; m.hidden = !text; }
+  /* add pictures (bytes + where they came from) in order; refusals are collected into plain sentences */
+  function addPics(items) {
+    if (!S.loaded) { picMsg('Press Load brief first.'); return; }
+    var notes = [], total = S.pics.reduce(function (a, p) { return a + p.bytes.length; }, 0), added = 0;
+    items.forEach(function (it) {
+      var t = picType(it.bytes);
+      if (!t) { notes.push((it.name ? '"' + it.name + '"' : 'One item') + ' is not a picture this page can use (only PNG, JPEG or WebP). It was not added.'); return; }
+      if (it.bytes.length > S.imgBytesMax) { notes.push((it.name ? '"' + it.name + '"' : 'One picture') + ' is too large (' + mb(it.bytes.length) + '). Each picture can be at most ' + mb(S.imgBytesMax) + '. It was not added.'); return; }
+      if (S.pics.length >= S.imgMax) { notes.push('Too many pictures: at most ' + S.imgMax + ' pictures. The rest were not added.'); return; }
+      if (total + it.bytes.length > S.imgTotalMax) { notes.push('All pictures together can be at most ' + mb(S.imgTotalMax) + '. The rest were not added.'); return; }
+      total += it.bytes.length; S.pics.push(makePic(it.bytes, t)); added++;
+    });
+    var seen = {}; notes = notes.filter(function (n) { if (seen[n]) return false; seen[n] = 1; return true; });
+    picMsg(notes.join(' '));
+    if (added) drawPics(); else render();
+  }
+  function readFiles(files) {   /* File list -> [{ bytes, name }] in order */
+    return Promise.all(Array.prototype.map.call(files, function (f) {
+      return f.arrayBuffer().then(function (ab) { return { bytes: new Uint8Array(ab), name: f.name || '' }; }, function () { return { bytes: new Uint8Array(0), name: f.name || '' }; });
+    }));
+  }
+  function drawPics() {
+    var ol = $('pics'); ol.textContent = '';
+    S.pics.forEach(function (p, i) {
+      var li = document.createElement('li'); li.className = 'pic';
+      var img = document.createElement('img'); img.src = p.url; img.alt = 'Picture ' + (i + 1);
+      var pn = document.createElement('div'); pn.className = 'pn'; pn.textContent = 'Picture ' + (i + 1);
+      var ps = document.createElement('div'); ps.className = 'ps'; ps.textContent = p.type.replace('image/', '').toUpperCase() + ', ' + mb(p.bytes.length);
+      var row = document.createElement('div'); row.className = 'row';
+      function b(label, fn, off) { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn alt'; x.textContent = label; x.disabled = !!off || S.busy; x.addEventListener('click', fn); row.appendChild(x); }
+      b('Up', function () { move(i, -1); }, i === 0);
+      b('Down', function () { move(i, 1); }, i === S.pics.length - 1);
+      b('Remove', function () { var r = S.pics.splice(i, 1); dropUrls(r, S.savedPics); picMsg(''); drawPics(); });
+      li.appendChild(img); li.appendChild(pn); li.appendChild(ps); li.appendChild(row); ol.appendChild(li);
+    });
+    render();
+  }
+  function move(i, d) { var j = i + d; if (j < 0 || j >= S.pics.length) return; var t = S.pics[i]; S.pics[i] = S.pics[j]; S.pics[j] = t; drawPics(); }
+  function setPicsFrom(b) {   /* the saved pictures of an answer become the box's pictures */
+    var list = [], bad = 0;
+    (Array.isArray(b.images) ? b.images : []).forEach(function (x) {
+      try { var bytes = fromB64(str(x && x.b64)); var t = picType(bytes); if (t) list.push(makePic(bytes, t)); else bad++; } catch (e) { bad++; }
+    });
+    dropUrls(S.pics.concat(S.savedPics), []);
+    S.pics = list; S.savedPics = list.slice();
+    var lost = num(b.missing) + bad;
+    picMsg(lost ? lost + ' saved picture' + (lost === 1 ? '' : 's') + ' could not be read and ' + (lost === 1 ? 'is' : 'are') + ' not shown. Add ' + (lost === 1 ? 'it' : 'them') + ' again and save.' : '');
+    drawPics();
+  }
+
+  function dirty() { return S.loaded && (ta.value !== S.saved || picsDirty()); }   /* 2026-12-11 PHOTO-BRIEF IMAGES: + pictures. Was: ta.value !== S.saved */
   function grow() { ta.style.height = 'auto'; var h = ta.scrollHeight + 4; ta.style.height = h + 'px'; }
 
   function msg(kind, text) { var m = $('msg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = text; m.hidden = !text; }
@@ -172,6 +261,8 @@ li{margin-top:4px}
     $('loadBtn').disabled = S.busy || S.noApi;   /* 2026-12-11 PHOTO-BRIEF FIX F3: stays off at a wrong address */
     ta.disabled = !S.loaded;
     $('takeNewerBtn').disabled = S.busy; $('saveAnywayBtn').disabled = S.busy;
+    $('addPicsBtn').disabled = S.busy || !S.loaded;   /* 2026-12-11 PHOTO-BRIEF IMAGES */
+    show('picsNote', S.pics.length > 0);
   }
   function busy(on) { S.busy = on; render(); }
 
@@ -201,6 +292,12 @@ li{margin-top:4px}
       if (code === 'too_long' || b.length) return 'The brief is longer than ' + fmt(num(b.max) || S.max) + ' characters' + (num(b.length) ? ' (' + fmt(num(b.length)) + ')' : '') + '. Nothing was saved.';
       return 'The text is much too long to send. Nothing was saved.';
     }
+    /* 2026-12-11 PHOTO-BRIEF IMAGES: the picture refusals */
+    if (code === 'too_many_images') return 'Too many pictures: at most ' + (num(b.imgMax) || S.imgMax) + '. Nothing was saved.';
+    if (code === 'image_too_large') return 'Picture ' + (num(b.index) + 1) + ' is too large. Each picture can be at most ' + mb(num(b.imgBytesMax) || S.imgBytesMax) + '. Nothing was saved.';
+    if (code === 'images_too_large') return 'All pictures together can be at most ' + mb(num(b.imgTotalMax) || S.imgTotalMax) + '. Nothing was saved.';
+    if (code === 'not_an_image') return 'Picture ' + (num(b.index) + 1) + ' is not a PNG, JPEG or WebP picture. Nothing was saved.';
+    if (code === 'images_need_text') return 'Pictures need a brief text. Add the text, or remove the pictures. Nothing was saved.';
     if (r.status === 400) return 'The text holds a character that cannot be saved (an invisible "null" character). Remove it and try again. Nothing was saved.';
     if (r.status === 404 && what === 'restore') return 'There is no previous brief to put back.';
     return 'Something went wrong (answer ' + r.status + '). Nothing was changed. Try again in a minute.';
@@ -210,12 +307,14 @@ li{margin-top:4px}
   function takeState(b) {
     S.at = num(b.at); S.length = num(b.length); S.prevLength = num(b.prevLength); S.prevAt = num(b.prevAt);
     var mx = num(b.max); if (mx > 0) S.max = mx;
+    S.prevImageCount = num(b.prevImageCount);   /* 2026-12-11 PHOTO-BRIEF IMAGES */
+    if (num(b.imgMax) > 0) S.imgMax = num(b.imgMax); if (num(b.imgBytesMax) > 0) S.imgBytesMax = num(b.imgBytesMax); if (num(b.imgTotalMax) > 0) S.imgTotalMax = num(b.imgTotalMax);
   }
   function fillFrom(b) {   // the saved text goes in the box; the box then counts as unchanged
-    ta.value = str(b.text); S.saved = ta.value; takeState(b); S.loaded = true; show('conflict', false); S.newer = null; grow(); render();
+    ta.value = str(b.text); S.saved = ta.value; takeState(b); S.loaded = true; show('conflict', false); S.newer = null; grow(); setPicsFrom(b); render();   /* 2026-12-11 PHOTO-BRIEF IMAGES: + setPicsFrom */
   }
-  function ask(what) {
-    return call('read').then(function (r) {
+  function ask(what, noBytes) {   /* 2026-12-11 PHOTO-BRIEF IMAGES: + noBytes (the list of pictures without their bytes) */
+    return call('read', noBytes ? { images: false } : null).then(function (r) {
       if (r.net || r.status !== 200 || r.body.ok === false) return { r: r };
       return { b: r.body };
     });
@@ -238,9 +337,13 @@ li{margin-top:4px}
     if (!S.loaded || S.busy) return;
     var text = ta.value;
     if (text.length > S.max) { msg('bad', 'The brief is longer than ' + fmt(S.max) + ' characters (' + fmt(text.length) + '). Nothing was saved.'); return; }
+    if (text === '' && S.pics.length) { msg('bad', 'Pictures need a brief text. Add the text, or remove the pictures. Nothing was saved.'); return; }   /* 2026-12-11 PHOTO-BRIEF IMAGES */
     if (text === '' && !confirm('Save an empty brief? Pictures then use the short instruction again.')) return;
     msg('', ''); show('conflict', false); busy(true);
-    call('save', { text: text, base: base === undefined ? S.at : base }).then(function (r) {
+    /* 2026-12-11 PHOTO-BRIEF IMAGES: the pictures go along whenever they changed or the save is over a newer brief; unchanged = the worker keeps the saved ones */
+    var pics = S.pics.slice(), extra = { text: text, base: base === undefined ? S.at : base };
+    if (picsDirty() || base !== undefined) extra.images = pics.map(function (p) { return toB64(p.bytes); });
+    call('save', extra).then(function (r) {
       if (r.net || r.status !== 200 || r.body.ok === false) {
         busy(false);
         if (r.status === 409) { conflict(); return; }
@@ -248,7 +351,8 @@ li{margin-top:4px}
       }
       // saved: the box now equals the saved brief; read it back to show the real state (time, previous brief)
       S.saved = text; if (num(r.body.at) > 0) { S.at = num(r.body.at); }
-      ask('read').then(function (x) {
+      S.savedPics = pics; show('conflict', false); S.newer = null;   /* 2026-12-11 PHOTO-BRIEF IMAGES */
+      ask('read', true).then(function (x) {
         busy(false);
         if (x.b) { takeState(x.b); S.at = num(x.b.at) || S.at; }
         render();
@@ -262,6 +366,8 @@ li{margin-top:4px}
       S.newer = x.b;
       setText('conflictText', 'The brief was changed after you loaded it, so nothing was saved. Your text is still in the box.' + (num(x.b.at) > 0 ? ' The newer brief was saved ' + when(num(x.b.at)) + '.' : ''));
       $('newerText').value = str(x.b.text);
+      var nc = Array.isArray(x.b.images) ? x.b.images.length : 0;   /* 2026-12-11 PHOTO-BRIEF IMAGES */
+      setText('newerPics', nc ? 'The newer brief has ' + nc + ' picture' + (nc === 1 ? '' : 's') + '. "Use the newer brief" also takes its pictures.' : 'The newer brief has no pictures.');
       show('conflict', true); render();
     });
   }
@@ -287,6 +393,38 @@ li{margin-top:4px}
   $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
   $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
   ta.addEventListener('input', function () { grow(); render(); });
+  /* 2026-12-11 PHOTO-BRIEF IMAGES: paste (the text goes in by itself; only the pictures are taken here), drop, the button */
+  document.addEventListener('paste', function (e) {
+    if (e.target === $('key') || !S.loaded) return;
+    var cd = e.clipboardData; if (!cd) return;
+    var files = Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//i.test(f.type || ''); });
+    var html = ''; try { html = cd.getData('text/html') || ''; } catch (x) { html = ''; }
+    var srcs = [];
+    if (html && /<img/i.test(html)) { try { srcs = Array.prototype.map.call(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('img'), function (i) { return i.getAttribute('src') || ''; }); } catch (x) { srcs = []; } }
+    var dataItems = [], links = 0;
+    srcs.forEach(function (u) {
+      var m = /^data:([^;,]*)(;base64)?,(.*)$/is.exec(u.trim());
+      if (!m) { links++; return; }
+      try { dataItems.push({ bytes: m[2] ? fromB64(m[3].replace(/\s+/g, '')) : new TextEncoder().encode(decodeURIComponent(m[3])), name: '' }); } catch (x) { dataItems.push({ bytes: new Uint8Array(0), name: '' }); }
+    });
+    var tell = function () { if (links > 0 && !files.length) picMsg(links + ' picture' + (links === 1 ? ' in what you pasted is only a link' : 's in what you pasted are only links') + ' this page cannot read. Save ' + (links === 1 ? 'it' : 'them') + ' to your computer, then press Add pictures.'); };
+    if (dataItems.length) { addPics(dataItems); if (links) tell(); return; }
+    if (files.length) { readFiles(files).then(addPics); return; }
+    tell();
+  });
+  var picCard = $('editCard');
+  function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+  picCard.addEventListener('dragover', function (e) { if (hasFiles(e) && S.loaded) { e.preventDefault(); picCard.classList.add('drop'); } });
+  picCard.addEventListener('dragleave', function () { picCard.classList.remove('drop'); });
+  picCard.addEventListener('drop', function (e) {
+    picCard.classList.remove('drop');
+    if (!hasFiles(e) || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if (!S.loaded) return;
+    readFiles(e.dataTransfer.files).then(addPics);
+  });
+  $('addPicsBtn').onclick = function () { $('picFile').value = ''; $('picFile').click(); };
+  $('picFile').addEventListener('change', function () { var f = $('picFile').files; if (f && f.length) readFiles(f).then(addPics); });
   window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; return ''; } });
 
   // ---- go ----
