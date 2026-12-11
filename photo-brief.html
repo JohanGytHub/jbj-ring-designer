@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ktAqRMegUr+UsVNc40wRYpAyFFRuNt9NZh3xaCXAfs='; style-src 'unsafe-inline'; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iAgJQy0iyIDKobQ7EeI2oow3rNXsZmMCWWyv4E9tVmo='; style-src 'unsafe-inline'; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -59,6 +59,8 @@ li{margin-top:4px}
 <p class="sub">The text OpenAI reads before it draws a ring. The ring details are added underneath it automatically.</p>
 
 <div class="sys" id="sys" role="status"></div>
+
+<p class="note" id="testNoKey" hidden>Test system: no key needed.</p>
 
 <section class="card" id="keyCard">
   <h2>1. Your key</h2>
@@ -142,6 +144,7 @@ li{margin-top:4px}
     return '';
   }
   var API = apiBase();
+  var OPEN = API === TEST_API;   /* 2026-12-11 PHOTO-BRIEF OPEN-ON-TEST: on the TEST address no key is asked or sent (the TEST worker has PHOTO_BRIEF_OPEN); LIVE is unchanged */
 
   // ---- state ----
   var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null };
@@ -180,7 +183,7 @@ li{margin-top:4px}
     var body = { op: op };
     if (extra) Object.keys(extra).forEach(function (k) { body[k] = extra[k]; });
     return fetch(API + '/photo-mockup/brief', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      method: 'POST', headers: OPEN ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
       body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
       return r.text().then(function (t) { clearTimeout(timer); var b = null; try { b = JSON.parse(t); } catch (e) {} return { status: r.status, body: b && typeof b === 'object' ? b : {} }; });
@@ -221,7 +224,7 @@ li{margin-top:4px}
   // ---- buttons ----
   function doLoad(isReload) {
     if (!API) return;
-    if (!$('key').value.trim()) { keyMsg('Type the key first.'); return; }
+    if (!OPEN && !$('key').value.trim()) { keyMsg('Type the key first.'); return; }
     if (isReload && dirty() && !confirm('Reload replaces the text in the box with the saved brief. Your changes that are not saved will be lost. Continue?')) return;
     keyMsg(''); msg('', ''); busy(true);
     ask('read').then(function (x) {
@@ -295,7 +298,9 @@ li{margin-top:4px}
     var s3 = document.createElement('small'); s3.textContent = 'Open it at designer.jewelrybyjohan.com/photo-brief.html (LIVE) or on the test page (TEST).'; sys.appendChild(s3);
     S.noApi = true; $('key').disabled = true; $('loadBtn').disabled = true;   /* 2026-12-11 PHOTO-BRIEF FIX F3 */
   }
-  render();
+  if (OPEN) {   /* 2026-12-11 PHOTO-BRIEF OPEN-ON-TEST */
+    show('keyCard', false); show('testNoKey', true); render(); doLoad(false);
+  } else render();
 })();
 </script>
 </body>
