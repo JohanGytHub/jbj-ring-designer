@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ktAqRMegUr+UsVNc40wRYpAyFFRuNt9NZh3xaCXAfs='; style-src 'unsafe-inline'; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>JBJ OpenAI Brief</title>
+<!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
+     the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
+     (the CSP test checks it; after ANY change of the script run the hash again) and in site-prod-new\_headers. It talks to the quote worker only:
+     POST <api>/photo-mockup/brief with {op:"read"} / {op:"save",text,base} / {op:"restore",base} and the owner key in "Authorization: Bearer".
+     The address of the API is chosen ONLY from this page's own address (like the picture page): designer.jewelrybyjohan.com = LIVE,
+     johangythub.github.io/jbj-ring-designer/ = TEST. The key sits only in the key box (page memory): never in storage, a URL or a log.
+     Every text from the worker goes on screen with textContent or the text box value, never as HTML. The brief is never trimmed or changed here. -->
+<style>
+/* 2026-12-11 PHOTO-BRIEF: the staff pages' dark navy + gold look; phone first */
+:root{--bg:#141a33;--card:#1c2547;--card2:#222d57;--line:#46537f;--text:#f3f4f8;--muted:#c9cede;--gold:#f0c14b;--ink:#141a33;--bad:#ffb4b4;--badbg:#4a1c1c;--good:#b8f0c4;--goodbg:#173a24;--warn:#ffe08a;--focus:#7fd0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#141a33;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:17px;line-height:1.5;padding:12px 16px 48px;max-width:960px;margin:0 auto;overflow-wrap:anywhere}
+h1{color:var(--gold);font-size:1.4rem;line-height:1.25}
+h2{font-size:1.1rem;color:var(--gold);margin-bottom:6px}
+.sub{color:var(--muted);margin-top:2px}
+.sys{margin-top:12px;border-radius:12px;padding:14px 16px;font-size:1.25rem;font-weight:800;letter-spacing:.02em;border:3px solid var(--line);text-align:center}
+.sys small{display:block;font-size:.95rem;font-weight:500;letter-spacing:0;margin-top:2px}
+.sys.live{background:#5a1313;border-color:#ff8a8a;color:#fff}
+.sys.test{background:#0f3a5c;border-color:#7fd0ff;color:#fff}
+.sys.none{background:var(--badbg);border-color:#a54a4a;color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.note{color:var(--muted);font-size:.95rem;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+input[type=password]{font:inherit;flex:1 1 220px;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+textarea{display:block;width:100%;min-height:30rem;max-height:80vh;font:15px/1.5 ui-monospace,Consolas,"Courier New",monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;resize:vertical;white-space:pre-wrap;overflow:auto}
+textarea:disabled{background:#d9dbe6;color:#555}
+textarea[readonly]{background:#eceef6}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:8px 20px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:var(--ink);cursor:pointer}
+.btn.alt{background:transparent;color:var(--gold)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+.count{font-variant-numeric:tabular-nums;font-weight:600}
+.count.over{color:var(--bad)}
+.dirty{color:var(--warn);font-weight:700}
+.msg{margin-top:12px;border-radius:10px;padding:12px 14px;border:1px solid var(--line);background:var(--card2)}
+.msg.bad{background:var(--badbg);border-color:#a54a4a;color:var(--bad)}
+.msg.good{background:var(--goodbg);border-color:#3f8d58;color:var(--good)}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:700}
+.inner{padding:0 14px 14px}
+ol,ul{margin:6px 0 0 1.3em}
+li{margin-top:4px}
+[hidden]{display:none!important}
+@media (min-width:700px){body{padding-top:24px}}
+</style>
+</head>
+<body>
+<h1>OpenAI picture brief</h1>
+<p class="sub">The text OpenAI reads before it draws a ring. The ring details are added underneath it automatically.</p>
+
+<div class="sys" id="sys" role="status"></div>
+
+<section class="card" id="keyCard">
+  <h2>1. Your key</h2>
+  <label for="key" class="note" style="margin-top:0;display:block">Type or paste the brief key, then press Load. The key stays only on this page while it is open. It is never saved on this computer.</label>
+  <div class="row">
+    <input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Brief key">
+    <button type="button" class="btn" id="loadBtn">Load brief</button>
+  </div>
+  <div class="msg" id="keyMsg" role="alert" hidden></div>
+</section>
+
+<section class="card" id="editCard">
+  <h2>2. The brief</h2>
+  <label for="brief" class="note" style="margin-top:0;display:block">Paste or type the whole brief here. Nothing is cut, trimmed or changed when you save, except that every line end is saved as one plain line end.</label>
+  <textarea id="brief" rows="24" disabled spellcheck="false" autocomplete="off" autocapitalize="off" wrap="soft" placeholder="Press Load brief first."></textarea>
+  <p class="note"><span class="count" id="count"></span> <span class="dirty" id="dirtyNote" hidden>You have changes that are not saved yet.</span></p>
+  <p class="note" id="savedLine"></p>
+  <div class="row">
+    <button type="button" class="btn" id="saveBtn" disabled>Save brief</button>
+    <button type="button" class="btn alt" id="prevBtn" disabled>Put back the previous brief</button>
+    <button type="button" class="btn alt" id="reloadBtn" disabled>Reload</button>
+  </div>
+  <div class="msg" id="msg" role="alert" hidden></div>
+
+  <div class="msg bad" id="conflict" hidden>
+    <p id="conflictText"></p>
+    <p class="note">The brief that someone saved meanwhile:</p>
+    <textarea id="newerText" rows="8" readonly style="min-height:10rem;margin-top:8px"></textarea>
+    <div class="row">
+      <button type="button" class="btn alt" id="takeNewerBtn">Use the newer brief (replaces the text in my box)</button>
+      <button type="button" class="btn alt" id="saveAnywayBtn">Save my text anyway (the newer brief becomes the previous one)</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Good to know</h2>
+  <ul>
+    <li id="delayNote">A new brief is used for pictures made from about one minute after Save.</li>
+    <li>The limit is <span id="maxNote">20,000</span> characters. If the brief is longer, nothing is saved and nothing is cut.</li>
+    <li>An empty brief means: pictures use the short instruction again (as before).</li>
+    <li>Your last saved brief is always kept as the previous brief, so you can put it back.</li>
+  </ul>
+  <details>
+    <summary>How do I test a new brief?</summary>
+    <div class="inner">
+      <ol>
+        <li>Paste the new brief in the box and press <b>Save brief</b>.</li>
+        <li>Wait about one minute.</li>
+        <li>Send a quote on the ring builder at the same address as this page (the TEST page for TEST, the real page for LIVE).</li>
+        <li>Open the picture page from the staff email and press <b>Make another</b> to draw a picture with the new brief. The picture page shows "What was sent to OpenAI": that proves which brief was used.</li>
+        <li>Not happy? Press <b>Put back the previous brief</b>, or save an empty box.</li>
+      </ol>
+    </div>
+  </details>
+</section>
+
+<script>
+/* 2026-12-11 PHOTO-BRIEF: the one inline script (hash in the meta CSP and in _headers). */
+(function () {
+  'use strict';
+  // the API is chosen ONLY from this page's own address (contract section 7)
+  var LIVE_API = 'https://designer-api.jewelrybyjohan.com';
+  var TEST_API = 'https://jbj-ring-quote-test.johan-475.workers.dev';
+  var TIMEOUT_MS = 30000;
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, t) { $(id).textContent = t; }
+  function show(id, on) { $(id).hidden = !on; }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function str(v) { return typeof v === 'string' ? v : ''; }
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+  function when(ms) {
+    try { return new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }).format(new Date(ms)) + ' Central'; }
+    catch (e) { return new Date(ms).toISOString(); }
+  }
+  function apiBase() {
+    var h = location.hostname;
+    if (location.protocol === 'https:' && h === 'designer.jewelrybyjohan.com') return LIVE_API;
+    if (location.protocol === 'https:' && h === 'johangythub.github.io' && /^\/jbj-ring-designer\//.test(location.pathname)) return TEST_API;
+    return '';
+  }
+  var API = apiBase();
+
+  // ---- state ----
+  var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null };
+  var ta = $('brief');
+
+  function dirty() { return S.loaded && ta.value !== S.saved; }
+  function grow() { ta.style.height = 'auto'; var h = ta.scrollHeight + 4; ta.style.height = h + 'px'; }
+
+  function msg(kind, text) { var m = $('msg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = text; m.hidden = !text; }
+  function keyMsg(text) { var m = $('keyMsg'); m.className = 'msg bad'; m.textContent = text; m.hidden = !text; }
+
+  function render() {
+    var n = ta.value.length;
+    var c = $('count');
+    c.textContent = fmt(n) + ' of ' + fmt(S.max) + ' characters';
+    c.className = 'count' + (n > S.max ? ' over' : '');
+    show('dirtyNote', dirty());
+    setText('maxNote', fmt(S.max));
+    setText('savedLine', !S.loaded ? '' : (S.at > 0 ? 'Saved ' + when(S.at) + ' (' + fmt(S.length) + ' characters).' : 'No brief is saved yet. Pictures use the short instruction.'));
+    var hasPrev = S.loaded && (S.prevAt > 0 || S.prevLength > 0);
+    setText('prevBtn', hasPrev ? 'Put back the previous brief (' + fmt(S.prevLength) + ' characters' + (S.prevAt > 0 ? ', saved ' + when(S.prevAt) : '') + ')' : 'Put back the previous brief');
+    $('prevBtn').disabled = S.busy || !hasPrev;
+    $('saveBtn').disabled = S.busy || !S.loaded;
+    $('reloadBtn').disabled = S.busy || !S.loaded;
+    $('loadBtn').disabled = S.busy || S.noApi;   /* 2026-12-11 PHOTO-BRIEF FIX F3: stays off at a wrong address */
+    ta.disabled = !S.loaded;
+    $('takeNewerBtn').disabled = S.busy; $('saveAnywayBtn').disabled = S.busy;
+  }
+  function busy(on) { S.busy = on; render(); }
+
+  // ---- the one call ----
+  function call(op, extra) {
+    var key = $('key').value.trim();
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, TIMEOUT_MS) : 0;
+    var body = { op: op };
+    if (extra) Object.keys(extra).forEach(function (k) { body[k] = extra[k]; });
+    return fetch(API + '/photo-mockup/brief', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) { clearTimeout(timer); var b = null; try { b = JSON.parse(t); } catch (e) {} return { status: r.status, body: b && typeof b === 'object' ? b : {} }; });
+    }, function () { clearTimeout(timer); return { net: true }; });
+  }
+
+  // one plain sentence for every refusal (no HTML, no worker text is shown as it comes)
+  function plain(r, what) {
+    if (r.net) return what === 'save' ? 'Could not reach the server. Your text is still in the box. Press Reload to see what is saved before you try again.' : 'Could not reach the server. Check the internet and try again. Nothing was changed.';
+    var b = r.body || {}, code = str(b.error || b.code);
+    if (r.status === 401) return 'The key is not right.';
+    if (r.status === 429) return 'Too many wrong keys today. Try again tomorrow.';
+    if (r.status === 503) return 'Brief saving is not set up on this system.';
+    if (r.status === 413) {
+      if (code === 'too_long' || b.length) return 'The brief is longer than ' + fmt(num(b.max) || S.max) + ' characters' + (num(b.length) ? ' (' + fmt(num(b.length)) + ')' : '') + '. Nothing was saved.';
+      return 'The text is much too long to send. Nothing was saved.';
+    }
+    if (r.status === 400) return 'The text holds a character that cannot be saved (an invisible "null" character). Remove it and try again. Nothing was saved.';
+    if (r.status === 404 && what === 'restore') return 'There is no previous brief to put back.';
+    return 'Something went wrong (answer ' + r.status + '). Nothing was changed. Try again in a minute.';
+  }
+
+  // ---- reading the state of the store from an answer ----
+  function takeState(b) {
+    S.at = num(b.at); S.length = num(b.length); S.prevLength = num(b.prevLength); S.prevAt = num(b.prevAt);
+    var mx = num(b.max); if (mx > 0) S.max = mx;
+  }
+  function fillFrom(b) {   // the saved text goes in the box; the box then counts as unchanged
+    ta.value = str(b.text); S.saved = ta.value; takeState(b); S.loaded = true; show('conflict', false); S.newer = null; grow(); render();
+  }
+  function ask(what) {
+    return call('read').then(function (r) {
+      if (r.net || r.status !== 200 || r.body.ok === false) return { r: r };
+      return { b: r.body };
+    });
+  }
+
+  // ---- buttons ----
+  function doLoad(isReload) {
+    if (!API) return;
+    if (!$('key').value.trim()) { keyMsg('Type the key first.'); return; }
+    if (isReload && dirty() && !confirm('Reload replaces the text in the box with the saved brief. Your changes that are not saved will be lost. Continue?')) return;
+    keyMsg(''); msg('', ''); busy(true);
+    ask('read').then(function (x) {
+      busy(false);
+      if (x.r) { var t = plain(x.r, 'read'); if (S.loaded) msg('bad', t); else keyMsg(t); return; }
+      fillFrom(x.b); keyMsg('');
+      msg('', ''); setText('loadBtn', 'Load brief');
+    });
+  }
+  function doSave(base) {
+    if (!S.loaded || S.busy) return;
+    var text = ta.value;
+    if (text.length > S.max) { msg('bad', 'The brief is longer than ' + fmt(S.max) + ' characters (' + fmt(text.length) + '). Nothing was saved.'); return; }
+    if (text === '' && !confirm('Save an empty brief? Pictures then use the short instruction again.')) return;
+    msg('', ''); show('conflict', false); busy(true);
+    call('save', { text: text, base: base === undefined ? S.at : base }).then(function (r) {
+      if (r.net || r.status !== 200 || r.body.ok === false) {
+        busy(false);
+        if (r.status === 409) { conflict(); return; }
+        msg('bad', plain(r, 'save')); return;
+      }
+      // saved: the box now equals the saved brief; read it back to show the real state (time, previous brief)
+      S.saved = text; if (num(r.body.at) > 0) { S.at = num(r.body.at); }
+      ask('read').then(function (x) {
+        busy(false);
+        if (x.b) { takeState(x.b); S.at = num(x.b.at) || S.at; }
+        render();
+        msg('good', 'Saved. A new brief is used for pictures made from about one minute after Save.' + (x.b ? '' : ' (The page could not read the saved brief back. Press Reload to check.)'));
+      });
+    });
+  }
+  function conflict() {   // 409: someone saved a newer brief; show it, keep the text in the box
+    ask('read').then(function (x) {
+      if (!x.b) { msg('bad', 'The brief was changed after you loaded it. Press Reload, then paste again. (Your text is still in the box.)'); return; }
+      S.newer = x.b;
+      setText('conflictText', 'The brief was changed after you loaded it, so nothing was saved. Your text is still in the box.' + (num(x.b.at) > 0 ? ' The newer brief was saved ' + when(num(x.b.at)) + '.' : ''));
+      $('newerText').value = str(x.b.text);
+      show('conflict', true); render();
+    });
+  }
+  function doRestore() {
+    if (!S.loaded || S.busy) return;
+    if (!confirm((dirty() ? 'Your changes that are not saved will be lost. ' : '') + 'Put back the previous brief? The brief that is saved now becomes the previous one, so you can swap back.')) return;
+    msg('', ''); show('conflict', false); busy(true);
+    call('restore', { base: S.at }).then(function (r) {
+      if (r.net || r.status !== 200 || r.body.ok === false) { busy(false); if (r.status === 409) { conflict(); return; } msg('bad', plain(r, 'restore')); return; }
+      ask('read').then(function (x) {
+        busy(false);
+        if (x.b) { fillFrom(x.b); msg('good', 'The previous brief is back. A new brief is used for pictures made from about one minute after this.'); }
+        else msg('bad', 'The previous brief was put back, but the page could not read it. Press Reload.');
+      });
+    });
+  }
+
+  $('loadBtn').onclick = function () { doLoad(S.loaded); };
+  $('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doLoad(S.loaded); } });
+  $('reloadBtn').onclick = function () { doLoad(true); };
+  $('saveBtn').onclick = function () { doSave(); };
+  $('prevBtn').onclick = doRestore;
+  $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
+  $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
+  ta.addEventListener('input', function () { grow(); render(); });
+  window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; return ''; } });
+
+  // ---- go ----
+  var sys = $('sys');
+  if (API === LIVE_API) { sys.className = 'sys live'; sys.textContent = 'LIVE'; var s1 = document.createElement('small'); s1.textContent = 'This is the real ring builder. Real quotes use this brief.'; sys.appendChild(s1); }
+  else if (API === TEST_API) { sys.className = 'sys test'; sys.textContent = 'TEST'; var s2 = document.createElement('small'); s2.textContent = 'This is the test ring builder. Nothing here reaches customers.'; sys.appendChild(s2); }
+  else {
+    sys.className = 'sys none'; sys.textContent = 'This page does not work at this address.';
+    var s3 = document.createElement('small'); s3.textContent = 'Open it at designer.jewelrybyjohan.com/photo-brief.html (LIVE) or on the test page (TEST).'; sys.appendChild(s3);
+    S.noApi = true; $('key').disabled = true; $('loadBtn').disabled = true;   /* 2026-12-11 PHOTO-BRIEF FIX F3 */
+  }
+  render();
+})();
+</script>
+</body>
+</html>
