@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TSE0FNv434sbFcH2s0YeP56EyCF4lg/9OlEhLFPiwtU='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lSxh2sI9PBvGpEAw9pTHus1wWgiM7JjgXt59dVlecrc='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -618,7 +618,7 @@ li{margin-top:4px}
     for (var i = 0; i < pv.length; i++) {
       var t = $(pv[i][1]).value.trim();
       if (t === '') continue;
-      if (!/^[0-9]{1,6}(.[0-9]{1,4})?$/.test(t) || Number(t) > 100000) { mMsg('bad', plain({ status: 400, body: { error: 'bad_price' } }, 'live')); return; }
+      if (!/^[0-9]{1,6}([.][0-9]{1,4})?$/.test(t) || Number(t) > 100000) { mMsg('bad', plain({ status: 400, body: { error: 'bad_price' } }, 'live')); return; }
       prices[pv[i][0]] = Number(t);
     }
     if (!confirm('Use these OpenAI model settings for every mockup from now on?')) return;
