@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X5guWT6Kidu37BoOGhL3NcWhAVCEPgDB4sJcYULSq7U='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nNgEpyCvB9hHkYuXmvqfRa9ZjrdGfegfZESAMLde3A4='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ Photo Mockup</title>
 <!-- 2026-12-09 PHOTO-MOCKUP (package B, contract claude\photo-mockup-design-2026-12-09.md section 4 + AMENDMENTS 1 and 2): the staff page behind the
      "Photo mockup" link of the staff email. One self-contained page: no outside script, style or font; one inline script whose sha256 is in the
@@ -299,7 +299,7 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     /* 2026-12-11 FULL-COST: the estimate = chat part + picture part from the saved prices; partial = one part could not be calculated */
     function usd(x) { return '$' + x.toFixed(4); }
     if (has('cost_usd')) {
-      if (u.cost_partial) line('Estimated cost so far: ' + usd(u.cost_usd) + ' (' + (has('cost_chat_usd') ? 'chat part only; the picture model's part is not included' : 'picture part only; the chat model's part is not included') + "). See OpenAI's usage page for the full charge.");
+      if (u.cost_partial) line('Estimated cost so far: ' + usd(u.cost_usd) + ' (' + (has('cost_chat_usd') ? "chat part only; the picture model's part is not included" : "picture part only; the chat model's part is not included") + "). See OpenAI's usage page for the full charge.");
       else if (has('cost_chat_usd') && has('cost_picture_usd')) line('Estimated cost: ' + usd(u.cost_usd) + ' (chat ' + usd(u.cost_chat_usd) + ' + picture ' + usd(u.cost_picture_usd) + ', from the prices saved on the brief page)');
       else line('Estimated cost: ' + usd(u.cost_usd) + ' (from the prices saved on the brief page)');
     } else line("OpenAI charges by these tokens; the price per token is on OpenAI's pricing page for this model.");
