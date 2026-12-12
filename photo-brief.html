@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RGUoQqrNDJ0u4vQxpG8dMjOqljd2gTh3C6HkTClMuys='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U+tMxyXbJ74UntREsibQahs3uchaSxtHOMQiUqB4jMA='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -150,6 +150,8 @@ li{margin-top:4px}
   <p id="liveLine"></p>
   <label for="liveText" class="note" style="display:block">The live brief (read only):</label>
   <textarea id="liveText" rows="8" readonly spellcheck="false"></textarea>
+  <ol class="pics" id="livePics"></ol><!-- 2026-12-11 LIVE-CARD-PICTURES -->
+  <div class="msg bad" id="livePicMsg" role="alert" hidden></div>
   <div id="keyRow">
     <label for="key" class="note" style="display:block">Pass key (needed to change the live brief). It stays only on this page while it is open. It is never saved.</label>
     <div class="row"><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pass key"></div>
@@ -482,8 +484,29 @@ li{margin-top:4px}
       var b = r.body;
       LV = { loaded: true, at: num(b.at), length: num(b.length), by: str(b.by), imageCount: num(b.imageCount), prevAt: num(b.prevAt), prevLength: num(b.prevLength), prevBy: str(b.prevBy), prevImageCount: num(b.prevImageCount) };
       $('liveText').value = str(b.text);
+      setLivePics(b);   /* 2026-12-11 LIVE-CARD-PICTURES */
       render();
     });
+  }
+  /* 2026-12-11 LIVE-CARD-PICTURES: the live brief's pictures, read only, in order (the look of the own pictures, no buttons) */
+  var livePics = [];
+  function setLivePics(b) {
+    dropUrls(livePics || [], []); livePics = [];
+    var bad = 0;
+    (Array.isArray(b.images) ? b.images : []).forEach(function (x) {
+      try { var bytes = fromB64(str(x && x.b64)); var t = picType(bytes); if (t) livePics.push(makePic(bytes, t)); else bad++; } catch (e) { bad++; }
+    });
+    var ol = $('livePics'); ol.textContent = '';
+    livePics.forEach(function (p, i) {
+      var li = document.createElement('li'); li.className = 'pic';
+      var img = document.createElement('img'); img.src = p.url; img.alt = 'Live picture ' + (i + 1);
+      var pn = document.createElement('div'); pn.className = 'pn'; pn.textContent = 'Picture ' + (i + 1);
+      var ps = document.createElement('div'); ps.className = 'ps'; ps.textContent = p.type.replace('image/', '').toUpperCase() + ', ' + mb(p.bytes.length);
+      li.appendChild(img); li.appendChild(pn); li.appendChild(ps); ol.appendChild(li);
+    });
+    var lost = num(b.missing) + bad, m = $('livePicMsg');
+    m.textContent = lost ? lost + ' live picture' + (lost === 1 ? '' : 's') + ' could not be read and ' + (lost === 1 ? 'is' : 'are') + ' not shown.' : '';
+    m.hidden = !lost;
   }
   function needKey() { if (OPEN || $('key').value.trim()) return false; liveMsg('bad', 'Type the pass key first.'); $('key').focus(); return true; }
   function doGoLive() {
@@ -532,7 +555,7 @@ li{margin-top:4px}
     show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true);
     show('whoLive', !OPEN); show('whoTest', OPEN); show('keyRow', !OPEN);
     setText('whoName', W.email); setText('whoInline', W.email);
-    S.loaded = false; LV.loaded = false; ta.value = ''; S.saved = ''; dropUrls(S.pics.concat(S.savedPics), []); S.pics = []; S.savedPics = []; $('pics').textContent = ''; $('liveText').value = '';
+    S.loaded = false; LV.loaded = false; ta.value = ''; S.saved = ''; dropUrls(S.pics.concat(S.savedPics), []); S.pics = []; S.savedPics = []; $('pics').textContent = ''; $('liveText').value = ''; setLivePics({});
     msg('', ''); liveMsg('', ''); picMsg(''); whoMsg(''); render();
     doLoad(false); loadLive();
   }
