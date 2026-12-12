@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KPcpnw2LUdpx+CHJBmb+6vqoDmypCNnuE7FX2ZmIPxw='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9O3XVRysLPW6S/jgoVFKfwRBNfyUpCf8ugHuT1GQnTs='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ Photo Mockup</title>
 <!-- 2026-12-09 PHOTO-MOCKUP (package B, contract claude\photo-mockup-design-2026-12-09.md section 4 + AMENDMENTS 1 and 2): the staff page behind the
      "Photo mockup" link of the staff email. One self-contained page: no outside script, style or font; one inline script whose sha256 is in the
@@ -43,6 +43,16 @@ h1{color:var(--gold);font-size:1.35rem;line-height:1.25}
 .nb-pmk-err{background:var(--badbg);border-color:#a54a4a;color:var(--bad)}
 details{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
 summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
+/* 2026-12-11 SENT-PICTURES: the reference pictures that went to OpenAI */
+.nb-pmk-refs{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:12px}
+.nb-pmk-ref{width:104px;color:var(--muted);font-size:.85rem}
+.nb-pmk-ref button{display:block;width:104px;height:104px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;overflow:hidden}
+.nb-pmk-ref button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.nb-pmk-ref img{width:100%;height:100%;object-fit:cover;display:block}
+.nb-pmk-ref span{display:block;margin-top:4px}
+.nb-pmk-ref .nb-pmk-gone{width:104px;min-height:104px;padding:8px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center}
+.nb-pmk-big{position:fixed;inset:0;background:rgba(10,14,30,.92);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+.nb-pmk-big img{max-width:100%;max-height:80vh;border-radius:8px;border:1px solid var(--line);background:var(--card2)}
 .nb-pmk-sent{white-space:pre-wrap;font:.9rem/1.45 ui-monospace,Consolas,monospace;padding:0 14px 14px;color:var(--muted);overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media (min-width:700px){body{padding-top:24px}}
@@ -83,9 +93,15 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     <details id="sentBox" data-nb-pmk="sent" hidden>
       <summary>What was sent to OpenAI</summary>
       <div class="nb-pmk-sent" id="sentText"></div>
+      <div class="nb-pmk-refs" id="refRow" data-nb-pmk="refs" hidden></div>
     </details>
   </div>
 </section>
+
+<div class="nb-pmk-big" id="refBig" data-nb-pmk="refbig" role="dialog" aria-modal="true" aria-label="Reference picture" hidden>
+  <img id="refBigImg" alt="Reference picture">
+  <button type="button" class="nb-pmk-btn" id="refBigClose" data-nb-pmk="refclose">Close</button>
+</div>
 
 <script>
 /* 2026-12-09 PHOTO-MOCKUP: the one inline script (hash in the meta CSP and in _headers). */
@@ -137,7 +153,7 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
   // ---- everything the page knows about the worker's answers sits in these small readers (one place to adjust) ----
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function str(v) { return typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''); }
-  function readOk(b) { var n = num(b.n); return { n: n, count: num(b.count) || n, quoteId: str(b.quoteId), used: num(b.usedToday), cap: num(b.capDay), sent: str(b.sent) }; }
+  function readOk(b) { var n = num(b.n); return { n: n, count: num(b.count) || n, quoteId: str(b.quoteId), used: num(b.usedToday), cap: num(b.capDay), sent: str(b.sent), refs: Array.isArray(b.refs) ? b.refs.length : 0 }; }
   function readCode(b) { return str(b.error || b.code); }
   function readCap(b) { return num(b.cap || b.capDay || b.capQuote || b.limit || b.max); }
   function readAuto(b) { var s = str(b.state || b.status); return b.auto === true || s === 'queued' || s === 'running'; }
@@ -180,6 +196,7 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     return fetch(API + '/photo-mockup/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyOf(L, again)), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.text().then(function (t) { var b = null; try { b = JSON.parse(t); } catch (e) {} return { status: r.status, body: b && typeof b === 'object' ? b : {} }; }); }, function () { return { net: true }; });
   }
+  function refUrl(n, i) { return API + '/photo-mockup/ref/' + L.m + '/' + n + '/' + i + '?x=' + encodeURIComponent(L.x) + '&s=' + encodeURIComponent(L.s); }   // 2026-12-11 SENT-PICTURES: same signed link as the picture
   function picUrl(n) { return API + '/photo-mockup/picture/' + L.m + '/' + n + '?x=' + encodeURIComponent(L.x) + '&s=' + encodeURIComponent(L.s); }
 
   // ---- the run: one ask, then re-asks every 5 s once the worker says busy (or after the tab was hidden), until timeout + 30 s ----
@@ -241,8 +258,26 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     setText('quoteLine', v.quoteId ? 'Quote ' + v.quoteId : '');
     renderPicture(v.n);
     var sb = $('sentBox'); setText('sentText', v.sent); sb.hidden = !v.sent;
+    renderRefs(v);
     $('againBtn').disabled = false;
   }
+  // 2026-12-11 SENT-PICTURES: thumbnails of the reference pictures sent with this mockup, in the sent order; click = larger; one that can no longer be read = a plain line
+  function renderRefs(v) {
+    var row = $('refRow'); row.textContent = ''; row.hidden = !(v.refs > 0);
+    for (var i = 1; i <= v.refs; i++) (function (i) {
+      var box = document.createElement('div'); box.className = 'nb-pmk-ref'; box.setAttribute('data-nb-pmk', 'ref');
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Reference picture ' + i + ', click to enlarge');
+      var im = document.createElement('img'); im.alt = 'Reference picture ' + i; im.src = refUrl(v.n, i);
+      var lb = document.createElement('span'); lb.textContent = 'Reference picture ' + i;
+      im.onerror = function () { box.textContent = ''; box.setAttribute('data-nb-pmk', 'refgone'); var g = document.createElement('div'); g.className = 'nb-pmk-gone'; g.textContent = 'Reference picture ' + i + ' is no longer stored.'; box.appendChild(g); };
+      b.onclick = function () { $('refBigImg').src = im.src; $('refBigImg').alt = 'Reference picture ' + i; show('refBig', true); $('refBigClose').focus(); };
+      b.appendChild(im); box.appendChild(b); box.appendChild(lb); row.appendChild(box);
+    })(i);
+  }
+  function closeBig() { show('refBig', false); $('refBigImg').removeAttribute('src'); }
+  $('refBigClose').onclick = closeBig;
+  $('refBig').onclick = function (e) { if (e.target === $('refBig')) closeBig(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('refBig').hidden) closeBig(); });
   function renderPicture(n) {
     clearTimeout(picTimer);
     D.cur = n;
