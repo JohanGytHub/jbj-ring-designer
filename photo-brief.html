@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZkpRemSaQY3vZH6U+vQjg4bpqBylr3110/SmZnHqRZo='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iCFJMhifHBcNOXZHiPE0Xv5b5f2TqLW8CczqmQw80W4='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -170,6 +170,7 @@ li{margin-top:4px}
   <p id="modelsLine"></p>
   <label for="mRoute" class="note" style="display:block">How the picture is made</label>
   <div class="row"><select id="mRoute"><option value="images">Picture model directly</option><option value="responses">Chat model makes the picture</option></select></div>
+  <p class="note" style="margin-top:0">Chat model makes the picture: the chat model reads the brief and the ring, the picture model draws it.</p>
   <label for="mImage" class="note" style="display:block" id="mImageLbl">Picture model</label>
   <div class="row"><input type="text" id="mImage" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
   <p class="note" id="mImageDef" style="margin-top:0"></p>
@@ -602,14 +603,15 @@ li{margin-top:4px}
   }
   /* 2026-12-11 CLEAR-UNUSED-MODEL: only the box in use holds a value; the other is empty, greyed and remembered in M.mem */
   function paintModels() {
+    /* 2026-12-11 TOOL-MODEL: with "Chat model makes the picture" BOTH boxes are in use (chat model reads, picture model draws) */
     var img = M.rt !== 'responses', a = $('mImage'), c = $('mChat');
-    a.disabled = !img; c.disabled = img;
-    a.value = img ? M.mem.imageModel : ''; c.value = img ? '' : M.mem.chatModel;
-    a.placeholder = img ? '' : 'Not used with this choice'; c.placeholder = img ? 'Not used with this choice' : '';
-    setText('mImageLbl', 'Picture model' + (img ? ' (in use)' : '')); setText('mChatLbl', 'Chat model' + (img ? '' : ' (in use)'));
-    setText('mImageDef', img ? 'Default: ' + (M.defaults.imageModel || '(not set)') : ''); setText('mChatDef', img ? '' : 'Default: ' + (M.defaults.chatModel || '(not set)'));
+    a.disabled = false; c.disabled = img;
+    a.value = M.mem.imageModel; c.value = img ? '' : M.mem.chatModel;
+    a.placeholder = ''; c.placeholder = img ? 'Not used with this choice' : '';
+    setText('mImageLbl', 'Picture model (in use)'); setText('mChatLbl', 'Chat model' + (img ? '' : ' (in use)'));
+    setText('mImageDef', 'Default: ' + (M.defaults.imageModel || '(not set)')); setText('mChatDef', img ? '' : 'Default: ' + (M.defaults.chatModel || '(not set)'));
   }
-  function stashModel() { if (!M.mem) return; if (M.rt === 'responses') M.mem.chatModel = $('mChat').value; else M.mem.imageModel = $('mImage').value; }
+  function stashModel() { if (!M.mem) return; if (M.rt === 'responses') M.mem.chatModel = $('mChat').value; M.mem.imageModel = $('mImage').value; }   /* 2026-12-11 TOOL-MODEL: the picture model is always in use */
   function onRouteChange() { stashModel(); M.rt = $('mRoute').value === 'responses' ? 'responses' : 'images'; paintModels(); }
   function loadModels() {
     M.loaded = false;
