@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8LpHAsB+/TngEAsOY8IXza+c7MUR7uJgnSJzCTq64Lg='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ui9X9TzvuBikCO4h8H4NAtY3oNL5HzlsbKISV4lS2w4='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -73,6 +73,12 @@ li{margin-top:4px}
 .who{font-weight:700;color:var(--text)}
 .livecard{border-color:#ff8a8a}
 #liveText{min-height:10rem}
+/* 2026-12-12 KNOWN-SETTINGS */
+.ks{width:100%;border-collapse:collapse;margin-top:6px;font-size:.9rem}
+.ks th,.ks td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ks th{color:var(--gold)}
+.ks .btn{min-height:40px;padding:4px 12px}
+@media (max-width:699px){.ks,.ks tbody,.ks tr,.ks td{display:block;width:100%}.ks thead{display:none}.ks tr{border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:8px;margin-top:8px}.ks td{border:0;padding:2px 0}.ks td[data-l]:before{content:attr(data-l) ": ";color:var(--muted)}}
 @media (min-width:700px){body{padding-top:24px}}
 </style>
 </head>
@@ -193,6 +199,19 @@ li{margin-top:4px}
   <div class="row"><input type="text" id="mPOut" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
   <p class="note">Type the prices from OpenAI's pricing page for the two models named above. The picture page then shows what each mockup cost. Leave empty to show tokens only.</p>
   <p class="note">A model name must be typed exactly as OpenAI writes it, for example gpt-6.3-astra. If a name is wrong, the mockup fails and the staff email comes without a picture.</p>
+  <!-- 2026-12-12 KNOWN-SETTINGS: a reference table of the known settings; "Fill in" only fills the boxes above, it never saves -->
+  <h3 class="note" style="margin:14px 0 4px">Known settings (prices from OpenAI's pricing page on December 12, 2026 &mdash; check OpenAI's page if they may have changed)</h3>
+  <table class="ks" id="ksTable">
+    <thead><tr><th>Setting</th><th>How the picture is made</th><th>Chat model</th><th>Picture model</th><th>Chat in</th><th>Chat out</th><th>Picture text in</th><th>Picture in</th><th>Picture out</th><th></th></tr></thead>
+    <tbody>
+      <tr data-ks="0"><td data-l="Setting">Most accurate, customer-ready</td><td data-l="How the picture is made">Chat model makes the picture</td><td data-l="Chat model">gpt-6.3-astra</td><td data-l="Picture model">gpt-image-2.6-sunburst</td><td data-l="Chat in">8</td><td data-l="Chat out">40</td><td data-l="Picture text in">5</td><td data-l="Picture in">8</td><td data-l="Picture out">30</td><td><button type="button" class="btn alt ksBtn" data-ks="0">Fill in</button></td></tr>
+      <tr data-ks="1"><td data-l="Setting">Best cost for regular production</td><td data-l="How the picture is made">Chat model makes the picture</td><td data-l="Chat model">gpt-6.2-sol</td><td data-l="Picture model">gpt-image-2.6-sunburst</td><td data-l="Chat in">2</td><td data-l="Chat out">10</td><td data-l="Picture text in">5</td><td data-l="Picture in">8</td><td data-l="Picture out">30</td><td><button type="button" class="btn alt ksBtn" data-ks="1">Fill in</button></td></tr>
+      <tr data-ks="2"><td data-l="Setting">Picture model only (newer)</td><td data-l="How the picture is made">Picture model directly</td><td data-l="Chat model">&mdash;</td><td data-l="Picture model">gpt-image-2.6-sunburst</td><td data-l="Chat in">&mdash;</td><td data-l="Chat out">&mdash;</td><td data-l="Picture text in">5</td><td data-l="Picture in">8</td><td data-l="Picture out">30</td><td><button type="button" class="btn alt ksBtn" data-ks="2">Fill in</button></td></tr>
+      <tr data-ks="3"><td data-l="Setting">Picture model only (as live today)</td><td data-l="How the picture is made">Picture model directly</td><td data-l="Chat model">&mdash;</td><td data-l="Picture model">gpt-image-2.5-sunburst</td><td data-l="Chat in">&mdash;</td><td data-l="Chat out">&mdash;</td><td data-l="Picture text in">5</td><td data-l="Picture in">8</td><td data-l="Picture out">30</td><td><button type="button" class="btn alt ksBtn" data-ks="3">Fill in</button></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Measured on the test system on December 12, 2026: setting 1 about $0.11 and 45 seconds a mockup; setting 2 about $0.06 and 39 seconds.</p>
+  <div class="msg good" id="ksMsg" role="status" hidden></div>
   <p class="note" id="mKeyNote">The pass key typed in the live brief card above is used to save here.</p>
   <div class="row">
     <button type="button" class="btn" id="mSaveBtn" disabled>Save model settings</button>
@@ -723,6 +742,24 @@ li{margin-top:4px}
   $('goLiveBtn').onclick = doGoLive;
   $('livePrevBtn').onclick = doLiveRestore;
   $('mRoute').onchange = onRouteChange;   /* 2026-12-11 CLEAR-UNUSED-MODEL */
+  /* 2026-12-12 KNOWN-SETTINGS: "Fill in" puts a known setting into the boxes; it never saves */
+  var KS = [
+    ['responses', 'gpt-6.3-astra', 'gpt-image-2.6-sunburst', '8', '40', '5', '8', '30'],
+    ['responses', 'gpt-6.2-sol', 'gpt-image-2.6-sunburst', '2', '10', '5', '8', '30'],
+    ['images', '', 'gpt-image-2.6-sunburst', '', '', '5', '8', '30'],
+    ['images', '', 'gpt-image-2.5-sunburst', '', '', '5', '8', '30']
+  ];
+  function ksFill(i) {
+    var k = KS[i]; if (!k) return;
+    if (!M.mem) M.mem = { imageModel: '', chatModel: '' };
+    M.rt = k[0]; $('mRoute').value = k[0];
+    M.mem.imageModel = k[2]; if (k[1]) M.mem.chatModel = k[1];
+    paintModels();
+    $('mPChatIn').value = k[3]; $('mPChatOut').value = k[4]; $('mPText').value = k[5]; $('mPPic').value = k[6]; $('mPOut').value = k[7];
+    var m = $('ksMsg'); m.textContent = 'Filled in. Press Save model settings to use it.'; m.hidden = false;
+  }
+  var ksb = document.querySelectorAll('.ksBtn');
+  for (var ki = 0; ki < ksb.length; ki++) ksb[ki].onclick = function () { ksFill(Number(this.getAttribute('data-ks'))); };
   $('mSaveBtn').onclick = doModelsSave; $('mResetBtn').onclick = doModelsReset;   /* 2026-12-11 MODEL-SETTINGS */
   $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
   $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
