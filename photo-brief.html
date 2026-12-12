@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lSxh2sI9PBvGpEAw9pTHus1wWgiM7JjgXt59dVlecrc='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZkpRemSaQY3vZH6U+vQjg4bpqBylr3110/SmZnHqRZo='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -170,10 +170,10 @@ li{margin-top:4px}
   <p id="modelsLine"></p>
   <label for="mRoute" class="note" style="display:block">How the picture is made</label>
   <div class="row"><select id="mRoute"><option value="images">Picture model directly</option><option value="responses">Chat model makes the picture</option></select></div>
-  <label for="mImage" class="note" style="display:block">Picture model</label>
+  <label for="mImage" class="note" style="display:block" id="mImageLbl">Picture model</label>
   <div class="row"><input type="text" id="mImage" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
   <p class="note" id="mImageDef" style="margin-top:0"></p>
-  <label for="mChat" class="note" style="display:block">Chat model</label>
+  <label for="mChat" class="note" style="display:block" id="mChatLbl">Chat model</label>
   <div class="row"><input type="text" id="mChat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
   <p class="note" id="mChatDef" style="margin-top:0"></p>
   <!-- 2026-12-11 MOCKUP-PRICING -->
@@ -269,7 +269,7 @@ li{margin-top:4px}
   // ---- state ----
   var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null,
     pics: [], savedPics: [], prevImageCount: 0, imgMax: 10, imgBytesMax: 5242880, imgTotalMax: 15728640 };   /* 2026-12-11 PHOTO-BRIEF IMAGES: + pics (in order), savedPics, limits */
-  var M = { loaded: false, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-11 MODEL-SETTINGS */
+  var M = { loaded: false, rt: 'images', mem: null, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-11 MODEL-SETTINGS */
   var LV = { loaded: false, at: 0, length: 0, by: '', imageCount: 0, prevAt: 0, prevLength: 0, prevBy: '', prevImageCount: 0 };   /* 2026-12-11 STAFF-BRIEFS: the live brief */
   var ta = $('brief');
 
@@ -592,15 +592,25 @@ li{margin-top:4px}
     M.saved = sv ? { route: sv.route === 'responses' ? 'responses' : 'images', imageModel: str(sv.imageModel), chatModel: str(sv.chatModel), at: num(sv.at), by: str(sv.by), prices: sv.prices && typeof sv.prices === 'object' ? sv.prices : {} } : null;   /* 2026-12-11 MOCKUP-PRICING: + prices */
     M.loaded = true;
     var cur = M.saved || M.defaults;
-    $('mRoute').value = cur.route; $('mImage').value = cur.imageModel; $('mChat').value = cur.chatModel;
+    $('mRoute').value = cur.route; M.rt = cur.route; M.mem = { imageModel: cur.imageModel, chatModel: cur.chatModel };   /* 2026-12-11 CLEAR-UNUSED-MODEL: the unused box is empty; its value waits in M.mem */
+    paintModels();
     var pr = M.saved && M.saved.prices ? M.saved.prices : {};   /* 2026-12-11 MOCKUP-PRICING */
     $('mPText').value = typeof pr.text === 'number' ? String(pr.text) : ''; $('mPPic').value = typeof pr.pic === 'number' ? String(pr.pic) : ''; $('mPOut').value = typeof pr.out === 'number' ? String(pr.out) : '';
-    setText('mImageDef', 'Default: ' + (M.defaults.imageModel || '(not set)'));
-    setText('mChatDef', 'Default: ' + (M.defaults.chatModel || '(not set)'));
     setText('modelsLine', M.saved ? 'Saved now: ' + routeWord(M.saved.route) + '; picture model ' + M.saved.imageModel + '; chat model ' + M.saved.chatModel + (M.saved.at > 0 ? '. Saved ' + when(M.saved.at) : '') + (M.saved.by ? ' by ' + M.saved.by : '') + '.'
       : 'Nothing is saved. The defaults are used: ' + routeWord(M.defaults.route) + '; picture model ' + (M.defaults.imageModel || '(not set)') + '; chat model ' + (M.defaults.chatModel || '(not set)') + '.');
     render();
   }
+  /* 2026-12-11 CLEAR-UNUSED-MODEL: only the box in use holds a value; the other is empty, greyed and remembered in M.mem */
+  function paintModels() {
+    var img = M.rt !== 'responses', a = $('mImage'), c = $('mChat');
+    a.disabled = !img; c.disabled = img;
+    a.value = img ? M.mem.imageModel : ''; c.value = img ? '' : M.mem.chatModel;
+    a.placeholder = img ? '' : 'Not used with this choice'; c.placeholder = img ? 'Not used with this choice' : '';
+    setText('mImageLbl', 'Picture model' + (img ? ' (in use)' : '')); setText('mChatLbl', 'Chat model' + (img ? '' : ' (in use)'));
+    setText('mImageDef', img ? 'Default: ' + (M.defaults.imageModel || '(not set)') : ''); setText('mChatDef', img ? '' : 'Default: ' + (M.defaults.chatModel || '(not set)'));
+  }
+  function stashModel() { if (!M.mem) return; if (M.rt === 'responses') M.mem.chatModel = $('mChat').value; else M.mem.imageModel = $('mImage').value; }
+  function onRouteChange() { stashModel(); M.rt = $('mRoute').value === 'responses' ? 'responses' : 'images'; paintModels(); }
   function loadModels() {
     M.loaded = false;
     return call('models_read').then(function (r) {
@@ -611,7 +621,8 @@ li{margin-top:4px}
   function doModelsSave() {
     if (!M.loaded || S.busy) return;
     if (needKeyM()) return;
-    var route = $('mRoute').value, im = $('mImage').value.trim(), ch = $('mChat').value.trim();
+    stashModel();
+    var route = $('mRoute').value, im = String(M.mem.imageModel).trim(), ch = String(M.mem.chatModel).trim();   /* 2026-12-11 CLEAR-UNUSED-MODEL: the unused name is sent from memory */
     if (!/^[A-Za-z0-9._:-]{1,80}$/.test(im) || !/^[A-Za-z0-9._:-]{1,80}$/.test(ch)) { mMsg('bad', plain({ status: 400, body: { error: 'bad_model' } }, 'live')); return; }
     /* 2026-12-11 MOCKUP-PRICING: the three prices (empty = none); the same rule as the worker */
     var prices = {}, pv = [['text', 'mPText'], ['pic', 'mPPic'], ['out', 'mPOut']];
@@ -702,6 +713,7 @@ li{margin-top:4px}
   $('prevBtn').onclick = doRestore;
   $('goLiveBtn').onclick = doGoLive;
   $('livePrevBtn').onclick = doLiveRestore;
+  $('mRoute').onchange = onRouteChange;   /* 2026-12-11 CLEAR-UNUSED-MODEL */
   $('mSaveBtn').onclick = doModelsSave; $('mResetBtn').onclick = doModelsReset;   /* 2026-12-11 MODEL-SETTINGS */
   $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
   $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
