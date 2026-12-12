@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-83ltBhpi4Viy4oFB9qBBGx6G9yquqL5NCze/TWPIg/8='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZSxRRgtaim1KQrQ374767ouy9+SsKacy7b21bdOAzyg='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -226,7 +226,11 @@ li{margin-top:4px}
   <h2>The live model settings (customer mockups)</h2>
   <p class="note" style="margin-top:0" id="lmIntro">Every quote that is not sent with an employee's own saved model settings uses these.</p>
   <p id="lmLine"></p>
-  <p class="note" id="lmKeyNote">The pass key typed in the live brief card above is used here.</p>
+  <!-- 2026-12-12 MODELS-KEY-BOX: this card has its OWN pass key box (never stored, not filled from the brief card's box) -->
+  <div id="keyRowM">
+    <label for="keyM" class="note" style="display:block">Pass key (needed to change the live model settings). It stays only on this page while it is open. It is never saved.</label>
+    <div class="row"><input type="password" id="keyM" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pass key"></div>
+  </div>
   <div class="row">
     <button type="button" class="btn" id="lmGoBtn" disabled>Make my model settings live for customer mockups</button>
     <button type="button" class="btn alt" id="lmResetBtn" disabled>Live settings back to the defaults</button>
@@ -413,7 +417,7 @@ li{margin-top:4px}
     $('goLiveBtn').disabled = S.busy || !S.loaded || !LV.loaded;
     $('mSaveBtn').disabled = S.busy || !M.loaded; $('mResetBtn').disabled = S.busy || !M.loaded || !M.saved;   /* 2026-12-11 MODEL-SETTINGS; 2026-12-12 OWN-MODELS: Remove only with own settings saved */
     $('lmGoBtn').disabled = S.busy || !M.loaded || !M.saved || !LM.loaded; $('lmResetBtn').disabled = S.busy || !LM.loaded || !LM.saved;   /* 2026-12-12 OWN-MODELS */
-    show('lmKeyNote', !OPEN);
+    show('keyRowM', !OPEN);   /* 2026-12-12 MODELS-KEY-BOX */
     $('sendBtn').disabled = S.busy || !API;
   }
   function busy(on) { S.busy = on; render(); }
@@ -429,7 +433,7 @@ li{margin-top:4px}
     if (OPEN) body.email = W.email; else if (W.session) body.session = W.session;
     if (extra) Object.keys(extra).forEach(function (k) { body[k] = extra[k]; });
     var headers = { 'Content-Type': 'application/json' };
-    if (withKey && !OPEN) headers.Authorization = 'Bearer ' + $('key').value.trim();
+    if (withKey && !OPEN) headers.Authorization = 'Bearer ' + $(withKey === 'keyM' ? 'keyM' : 'key').value.trim();   /* 2026-12-12 MODELS-KEY-BOX: withKey 'keyM' = the model settings card's own box */
     return fetch(API + '/photo-mockup/staff-brief', {
       method: 'POST', headers: headers,
       body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined
@@ -587,7 +591,7 @@ li{margin-top:4px}
     m.textContent = lost ? lost + ' live picture' + (lost === 1 ? '' : 's') + ' could not be read and ' + (lost === 1 ? 'is' : 'are') + ' not shown.' : '';
     m.hidden = !lost;
   }
-  function needKey() { if (OPEN || $('key').value.trim()) return false; liveMsg('bad', 'Type the pass key first.'); $('key').focus(); return true; }
+  function needKey() { if (OPEN || $('key').value.trim()) return false; liveMsg('bad', 'Type the pass key in the box above first.'); $('key').focus(); return true; }
   function doGoLive() {
     if (!S.loaded || !LV.loaded || S.busy) return;
     if (dirty()) { liveMsg('bad', 'Save your brief first. Only your saved brief can be made live. Nothing was changed.'); return; }
@@ -723,10 +727,10 @@ li{margin-top:4px}
     if (needKeyM()) return;
     if (!confirm(OPEN ? 'Make your saved model settings the live model settings of the TEST system? Every TEST customer mockup from now on uses them.' : 'Make your saved model settings the live model settings? Every customer mockup from now on uses them (about one minute after this).')) return;
     lmMsg('', ''); busy(true);
-    call('models_golive', null, true).then(function (r) {
+    call('models_golive', null, 'keyM').then(function (r) {
       busy(false);
       if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lmMsg('bad', r.status === 404 ? 'You have no saved model settings of your own. Save them first.' : plain(r, 'live')); return; }
-      $('key').value = ''; takeLiveModels(r.body);
+      $('keyM').value = ''; takeLiveModels(r.body);
       lmMsg('good', OPEN ? 'Live on the TEST system. Every TEST customer mockup from now on uses these model settings.' : 'Live. Every customer mockup from now on uses these model settings.');
     });
   }
@@ -735,14 +739,14 @@ li{margin-top:4px}
     if (needKeyM()) return;
     if (!confirm(OPEN ? 'Put the live model settings of the TEST system back to the defaults?' : 'Put the live model settings back to the defaults? Every customer mockup from now on uses the defaults.')) return;
     lmMsg('', ''); busy(true);
-    call('models_reset', null, true).then(function (r) {
+    call('models_reset', null, 'keyM').then(function (r) {
       busy(false);
       if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lmMsg('bad', plain(r, 'live')); return; }
-      $('key').value = ''; takeLiveModels(r.body);
+      $('keyM').value = ''; takeLiveModels(r.body);
       lmMsg('good', OPEN ? 'The live model settings of the TEST system are back to the defaults.' : 'The live model settings are back to the defaults. Every customer mockup from now on uses them.');
     });
   }
-  function needKeyM() { if (OPEN || $('key').value.trim()) return false; lmMsg('bad', 'Type the pass key first (the pass key box in the live brief card above).'); $('key').focus(); return true; }
+  function needKeyM() { if (OPEN || $('keyM').value.trim()) return false; lmMsg('bad', 'Type the pass key in the box above first.'); $('keyM').focus(); return true; }   /* 2026-12-12 MODELS-KEY-BOX */
 
   // ---- signing in (LIVE) / the typed address (TEST) ----
   function showSignIn(note) {
@@ -797,7 +801,7 @@ li{margin-top:4px}
   $('testEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doOpenTest(); } });
   $('signOutBtn').onclick = function () {
     if (dirty() && !confirm('Your changes that are not saved will be lost. Sign out anyway?')) return;
-    store(SESSION_KEY, null); W.session = ''; W.email = ''; S.loaded = false; $('key').value = ''; showSignIn(''); render();
+    store(SESSION_KEY, null); W.session = ''; W.email = ''; S.loaded = false; $('key').value = ''; $('keyM').value = ''; showSignIn(''); render();
   };
   $('reloadBtn').onclick = function () { doLoad(true); };
   $('saveBtn').onclick = function () { doSave(); };
@@ -829,7 +833,7 @@ li{margin-top:4px}
   ta.addEventListener('input', function () { grow(); render(); });
   /* 2026-12-11 PHOTO-BRIEF IMAGES: paste (the text goes in by itself; only the pictures are taken here), drop, the button */
   document.addEventListener('paste', function (e) {
-    if (e.target === $('key') || e.target === $('email') || e.target === $('testEmail') || !S.loaded) return;
+    if (e.target === $('key') || e.target === $('keyM') || e.target === $('email') || e.target === $('testEmail') || !S.loaded) return;
     var cd = e.clipboardData; if (!cd) return;
     var files = Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//i.test(f.type || ''); });
     var html = ''; try { html = cd.getData('text/html') || ''; } catch (x) { html = ''; }
