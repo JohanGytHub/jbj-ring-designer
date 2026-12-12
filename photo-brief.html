@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GqrAjyTtd4I6Hbpmi87vhUG3PbCgths8gpW8IBeTXbM='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLEYYwwhlkTtGdJt2wt6WxuwZrl1ATyUNUK2bU0ceI8='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -241,7 +241,8 @@ li{margin-top:4px}
 <!-- 2026-12-12 SEND-CUSTOMER-MOCKUP: the live Y / N switch of the customer mockup email; its OWN pass key box (never stored), like the live model settings card -->
 <section class="card livecard" id="sendCustCard" hidden>
   <h2>Send-Customer-Mockup</h2>
-  <p class="note" style="margin-top:0">Y = the customer gets the mockup picture by email after a quote. N = the customer gets no mockup email.</p>
+  <!-- 2026-12-12 SEND-CUSTOMER-MOCKUP ONE-EMAIL: the Y sentence (was: "Y = the customer gets the mockup picture by email after a quote.") -->
+  <p class="note" style="margin-top:0">Y = the customer's quote email waits for the mockup picture (at most about 3 minutes) and has it attached. N = the customer gets no mockup picture.</p>
   <p id="scLine"></p>
   <div class="row">
     <label for="scSel" class="note">Send-Customer-Mockup</label>
@@ -788,7 +789,7 @@ li{margin-top:4px}
     if (!SC.loaded || S.busy) return;
     var v = $('scSel').value === 'Y' ? 'Y' : 'N';
     if (!OPEN && !$('keyS').value.trim()) { scMsg('bad', 'Type the pass key in the box above first.'); $('keyS').focus(); return; }
-    if (!confirm('Set Send-Customer-Mockup to ' + v + (OPEN ? ' on the TEST system' : '') + '? ' + (v === 'Y' ? 'Customers then get the mockup picture by email after a quote.' : 'Customers then get no mockup email.'))) return;
+    if (!confirm('Set Send-Customer-Mockup to ' + v + (OPEN ? ' on the TEST system' : '') + '? ' + (v === 'Y' ? 'The customer\'s quote email then waits for the mockup picture and has it attached.' : 'Customers then get no mockup picture.')   /* 2026-12-12 SEND-CUSTOMER-MOCKUP ONE-EMAIL: was "Customers then get the mockup picture by email after a quote." / "Customers then get no mockup email." */)) return;
     scMsg('', ''); busy(true);
     call('sendcust_set', { value: v }, 'keyS').then(function (r) {
       busy(false);
