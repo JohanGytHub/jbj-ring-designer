@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U+tMxyXbJ74UntREsibQahs3uchaSxtHOMQiUqB4jMA='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8WYvPt6ablitwYaHrPE9Vbq5Hw31/2X/vXGv8NxnQF4='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -40,7 +40,7 @@ h2{font-size:1.1rem;color:var(--gold);margin-bottom:6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
 .note{color:var(--muted);font-size:.95rem;margin-top:8px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-input[type=password],input[type=email]{font:inherit;flex:1 1 220px;min-width:0;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+input[type=password],input[type=email],input[type=text],select{font:inherit;flex:1 1 220px;min-width:0;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
 textarea{display:block;width:100%;min-height:30rem;max-height:80vh;font:15px/1.5 ui-monospace,Consolas,"Courier New",monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;resize:vertical;white-space:pre-wrap;overflow:auto}
 textarea:disabled{background:#d9dbe6;color:#555}
 textarea[readonly]{background:#eceef6}
@@ -163,6 +163,28 @@ li{margin-top:4px}
   <div class="msg" id="liveMsg" role="alert" hidden></div>
 </section>
 
+<!-- 2026-12-11 MODEL-SETTINGS: the OpenAI models are settings kept in the store, not in the program -->
+<section class="card" id="modelsCard" hidden>
+  <h2>OpenAI model settings (used for every mockup)</h2>
+  <p class="note" style="margin-top:0">These settings are used for every mockup picture, the automatic ones and "Make another". They are read again for every picture, so a change works at once. Size, quality and all other settings stay as they are.</p>
+  <p id="modelsLine"></p>
+  <label for="mRoute" class="note" style="display:block">How the picture is made</label>
+  <div class="row"><select id="mRoute"><option value="images">Picture model directly</option><option value="responses">Chat model makes the picture</option></select></div>
+  <label for="mImage" class="note" style="display:block">Picture model</label>
+  <div class="row"><input type="text" id="mImage" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
+  <p class="note" id="mImageDef" style="margin-top:0"></p>
+  <label for="mChat" class="note" style="display:block">Chat model</label>
+  <div class="row"><input type="text" id="mChat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
+  <p class="note" id="mChatDef" style="margin-top:0"></p>
+  <p class="note">A model name must be typed exactly as OpenAI writes it, for example gpt-6.3-astra. If a name is wrong, the mockup fails and the staff email comes without a picture.</p>
+  <p class="note" id="mKeyNote">The pass key typed in the live brief card above is used to save here.</p>
+  <div class="row">
+    <button type="button" class="btn" id="mSaveBtn" disabled>Save model settings</button>
+    <button type="button" class="btn alt" id="mResetBtn" disabled>Back to the defaults</button>
+  </div>
+  <div class="msg" id="mMsg" role="alert" hidden></div>
+</section>
+
 <section class="card">
   <h2>Good to know</h2>
   <ul>
@@ -238,6 +260,7 @@ li{margin-top:4px}
   // ---- state ----
   var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null,
     pics: [], savedPics: [], prevImageCount: 0, imgMax: 10, imgBytesMax: 5242880, imgTotalMax: 15728640 };   /* 2026-12-11 PHOTO-BRIEF IMAGES: + pics (in order), savedPics, limits */
+  var M = { loaded: false, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-11 MODEL-SETTINGS */
   var LV = { loaded: false, at: 0, length: 0, by: '', imageCount: 0, prevAt: 0, prevLength: 0, prevBy: '', prevImageCount: 0 };   /* 2026-12-11 STAFF-BRIEFS: the live brief */
   var ta = $('brief');
 
@@ -338,6 +361,8 @@ li{margin-top:4px}
     setText('livePrevBtn', hasLivePrev ? 'Put back the previous live brief (' + fmt(LV.prevLength) + ' characters' + (LV.prevAt > 0 ? ', from ' + when(LV.prevAt) : '') + ')' : 'Put back the previous live brief');
     $('livePrevBtn').disabled = S.busy || !hasLivePrev;
     $('goLiveBtn').disabled = S.busy || !S.loaded || !LV.loaded;
+    $('mSaveBtn').disabled = S.busy || !M.loaded; $('mResetBtn').disabled = S.busy || !M.loaded;   /* 2026-12-11 MODEL-SETTINGS */
+    show('mKeyNote', !OPEN);
     $('sendBtn').disabled = S.busy || !API;
   }
   function busy(on) { S.busy = on; render(); }
@@ -388,6 +413,8 @@ li{margin-top:4px}
     if (code === 'not_an_image') return 'Picture ' + (num(b.index) + 1) + ' is not a PNG, JPEG or WebP picture. Nothing was saved.';
     if (code === 'images_need_text') return 'Pictures need a brief text. Add the text, or remove the pictures. Nothing was saved.';
     /* 2026-12-11 STAFF-BRIEFS: the live brief refusals */
+    if (code === 'bad_route') return 'Choose how the picture is made. Nothing was changed.';
+    if (code === 'bad_model') return 'A model name can only use letters, numbers and the signs . _ : - (1 to 80 characters). Nothing was changed.';
     if (code === 'no_own_brief') return 'Save your own brief first. Only a saved brief can be made live. Nothing was changed.';
     if (code === 'images_missing') return 'One of your saved pictures could not be read. Add it again, save, then try again. Nothing was changed.';
     if (r.status === 400) return 'The text holds a character that cannot be saved (an invisible "null" character). Remove it and try again. Nothing was saved.';
@@ -546,18 +573,67 @@ li{margin-top:4px}
     });
   }
 
+  // ---- the OpenAI model settings (2026-12-11 MODEL-SETTINGS) ----
+  function mMsg(kind, text) { var m = $('mMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = text; m.hidden = !text; }
+  function routeWord(r) { return r === 'responses' ? 'Chat model makes the picture' : 'Picture model directly'; }
+  function takeModels(b) {
+    var sv = b.saved && typeof b.saved === 'object' ? b.saved : null, d = b.defaults && typeof b.defaults === 'object' ? b.defaults : {};
+    M.defaults = { route: d.route === 'responses' ? 'responses' : 'images', imageModel: str(d.imageModel), chatModel: str(d.chatModel) };
+    M.saved = sv ? { route: sv.route === 'responses' ? 'responses' : 'images', imageModel: str(sv.imageModel), chatModel: str(sv.chatModel), at: num(sv.at), by: str(sv.by) } : null;
+    M.loaded = true;
+    var cur = M.saved || M.defaults;
+    $('mRoute').value = cur.route; $('mImage').value = cur.imageModel; $('mChat').value = cur.chatModel;
+    setText('mImageDef', 'Default: ' + (M.defaults.imageModel || '(not set)'));
+    setText('mChatDef', 'Default: ' + (M.defaults.chatModel || '(not set)'));
+    setText('modelsLine', M.saved ? 'Saved now: ' + routeWord(M.saved.route) + '; picture model ' + M.saved.imageModel + '; chat model ' + M.saved.chatModel + (M.saved.at > 0 ? '. Saved ' + when(M.saved.at) : '') + (M.saved.by ? ' by ' + M.saved.by : '') + '.'
+      : 'Nothing is saved. The defaults are used: ' + routeWord(M.defaults.route) + '; picture model ' + (M.defaults.imageModel || '(not set)') + '; chat model ' + (M.defaults.chatModel || '(not set)') + '.');
+    render();
+  }
+  function loadModels() {
+    M.loaded = false;
+    return call('models_read').then(function (r) {
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'read')); render(); return; }
+      takeModels(r.body);
+    });
+  }
+  function doModelsSave() {
+    if (!M.loaded || S.busy) return;
+    if (needKeyM()) return;
+    var route = $('mRoute').value, im = $('mImage').value.trim(), ch = $('mChat').value.trim();
+    if (!/^[A-Za-z0-9._:-]{1,80}$/.test(im) || !/^[A-Za-z0-9._:-]{1,80}$/.test(ch)) { mMsg('bad', plain({ status: 400, body: { error: 'bad_model' } }, 'live')); return; }
+    if (!confirm('Use these OpenAI model settings for every mockup from now on?')) return;
+    mMsg('', ''); busy(true);
+    call('models_save', { route: route, imageModel: im, chatModel: ch }, true).then(function (r) {
+      busy(false);
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'live')); return; }
+      $('key').value = ''; takeModels(r.body); mMsg('good', 'Saved. Every mockup picture from now on uses these settings.');
+    });
+  }
+  function doModelsReset() {
+    if (!M.loaded || S.busy) return;
+    if (needKeyM()) return;
+    if (!confirm('Go back to the default OpenAI settings for every mockup?')) return;
+    mMsg('', ''); busy(true);
+    call('models_reset', null, true).then(function (r) {
+      busy(false);
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'live')); return; }
+      $('key').value = ''; takeModels(r.body); mMsg('good', 'Back to the defaults. Every mockup picture from now on uses them.');
+    });
+  }
+  function needKeyM() { if (OPEN || $('key').value.trim()) return false; mMsg('bad', 'Type the pass key first (the pass key box in the live brief card above).'); $('key').focus(); return true; }
+
   // ---- signing in (LIVE) / the typed address (TEST) ----
   function showSignIn(note) {
-    show('signCard', true); show('whoCard', false); show('editCard', false); show('liveCard', false);
+    show('signCard', true); show('whoCard', false); show('editCard', false); show('liveCard', false); show('modelsCard', false);
     signMsg(note ? 'bad' : '', note || '');
   }
   function startWork() {   /* the address is known: show the brief cards and load both briefs */
-    show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true);
+    show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true); show('modelsCard', true);
     show('whoLive', !OPEN); show('whoTest', OPEN); show('keyRow', !OPEN);
     setText('whoName', W.email); setText('whoInline', W.email);
     S.loaded = false; LV.loaded = false; ta.value = ''; S.saved = ''; dropUrls(S.pics.concat(S.savedPics), []); S.pics = []; S.savedPics = []; $('pics').textContent = ''; $('liveText').value = ''; setLivePics({});
     msg('', ''); liveMsg('', ''); picMsg(''); whoMsg(''); render();
-    doLoad(false); loadLive();
+    mMsg('', ''); doLoad(false); loadLive(); loadModels();
   }
   function doSend() {
     if (!API || S.busy) return;
@@ -606,6 +682,7 @@ li{margin-top:4px}
   $('prevBtn').onclick = doRestore;
   $('goLiveBtn').onclick = doGoLive;
   $('livePrevBtn').onclick = doLiveRestore;
+  $('mSaveBtn').onclick = doModelsSave; $('mResetBtn').onclick = doModelsReset;   /* 2026-12-11 MODEL-SETTINGS */
   $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
   $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
   ta.addEventListener('input', function () { grow(); render(); });
