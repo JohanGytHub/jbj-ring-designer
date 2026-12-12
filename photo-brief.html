@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ui9X9TzvuBikCO4h8H4NAtY3oNL5HzlsbKISV4lS2w4='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-83ltBhpi4Viy4oFB9qBBGx6G9yquqL5NCze/TWPIg/8='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -166,13 +166,15 @@ li{margin-top:4px}
     <button type="button" class="btn" id="goLiveBtn" disabled>Make this brief live for customer mockups</button>
     <button type="button" class="btn alt" id="livePrevBtn" disabled>Put back the previous live brief</button>
   </div>
+  <p class="note">The brief and the model settings go live separately.</p><!-- 2026-12-12 OWN-MODELS -->
   <div class="msg" id="liveMsg" role="alert" hidden></div>
 </section>
 
 <!-- 2026-12-11 MODEL-SETTINGS: the OpenAI models are settings kept in the store, not in the program -->
 <section class="card" id="modelsCard" hidden>
-  <h2>OpenAI model settings (used for every mockup)</h2>
-  <p class="note" style="margin-top:0">These settings are used for every mockup picture, the automatic ones and "Make another". They are read again for every picture, so a change works at once. Size, quality and all other settings stay as they are.</p>
+  <!-- 2026-12-12 OWN-MODELS: this card is the employee's OWN model settings (no pass key); the live settings are the card below -->
+  <h2>Your OpenAI model settings (used for your own test quotes)</h2>
+  <p class="note" style="margin-top:0">These settings are used for the mockup pictures of quotes you send with your own @jewelrybyjohan.com address, the automatic ones and "Make another". They are read again for every picture, so a change works at once. Size, quality and all other settings stay as they are. Customer mockups are not changed.</p>
   <p id="modelsLine"></p>
   <label for="mRoute" class="note" style="display:block">How the picture is made</label>
   <div class="row"><select id="mRoute"><option value="images">Picture model directly</option><option value="responses">Chat model makes the picture</option></select></div>
@@ -212,12 +214,24 @@ li{margin-top:4px}
   </table>
   <p class="note">Measured on the test system on December 12, 2026: setting 1 about $0.11 and 45 seconds a mockup; setting 2 about $0.06 and 39 seconds.</p>
   <div class="msg good" id="ksMsg" role="status" hidden></div>
-  <p class="note" id="mKeyNote">The pass key typed in the live brief card above is used to save here.</p>
   <div class="row">
-    <button type="button" class="btn" id="mSaveBtn" disabled>Save model settings</button>
-    <button type="button" class="btn alt" id="mResetBtn" disabled>Back to the defaults</button>
+    <button type="button" class="btn" id="mSaveBtn" disabled>Save my model settings</button>
+    <button type="button" class="btn alt" id="mResetBtn" disabled>Remove my settings (use the live ones)</button>
   </div>
   <div class="msg" id="mMsg" role="alert" hidden></div>
+</section>
+
+<!-- 2026-12-12 OWN-MODELS: the live model settings (read only here); made live by the pass key, separately from the brief -->
+<section class="card livecard" id="liveModelsCard" hidden>
+  <h2>The live model settings (customer mockups)</h2>
+  <p class="note" style="margin-top:0" id="lmIntro">Every quote that is not sent with an employee's own saved model settings uses these.</p>
+  <p id="lmLine"></p>
+  <p class="note" id="lmKeyNote">The pass key typed in the live brief card above is used here.</p>
+  <div class="row">
+    <button type="button" class="btn" id="lmGoBtn" disabled>Make my model settings live for customer mockups</button>
+    <button type="button" class="btn alt" id="lmResetBtn" disabled>Live settings back to the defaults</button>
+  </div>
+  <div class="msg" id="lmMsg" role="alert" hidden></div>
 </section>
 
 <section class="card">
@@ -296,6 +310,7 @@ li{margin-top:4px}
   var S = { loaded: false, busy: false, saved: '', at: 0, length: 0, prevLength: 0, prevAt: 0, max: 20000, newer: null,
     pics: [], savedPics: [], prevImageCount: 0, imgMax: 10, imgBytesMax: 5242880, imgTotalMax: 15728640 };   /* 2026-12-11 PHOTO-BRIEF IMAGES: + pics (in order), savedPics, limits */
   var M = { loaded: false, rt: 'images', mem: null, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-11 MODEL-SETTINGS */
+  var LM = { loaded: false, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-12 OWN-MODELS: the live model settings */
   var LV = { loaded: false, at: 0, length: 0, by: '', imageCount: 0, prevAt: 0, prevLength: 0, prevBy: '', prevImageCount: 0 };   /* 2026-12-11 STAFF-BRIEFS: the live brief */
   var ta = $('brief');
 
@@ -396,8 +411,9 @@ li{margin-top:4px}
     setText('livePrevBtn', hasLivePrev ? 'Put back the previous live brief (' + fmt(LV.prevLength) + ' characters' + (LV.prevAt > 0 ? ', from ' + when(LV.prevAt) : '') + ')' : 'Put back the previous live brief');
     $('livePrevBtn').disabled = S.busy || !hasLivePrev;
     $('goLiveBtn').disabled = S.busy || !S.loaded || !LV.loaded;
-    $('mSaveBtn').disabled = S.busy || !M.loaded; $('mResetBtn').disabled = S.busy || !M.loaded;   /* 2026-12-11 MODEL-SETTINGS */
-    show('mKeyNote', !OPEN);
+    $('mSaveBtn').disabled = S.busy || !M.loaded; $('mResetBtn').disabled = S.busy || !M.loaded || !M.saved;   /* 2026-12-11 MODEL-SETTINGS; 2026-12-12 OWN-MODELS: Remove only with own settings saved */
+    $('lmGoBtn').disabled = S.busy || !M.loaded || !M.saved || !LM.loaded; $('lmResetBtn').disabled = S.busy || !LM.loaded || !LM.saved;   /* 2026-12-12 OWN-MODELS */
+    show('lmKeyNote', !OPEN);
     $('sendBtn').disabled = S.busy || !API;
   }
   function busy(on) { S.busy = on; render(); }
@@ -623,8 +639,8 @@ li{margin-top:4px}
     var pr = M.saved && M.saved.prices ? M.saved.prices : {};   /* 2026-12-11 MOCKUP-PRICING */
     /* 2026-12-11 FULL-COST: five prices (old names text / pic / out still read) */ var pn = function (k, o) { return typeof pr[k] === 'number' ? String(pr[k]) : (typeof pr[o] === 'number' ? String(pr[o]) : ''); };
     $('mPChatIn').value = pn('chat_in'); $('mPChatOut').value = pn('chat_out'); $('mPText').value = pn('pic_text_in', 'text'); $('mPPic').value = pn('pic_image_in', 'pic'); $('mPOut').value = pn('pic_out', 'out');
-    setText('modelsLine', M.saved ? 'Saved now: ' + routeWord(M.saved.route) + '; picture model ' + M.saved.imageModel + '; chat model ' + M.saved.chatModel + (M.saved.at > 0 ? '. Saved ' + when(M.saved.at) : '') + (M.saved.by ? ' by ' + M.saved.by : '') + '.'
-      : 'Nothing is saved. The defaults are used: ' + routeWord(M.defaults.route) + '; picture model ' + (M.defaults.imageModel || '(not set)') + '; chat model ' + (M.defaults.chatModel || '(not set)') + '.');
+    setText('modelsLine', M.saved ? 'Your settings: ' + routeWord(M.saved.route) + '; picture model ' + M.saved.imageModel + '; chat model ' + M.saved.chatModel + (M.saved.at > 0 ? '. Saved ' + when(M.saved.at) : '') + (M.saved.by ? ' by ' + M.saved.by : '') + '.'
+      : 'You have no model settings of your own saved. Your test quotes use the live settings. The defaults are: ' + routeWord(M.defaults.route) + '; picture model ' + (M.defaults.imageModel || '(not set)') + '; chat model ' + (M.defaults.chatModel || '(not set)') + '.');
     render();
   }
   /* 2026-12-11 CLEAR-UNUSED-MODEL: only the box in use holds a value; the other is empty, greyed and remembered in M.mem */
@@ -641,14 +657,14 @@ li{margin-top:4px}
   function onRouteChange() { stashModel(); M.rt = $('mRoute').value === 'responses' ? 'responses' : 'images'; paintModels(); }
   function loadModels() {
     M.loaded = false;
-    return call('models_read').then(function (r) {
+    loadLiveModels();   /* 2026-12-12 OWN-MODELS */
+    return call('own_models_read').then(function (r) {
       if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'read')); render(); return; }
       takeModels(r.body);
     });
   }
   function doModelsSave() {
     if (!M.loaded || S.busy) return;
-    if (needKeyM()) return;
     stashModel();
     var route = $('mRoute').value, im = String(M.mem.imageModel).trim(), ch = String(M.mem.chatModel).trim();   /* 2026-12-11 CLEAR-UNUSED-MODEL: the unused name is sent from memory */
     if (!/^[A-Za-z0-9._:-]{1,80}$/.test(im) || !/^[A-Za-z0-9._:-]{1,80}$/.test(ch)) { mMsg('bad', plain({ status: 400, body: { error: 'bad_model' } }, 'live')); return; }
@@ -660,39 +676,86 @@ li{margin-top:4px}
       if (!/^[0-9]{1,6}([.][0-9]{1,4})?$/.test(t) || Number(t) > 100000) { mMsg('bad', plain({ status: 400, body: { error: 'bad_price' } }, 'live')); return; }
       prices[pv[i][0]] = Number(t);
     }
-    if (!confirm('Use these OpenAI model settings for every mockup from now on?')) return;
+    if (!confirm('Use these OpenAI model settings for the mockups of your own test quotes from now on?')) return;
     mMsg('', ''); busy(true);
-    call('models_save', { route: route, imageModel: im, chatModel: ch, prices: prices }, true).then(function (r) {
+    call('own_models_save', { route: route, imageModel: im, chatModel: ch, prices: prices }).then(function (r) {
       busy(false);
-      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'live')); return; }
-      $('key').value = ''; takeModels(r.body); mMsg('good', 'Saved. Every mockup picture from now on uses these settings.');
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'read')); return; }
+      takeModels(r.body); mMsg('good', 'Saved. Mockups for quotes sent with ' + W.email + ' use these settings from now on. Customer mockups are not changed.');
     });
   }
   function doModelsReset() {
     if (!M.loaded || S.busy) return;
-    if (needKeyM()) return;
-    if (!confirm('Go back to the default OpenAI settings for every mockup?')) return;
+    if (!confirm('Remove your own model settings? Your test quotes then use the live settings.')) return;
     mMsg('', ''); busy(true);
-    call('models_reset', null, true).then(function (r) {
+    call('own_models_reset', null).then(function (r) {
       busy(false);
-      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'live')); return; }
-      $('key').value = ''; takeModels(r.body); mMsg('good', 'Back to the defaults. Every mockup picture from now on uses them.');
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'read')); return; }
+      takeModels(r.body); mMsg('good', 'Removed. Mockups for quotes sent with ' + W.email + ' use the live settings again.');
     });
   }
-  function needKeyM() { if (OPEN || $('key').value.trim()) return false; mMsg('bad', 'Type the pass key first (the pass key box in the live brief card above).'); $('key').focus(); return true; }
+  /* 2026-12-12 OWN-MODELS: the live model settings: read only here; made live from the employee's saved own settings with the pass key; back to the defaults with the pass key */
+  function lmMsg(kind, text) { var m = $('lmMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = text; m.hidden = !text; }
+  function takeLiveModels(b) {
+    var sv = b.saved && typeof b.saved === 'object' ? b.saved : null, d = b.defaults && typeof b.defaults === 'object' ? b.defaults : {};
+    var dd = { route: d.route === 'responses' ? 'responses' : 'images', imageModel: str(d.imageModel), chatModel: str(d.chatModel) };
+    LM.defaults = dd;
+    LM.saved = sv ? { route: sv.route === 'responses' ? 'responses' : 'images', imageModel: str(sv.imageModel), chatModel: str(sv.chatModel), at: num(sv.at), by: str(sv.by), prices: sv.prices && typeof sv.prices === 'object' ? sv.prices : {} } : null;
+    LM.loaded = true;
+    var line;
+    if (LM.saved) {
+      var p = LM.saved.prices || {}, ps = [], names = [['chat_in', 'chat in'], ['chat_out', 'chat out'], ['pic_text_in', 'picture text in'], ['pic_image_in', 'picture in'], ['pic_out', 'picture out']];
+      names.forEach(function (n) { if (typeof p[n[0]] === 'number') ps.push(n[1] + ' $' + p[n[0]]); });
+      line = 'Live now: ' + routeWord(LM.saved.route) + '; picture model ' + LM.saved.imageModel + (LM.saved.route === 'responses' ? '; chat model ' + LM.saved.chatModel : '') + (ps.length ? '; prices per 1 million tokens: ' + ps.join(', ') : '') + (LM.saved.at > 0 ? '. Made live ' + when(LM.saved.at) : '') + (LM.saved.by ? ' by ' + LM.saved.by : '') + '.';
+    } else line = 'No live model settings are saved. The defaults are used: ' + routeWord(dd.route) + '; picture model ' + (dd.imageModel || '(not set)') + (dd.route === 'responses' ? '; chat model ' + (dd.chatModel || '(not set)') : '') + '.';
+    setText('lmLine', line);
+    render();
+  }
+  function loadLiveModels() {
+    LM.loaded = false;
+    return call('models_read').then(function (r) {
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lmMsg('bad', plain(r, 'read')); render(); return; }
+      takeLiveModels(r.body);
+    });
+  }
+  function doModelsLive() {
+    if (!M.loaded || !LM.loaded || !M.saved || S.busy) return;
+    if (needKeyM()) return;
+    if (!confirm(OPEN ? 'Make your saved model settings the live model settings of the TEST system? Every TEST customer mockup from now on uses them.' : 'Make your saved model settings the live model settings? Every customer mockup from now on uses them (about one minute after this).')) return;
+    lmMsg('', ''); busy(true);
+    call('models_golive', null, true).then(function (r) {
+      busy(false);
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lmMsg('bad', r.status === 404 ? 'You have no saved model settings of your own. Save them first.' : plain(r, 'live')); return; }
+      $('key').value = ''; takeLiveModels(r.body);
+      lmMsg('good', OPEN ? 'Live on the TEST system. Every TEST customer mockup from now on uses these model settings.' : 'Live. Every customer mockup from now on uses these model settings.');
+    });
+  }
+  function doModelsLiveReset() {
+    if (!LM.loaded || S.busy) return;
+    if (needKeyM()) return;
+    if (!confirm(OPEN ? 'Put the live model settings of the TEST system back to the defaults?' : 'Put the live model settings back to the defaults? Every customer mockup from now on uses the defaults.')) return;
+    lmMsg('', ''); busy(true);
+    call('models_reset', null, true).then(function (r) {
+      busy(false);
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lmMsg('bad', plain(r, 'live')); return; }
+      $('key').value = ''; takeLiveModels(r.body);
+      lmMsg('good', OPEN ? 'The live model settings of the TEST system are back to the defaults.' : 'The live model settings are back to the defaults. Every customer mockup from now on uses them.');
+    });
+  }
+  function needKeyM() { if (OPEN || $('key').value.trim()) return false; lmMsg('bad', 'Type the pass key first (the pass key box in the live brief card above).'); $('key').focus(); return true; }
 
   // ---- signing in (LIVE) / the typed address (TEST) ----
   function showSignIn(note) {
-    show('signCard', true); show('whoCard', false); show('editCard', false); show('liveCard', false); show('modelsCard', false);
+    show('signCard', true); show('whoCard', false); show('editCard', false); show('liveCard', false); show('modelsCard', false); show('liveModelsCard', false);
     signMsg(note ? 'bad' : '', note || '');
   }
   function startWork() {   /* the address is known: show the brief cards and load both briefs */
-    show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true); show('modelsCard', true);
+    show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true); show('modelsCard', true); show('liveModelsCard', true);
     show('whoLive', !OPEN); show('whoTest', OPEN); show('keyRow', !OPEN);
     setText('whoName', W.email); setText('whoInline', W.email);
     S.loaded = false; LV.loaded = false; ta.value = ''; S.saved = ''; dropUrls(S.pics.concat(S.savedPics), []); S.pics = []; S.savedPics = []; $('pics').textContent = ''; $('liveText').value = ''; setLivePics({});
     msg('', ''); liveMsg('', ''); picMsg(''); whoMsg(''); render();
-    mMsg('', ''); doLoad(false); loadLive(); loadModels();
+    mMsg('', ''); lmMsg('', ''); M.saved = null; LM.saved = null; LM.loaded = false; doLoad(false); loadLive(); loadModels();
   }
   function doSend() {
     if (!API || S.busy) return;
@@ -756,11 +819,11 @@ li{margin-top:4px}
     M.mem.imageModel = k[2]; if (k[1]) M.mem.chatModel = k[1];
     paintModels();
     $('mPChatIn').value = k[3]; $('mPChatOut').value = k[4]; $('mPText').value = k[5]; $('mPPic').value = k[6]; $('mPOut').value = k[7];
-    var m = $('ksMsg'); m.textContent = 'Filled in. Press Save model settings to use it.'; m.hidden = false;
+    var m = $('ksMsg'); m.textContent = 'Filled in. Press Save my model settings to use it.'; m.hidden = false;
   }
   var ksb = document.querySelectorAll('.ksBtn');
   for (var ki = 0; ki < ksb.length; ki++) ksb[ki].onclick = function () { ksFill(Number(this.getAttribute('data-ks'))); };
-  $('mSaveBtn').onclick = doModelsSave; $('mResetBtn').onclick = doModelsReset;   /* 2026-12-11 MODEL-SETTINGS */
+  $('mSaveBtn').onclick = doModelsSave; $('mResetBtn').onclick = doModelsReset; $('lmGoBtn').onclick = doModelsLive; $('lmResetBtn').onclick = doModelsLiveReset;   /* 2026-12-12 OWN-MODELS */   /* 2026-12-11 MODEL-SETTINGS */
   $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
   $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
   ta.addEventListener('input', function () { grow(); render(); });
