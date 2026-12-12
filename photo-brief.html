@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8WYvPt6ablitwYaHrPE9Vbq5Hw31/2X/vXGv8NxnQF4='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TSE0FNv434sbFcH2s0YeP56EyCF4lg/9OlEhLFPiwtU='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -176,6 +176,15 @@ li{margin-top:4px}
   <label for="mChat" class="note" style="display:block">Chat model</label>
   <div class="row"><input type="text" id="mChat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
   <p class="note" id="mChatDef" style="margin-top:0"></p>
+  <!-- 2026-12-11 MOCKUP-PRICING -->
+  <h3 class="note" style="margin:14px 0 4px">Prices from OpenAI's pricing page for the model above ($ per 1 million tokens)</h3>
+  <label for="mPText" class="note" style="display:block">Text in</label>
+  <div class="row"><input type="text" id="mPText" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
+  <label for="mPPic" class="note" style="display:block">Picture in</label>
+  <div class="row"><input type="text" id="mPPic" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
+  <label for="mPOut" class="note" style="display:block">Picture out</label>
+  <div class="row"><input type="text" id="mPOut" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
+  <p class="note">Type the prices OpenAI shows for the model you use. The picture page then shows what each mockup cost. Leave empty to show tokens only.</p>
   <p class="note">A model name must be typed exactly as OpenAI writes it, for example gpt-6.3-astra. If a name is wrong, the mockup fails and the staff email comes without a picture.</p>
   <p class="note" id="mKeyNote">The pass key typed in the live brief card above is used to save here.</p>
   <div class="row">
@@ -414,6 +423,7 @@ li{margin-top:4px}
     if (code === 'images_need_text') return 'Pictures need a brief text. Add the text, or remove the pictures. Nothing was saved.';
     /* 2026-12-11 STAFF-BRIEFS: the live brief refusals */
     if (code === 'bad_route') return 'Choose how the picture is made. Nothing was changed.';
+    if (code === 'bad_price') return 'A price must be a number from 0 to 100000 with at most 4 decimals, or empty. Nothing was changed.';   /* 2026-12-11 MOCKUP-PRICING */
     if (code === 'bad_model') return 'A model name can only use letters, numbers and the signs . _ : - (1 to 80 characters). Nothing was changed.';
     if (code === 'no_own_brief') return 'Save your own brief first. Only a saved brief can be made live. Nothing was changed.';
     if (code === 'images_missing') return 'One of your saved pictures could not be read. Add it again, save, then try again. Nothing was changed.';
@@ -579,10 +589,12 @@ li{margin-top:4px}
   function takeModels(b) {
     var sv = b.saved && typeof b.saved === 'object' ? b.saved : null, d = b.defaults && typeof b.defaults === 'object' ? b.defaults : {};
     M.defaults = { route: d.route === 'responses' ? 'responses' : 'images', imageModel: str(d.imageModel), chatModel: str(d.chatModel) };
-    M.saved = sv ? { route: sv.route === 'responses' ? 'responses' : 'images', imageModel: str(sv.imageModel), chatModel: str(sv.chatModel), at: num(sv.at), by: str(sv.by) } : null;
+    M.saved = sv ? { route: sv.route === 'responses' ? 'responses' : 'images', imageModel: str(sv.imageModel), chatModel: str(sv.chatModel), at: num(sv.at), by: str(sv.by), prices: sv.prices && typeof sv.prices === 'object' ? sv.prices : {} } : null;   /* 2026-12-11 MOCKUP-PRICING: + prices */
     M.loaded = true;
     var cur = M.saved || M.defaults;
     $('mRoute').value = cur.route; $('mImage').value = cur.imageModel; $('mChat').value = cur.chatModel;
+    var pr = M.saved && M.saved.prices ? M.saved.prices : {};   /* 2026-12-11 MOCKUP-PRICING */
+    $('mPText').value = typeof pr.text === 'number' ? String(pr.text) : ''; $('mPPic').value = typeof pr.pic === 'number' ? String(pr.pic) : ''; $('mPOut').value = typeof pr.out === 'number' ? String(pr.out) : '';
     setText('mImageDef', 'Default: ' + (M.defaults.imageModel || '(not set)'));
     setText('mChatDef', 'Default: ' + (M.defaults.chatModel || '(not set)'));
     setText('modelsLine', M.saved ? 'Saved now: ' + routeWord(M.saved.route) + '; picture model ' + M.saved.imageModel + '; chat model ' + M.saved.chatModel + (M.saved.at > 0 ? '. Saved ' + when(M.saved.at) : '') + (M.saved.by ? ' by ' + M.saved.by : '') + '.'
@@ -601,9 +613,17 @@ li{margin-top:4px}
     if (needKeyM()) return;
     var route = $('mRoute').value, im = $('mImage').value.trim(), ch = $('mChat').value.trim();
     if (!/^[A-Za-z0-9._:-]{1,80}$/.test(im) || !/^[A-Za-z0-9._:-]{1,80}$/.test(ch)) { mMsg('bad', plain({ status: 400, body: { error: 'bad_model' } }, 'live')); return; }
+    /* 2026-12-11 MOCKUP-PRICING: the three prices (empty = none); the same rule as the worker */
+    var prices = {}, pv = [['text', 'mPText'], ['pic', 'mPPic'], ['out', 'mPOut']];
+    for (var i = 0; i < pv.length; i++) {
+      var t = $(pv[i][1]).value.trim();
+      if (t === '') continue;
+      if (!/^[0-9]{1,6}(.[0-9]{1,4})?$/.test(t) || Number(t) > 100000) { mMsg('bad', plain({ status: 400, body: { error: 'bad_price' } }, 'live')); return; }
+      prices[pv[i][0]] = Number(t);
+    }
     if (!confirm('Use these OpenAI model settings for every mockup from now on?')) return;
     mMsg('', ''); busy(true);
-    call('models_save', { route: route, imageModel: im, chatModel: ch }, true).then(function (r) {
+    call('models_save', { route: route, imageModel: im, chatModel: ch, prices: prices }, true).then(function (r) {
       busy(false);
       if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; mMsg('bad', plain(r, 'live')); return; }
       $('key').value = ''; takeModels(r.body); mMsg('good', 'Saved. Every mockup picture from now on uses these settings.');

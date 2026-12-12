@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ddEjdf9NZCxPjvirK+W0dhejX6cvjVYpEhJt/SmSHX0='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pjsdeGFFmrqvlzOVk6YQas0mCby6cAXeH7w76/Q2OwU='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ Photo Mockup</title>
 <!-- 2026-12-09 PHOTO-MOCKUP (package B, contract claude\photo-mockup-design-2026-12-09.md section 4 + AMENDMENTS 1 and 2): the staff page behind the
      "Photo mockup" link of the staff email. One self-contained page: no outside script, style or font; one inline script whose sha256 is in the
@@ -287,7 +287,9 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     if (tout !== null) line('Tokens out: ' + tout + (oparts.length ? ' (' + oparts.join(', ') + ')' : ''));
     var tot = has('total_tokens') ? u.total_tokens : (has('tool_total_tokens') ? u.tool_total_tokens : (tin !== null && tout !== null ? tin + tout : null));
     if (tot !== null) line('Total tokens: ' + tot);
-    line("OpenAI charges by these tokens; the price per token is on OpenAI's pricing page for this model.");
+    /* 2026-12-11 MOCKUP-PRICING: with the saved prices the estimate in dollars (4 decimals); without it the line about OpenAI's pricing page */
+    if (has('cost_usd')) line('Estimated cost: $' + u.cost_usd.toFixed(4) + ' (from the prices saved on the brief page)');
+    else line("OpenAI charges by these tokens; the price per token is on OpenAI's pricing page for this model.");
     box.hidden = false;
   }
   // 2026-12-11 SENT-PICTURES: thumbnails of the reference pictures sent with this mockup, in the sent order; click = larger; one that can no longer be read = a plain line
