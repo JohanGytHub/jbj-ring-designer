@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nNgEpyCvB9hHkYuXmvqfRa9ZjrdGfegfZESAMLde3A4='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TktFhn7p5dpmrXyOXX99KVA2VVRpExQYNP3RYNEdkJI='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ Photo Mockup</title>
 <!-- 2026-12-09 PHOTO-MOCKUP (package B, contract claude\photo-mockup-design-2026-12-09.md section 4 + AMENDMENTS 1 and 2): the staff page behind the
      "Photo mockup" link of the staff email. One self-contained page: no outside script, style or font; one inline script whose sha256 is in the
@@ -53,6 +53,7 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
 .nb-pmk-ref .nb-pmk-gone{width:104px;min-height:104px;padding:8px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center}
 .nb-pmk-big{position:fixed;inset:0;background:rgba(10,14,30,.92);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
 .nb-pmk-big img{max-width:100%;max-height:80vh;border-radius:8px;border:1px solid var(--line);background:var(--card2)}
+.nb-pmk-rp h3{margin:0;padding:0 14px 6px;font-size:.95rem}.nb-pmk-rpt{margin:0 14px 14px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:6px;max-height:420px;overflow:auto}
 .nb-pmk-sent{white-space:pre-wrap;font:.9rem/1.45 ui-monospace,Consolas,monospace;padding:0 14px 14px;color:var(--muted);overflow-wrap:anywhere}
 /* 2026-12-11 MOCKUP-USAGE */
 .nb-pmk-use{padding:0 14px 14px;color:var(--muted);font-size:.9rem;line-height:1.45}
@@ -97,6 +98,8 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     <details id="sentBox" data-nb-pmk="sent" hidden>
       <summary>What was sent to OpenAI</summary>
       <div class="nb-pmk-sent" id="sentText"></div>
+      <!-- 2026-12-11 REVISED-PROMPT -->
+      <div class="nb-pmk-rp" id="rpBox" data-nb-pmk="revised" hidden><h3 id="rpHead"></h3><div class="nb-pmk-sent nb-pmk-rpt" id="rpText" role="textbox" aria-readonly="true" tabindex="0"></div></div>
       <div class="nb-pmk-refs" id="refRow" data-nb-pmk="refs" hidden></div>
       <div class="nb-pmk-use" id="useBox" data-nb-pmk="usage" hidden></div>
     </details>
@@ -158,7 +161,7 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
   // ---- everything the page knows about the worker's answers sits in these small readers (one place to adjust) ----
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function str(v) { return typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''); }
-  function readOk(b) { var n = num(b.n); return { n: n, count: num(b.count) || n, quoteId: str(b.quoteId), used: num(b.usedToday), cap: num(b.capDay), sent: str(b.sent), refs: Array.isArray(b.refs) ? b.refs.length : 0, usage: b.usage && typeof b.usage === 'object' && !Array.isArray(b.usage) ? b.usage : null }; }   // 2026-12-11 MOCKUP-USAGE: + usage
+  function readOk(b) { var n = num(b.n); return { n: n, count: num(b.count) || n, quoteId: str(b.quoteId), used: num(b.usedToday), cap: num(b.capDay), sent: str(b.sent), refs: Array.isArray(b.refs) ? b.refs.length : 0, usage: b.usage && typeof b.usage === 'object' && !Array.isArray(b.usage) ? b.usage : null, rp: str(b.rp) }; }   // 2026-12-11 REVISED-PROMPT: + rp   // 2026-12-11 MOCKUP-USAGE: + usage
   function readCode(b) { return str(b.error || b.code); }
   function readCap(b) { return num(b.cap || b.capDay || b.capQuote || b.limit || b.max); }
   function readAuto(b) { var s = str(b.state || b.status); return b.auto === true || s === 'queued' || s === 'running'; }
@@ -262,11 +265,18 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     D = v; hideAll(); show('done', true);
     setText('quoteLine', v.quoteId ? 'Quote ' + v.quoteId : '');
     renderPicture(v.n);
-    var sb = $('sentBox'); setText('sentText', v.sent); renderUsage(v); sb.hidden = !(v.sent || v.usage);   // 2026-12-11 MOCKUP-USAGE
+    var sb = $('sentBox'); setText('sentText', v.sent); renderUsage(v); renderRp(v); sb.hidden = !(v.sent || v.usage || v.rp);   // 2026-12-11 MOCKUP-USAGE
     renderRefs(v);
     $('againBtn').disabled = false;
   }
   // 2026-12-11 MOCKUP-USAGE (owner: "Can you measure for costing?"): what OpenAI reported for this picture; numbers as given, no price, no calculation; nothing for older mockups
+  // 2026-12-11 REVISED-PROMPT (owner: see whether the chat model dropped something from the brief): the text the chat model wrote for the picture tool, as TEXT only; hidden when none stored
+  function renderRp(v) {
+    var box = $('rpBox'); setText('rpText', ''); box.hidden = true;
+    if (!v.rp) return;
+    setText('rpHead', v.usage && v.usage.route === 'images' ? 'What the picture model made of the text' : 'What the chat model told the picture model');
+    setText('rpText', v.rp); box.hidden = false;
+  }
   function renderUsage(v) {
     var box = $('useBox'), u = v.usage; box.textContent = ''; box.hidden = true;
     if (!u) return;
