@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pjsdeGFFmrqvlzOVk6YQas0mCby6cAXeH7w76/Q2OwU='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X5guWT6Kidu37BoOGhL3NcWhAVCEPgDB4sJcYULSq7U='; style-src 'unsafe-inline'; img-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ Photo Mockup</title>
 <!-- 2026-12-09 PHOTO-MOCKUP (package B, contract claude\photo-mockup-design-2026-12-09.md section 4 + AMENDMENTS 1 and 2): the staff page behind the
      "Photo mockup" link of the staff email. One self-contained page: no outside script, style or font; one inline script whose sha256 is in the
@@ -273,9 +273,10 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     function has(k) { return typeof u[k] === 'number' && isFinite(u[k]); }
     function line(t) { var p = document.createElement('p'); p.textContent = t; box.appendChild(p); }
     var h = document.createElement('h3'); h.textContent = 'What this mockup used (reported by OpenAI)'; box.appendChild(h);
+    /* 2026-12-11 FULL-COST: the chat model's tokens (root), then the picture model's (tool_*) when OpenAI reported them */
     var model = str(u.model); if (model) line('Model: ' + model + (u.route === 'images' ? ' (picture route)' : ' (chat route with picture tool)'));
     if (has('seconds')) line('Time: ' + u.seconds + ' seconds');
-    var tin = has('input_tokens') ? u.input_tokens : (has('tool_input_tokens') ? u.tool_input_tokens : null);
+    var tin = has('input_tokens') ? u.input_tokens : null;
     var parts = [];
     if (has('input_text_tokens')) parts.push(u.input_text_tokens + ' text');
     if (has('input_image_tokens')) parts.push(u.input_image_tokens + ' picture');
@@ -283,13 +284,25 @@ summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
     var oparts = [];
     if (has('output_text_tokens')) oparts.push(u.output_text_tokens + ' text');
     if (has('output_image_tokens')) oparts.push(u.output_image_tokens + ' picture');
-    var tout = has('output_tokens') ? u.output_tokens : (has('tool_output_tokens') ? u.tool_output_tokens : null);
+    var tout = has('output_tokens') ? u.output_tokens : null;
     if (tout !== null) line('Tokens out: ' + tout + (oparts.length ? ' (' + oparts.join(', ') + ')' : ''));
-    var tot = has('total_tokens') ? u.total_tokens : (has('tool_total_tokens') ? u.tool_total_tokens : (tin !== null && tout !== null ? tin + tout : null));
+    var tot = has('total_tokens') ? u.total_tokens : (tin !== null && tout !== null ? tin + tout : null);
     if (tot !== null) line('Total tokens: ' + tot);
-    /* 2026-12-11 MOCKUP-PRICING: with the saved prices the estimate in dollars (4 decimals); without it the line about OpenAI's pricing page */
-    if (has('cost_usd')) line('Estimated cost: $' + u.cost_usd.toFixed(4) + ' (from the prices saved on the brief page)');
-    else line("OpenAI charges by these tokens; the price per token is on OpenAI's pricing page for this model.");
+    if (u.route !== 'images') {
+      if (has('tool_input_tokens') || has('tool_output_tokens')) {
+        var pi = has('tool_input_tokens') ? u.tool_input_tokens : 0, po = has('tool_output_tokens') ? u.tool_output_tokens : 0, pp = [];
+        if (has('tool_input_text_tokens')) pp.push(u.tool_input_text_tokens + ' text');
+        if (has('tool_input_image_tokens')) pp.push(u.tool_input_image_tokens + ' picture');
+        line('Picture model: tokens in ' + pi + (pp.length ? ' (' + pp.join(', ') + ')' : '') + ' / out ' + po);
+      } else line("OpenAI did not report the picture model's tokens for this mockup.");
+    }
+    /* 2026-12-11 FULL-COST: the estimate = chat part + picture part from the saved prices; partial = one part could not be calculated */
+    function usd(x) { return '$' + x.toFixed(4); }
+    if (has('cost_usd')) {
+      if (u.cost_partial) line('Estimated cost so far: ' + usd(u.cost_usd) + ' (' + (has('cost_chat_usd') ? 'chat part only; the picture model's part is not included' : 'picture part only; the chat model's part is not included') + "). See OpenAI's usage page for the full charge.");
+      else if (has('cost_chat_usd') && has('cost_picture_usd')) line('Estimated cost: ' + usd(u.cost_usd) + ' (chat ' + usd(u.cost_chat_usd) + ' + picture ' + usd(u.cost_picture_usd) + ', from the prices saved on the brief page)');
+      else line('Estimated cost: ' + usd(u.cost_usd) + ' (from the prices saved on the brief page)');
+    } else line("OpenAI charges by these tokens; the price per token is on OpenAI's pricing page for this model.");
     box.hidden = false;
   }
   // 2026-12-11 SENT-PICTURES: thumbnails of the reference pictures sent with this mockup, in the sent order; click = larger; one that can no longer be read = a plain line

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iCFJMhifHBcNOXZHiPE0Xv5b5f2TqLW8CczqmQw80W4='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8LpHAsB+/TngEAsOY8IXza+c7MUR7uJgnSJzCTq64Lg='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -178,14 +178,20 @@ li{margin-top:4px}
   <div class="row"><input type="text" id="mChat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
   <p class="note" id="mChatDef" style="margin-top:0"></p>
   <!-- 2026-12-11 MOCKUP-PRICING -->
-  <h3 class="note" style="margin:14px 0 4px">Prices from OpenAI's pricing page for the model above ($ per 1 million tokens)</h3>
+  <!-- 2026-12-11 FULL-COST: five prices in two groups -->
+  <h3 class="note" style="margin:14px 0 4px">Chat model prices ($ per 1 million tokens)</h3>
+  <label for="mPChatIn" class="note" style="display:block">In</label>
+  <div class="row"><input type="text" id="mPChatIn" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
+  <label for="mPChatOut" class="note" style="display:block">Out</label>
+  <div class="row"><input type="text" id="mPChatOut" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
+  <h3 class="note" style="margin:14px 0 4px">Picture model prices ($ per 1 million tokens)</h3>
   <label for="mPText" class="note" style="display:block">Text in</label>
   <div class="row"><input type="text" id="mPText" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
   <label for="mPPic" class="note" style="display:block">Picture in</label>
   <div class="row"><input type="text" id="mPPic" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
   <label for="mPOut" class="note" style="display:block">Picture out</label>
   <div class="row"><input type="text" id="mPOut" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="11"></div>
-  <p class="note">Type the prices OpenAI shows for the model you use. The picture page then shows what each mockup cost. Leave empty to show tokens only.</p>
+  <p class="note">Type the prices from OpenAI's pricing page for the two models named above. The picture page then shows what each mockup cost. Leave empty to show tokens only.</p>
   <p class="note">A model name must be typed exactly as OpenAI writes it, for example gpt-6.3-astra. If a name is wrong, the mockup fails and the staff email comes without a picture.</p>
   <p class="note" id="mKeyNote">The pass key typed in the live brief card above is used to save here.</p>
   <div class="row">
@@ -596,7 +602,8 @@ li{margin-top:4px}
     $('mRoute').value = cur.route; M.rt = cur.route; M.mem = { imageModel: cur.imageModel, chatModel: cur.chatModel };   /* 2026-12-11 CLEAR-UNUSED-MODEL: the unused box is empty; its value waits in M.mem */
     paintModels();
     var pr = M.saved && M.saved.prices ? M.saved.prices : {};   /* 2026-12-11 MOCKUP-PRICING */
-    $('mPText').value = typeof pr.text === 'number' ? String(pr.text) : ''; $('mPPic').value = typeof pr.pic === 'number' ? String(pr.pic) : ''; $('mPOut').value = typeof pr.out === 'number' ? String(pr.out) : '';
+    /* 2026-12-11 FULL-COST: five prices (old names text / pic / out still read) */ var pn = function (k, o) { return typeof pr[k] === 'number' ? String(pr[k]) : (typeof pr[o] === 'number' ? String(pr[o]) : ''); };
+    $('mPChatIn').value = pn('chat_in'); $('mPChatOut').value = pn('chat_out'); $('mPText').value = pn('pic_text_in', 'text'); $('mPPic').value = pn('pic_image_in', 'pic'); $('mPOut').value = pn('pic_out', 'out');
     setText('modelsLine', M.saved ? 'Saved now: ' + routeWord(M.saved.route) + '; picture model ' + M.saved.imageModel + '; chat model ' + M.saved.chatModel + (M.saved.at > 0 ? '. Saved ' + when(M.saved.at) : '') + (M.saved.by ? ' by ' + M.saved.by : '') + '.'
       : 'Nothing is saved. The defaults are used: ' + routeWord(M.defaults.route) + '; picture model ' + (M.defaults.imageModel || '(not set)') + '; chat model ' + (M.defaults.chatModel || '(not set)') + '.');
     render();
@@ -605,7 +612,7 @@ li{margin-top:4px}
   function paintModels() {
     /* 2026-12-11 TOOL-MODEL: with "Chat model makes the picture" BOTH boxes are in use (chat model reads, picture model draws) */
     var img = M.rt !== 'responses', a = $('mImage'), c = $('mChat');
-    a.disabled = false; c.disabled = img;
+    a.disabled = false; c.disabled = img; $('mPChatIn').disabled = img; $('mPChatOut').disabled = img;   /* 2026-12-11 FULL-COST: no chat model = no chat prices */
     a.value = M.mem.imageModel; c.value = img ? '' : M.mem.chatModel;
     a.placeholder = ''; c.placeholder = img ? 'Not used with this choice' : '';
     setText('mImageLbl', 'Picture model (in use)'); setText('mChatLbl', 'Chat model' + (img ? '' : ' (in use)'));
@@ -627,7 +634,7 @@ li{margin-top:4px}
     var route = $('mRoute').value, im = String(M.mem.imageModel).trim(), ch = String(M.mem.chatModel).trim();   /* 2026-12-11 CLEAR-UNUSED-MODEL: the unused name is sent from memory */
     if (!/^[A-Za-z0-9._:-]{1,80}$/.test(im) || !/^[A-Za-z0-9._:-]{1,80}$/.test(ch)) { mMsg('bad', plain({ status: 400, body: { error: 'bad_model' } }, 'live')); return; }
     /* 2026-12-11 MOCKUP-PRICING: the three prices (empty = none); the same rule as the worker */
-    var prices = {}, pv = [['text', 'mPText'], ['pic', 'mPPic'], ['out', 'mPOut']];
+    var prices = {}, pv = [['chat_in', 'mPChatIn'], ['chat_out', 'mPChatOut'], ['pic_text_in', 'mPText'], ['pic_image_in', 'mPPic'], ['pic_out', 'mPOut']];
     for (var i = 0; i < pv.length; i++) {
       var t = $(pv[i][1]).value.trim();
       if (t === '') continue;
