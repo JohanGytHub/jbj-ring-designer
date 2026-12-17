@@ -916,7 +916,12 @@ function nbPmShowBands() {
   var head = '<div class="big">Size bands</div>';
   if (!sb || typeof sb !== 'object' || !Array.isArray(sb.bands)) { nbPmOpen(head + nbPmNotAvailable('Size bands')); return; }
   nbPmRows = [];
-  var html = head + '<div class="hint" style="margin:4px 0 8px">Rings with gold, platinum or silver are priced on one ring size per band. Sizes are ring sizes the builder offers, with a point (10.25). The "Top limit %" of the largest rings is under "$ Fixed metal prices". Nothing changes until Johan approves.</div>';
+  // 2026-12-16 SIZE-OVER-NONPRECIOUS: the new over.non_precious_markup_percent is shown ONLY when the loaded pricing has it (the spot worker refuses it otherwise);
+  // then the hint no longer says that only precious rings are affected. Without the key: today's hint, word for word.
+  var npOn = !!(sb.over && typeof sb.over === 'object' && typeof sb.over.non_precious_markup_percent === 'number');
+  var html = head + (npOn
+    ? '<div class="hint" style="margin:4px 0 8px">Rings with gold, platinum or silver are priced on one ring size per band. Above the last band every ring gets an extra % on the whole ring: one % for rings with precious metal, one % for rings without. Sizes are ring sizes the builder offers, with a point (10.25). The "Top limit %" of the largest rings is under "$ Fixed metal prices". Nothing changes until Johan approves.</div>'
+    : '<div class="hint" style="margin:4px 0 8px">Rings with gold, platinum or silver are priced on one ring size per band. Sizes are ring sizes the builder offers, with a point (10.25). The "Top limit %" of the largest rings is under "$ Fixed metal prices". Nothing changes until Johan approves.</div>');
   sb.bands.forEach(function (b, n) {
     if (!b || typeof b !== 'object') return;
     html += '<div class="sec"><h3>Band ' + (n + 1) + (typeof b.up_to === 'number' ? ' (up to ' + esc(String(b.up_to)) + ')' : '') + '</h3>';
@@ -931,7 +936,12 @@ function nbPmShowBands() {
   var over = sb.over;
   if (over && typeof over === 'object') {
     html += '<div class="sec"><h3>Larger than the last band</h3>';
-    [['price_size', 'Priced on size', true], ['markup_percent', 'Extra % on the whole ring', false]].forEach(function (f) {
+    // 2026-12-16 SIZE-OVER-NONPRECIOUS: with the new key, "(Precious metal rings)" is added to the old label and the new row follows; without it, as before.
+    // Was: [['price_size', 'Priced on size', true], ['markup_percent', 'Extra % on the whole ring', false]].forEach(function (f) {
+    var overRows = npOn
+      ? [['price_size', 'Priced on size', true], ['markup_percent', 'Extra % on the whole ring (Precious metal rings)', false], ['non_precious_markup_percent', 'Extra % on the whole ring (Non-Precious metal rings)', false]]
+      : [['price_size', 'Priced on size', true], ['markup_percent', 'Extra % on the whole ring', false]];
+    overRows.forEach(function (f) {
       if (typeof over[f[0]] !== 'number') return;
       var i = nbPmRows.length;
       nbPmRows.push({ op: 'set_size_band', target: 'over', field: f[0], current: over[f[0]], size: f[2] });
@@ -1087,7 +1097,8 @@ function nbPmDescribe(entry) {
   if (entry.op === 'set_ui_text') return 'Screen text — ' + nbPmGroupName(entry.group) + ' · ' + entry.key + ': “' + show(entry.before) + '” → “' + show(entry.value) + '”';
   if (entry.op === 'set_price_range') return 'Price range — ' + (NB_PM_RANGE_NAMES[entry.field] || entry.field) + ': ' + show(entry.before) + ' → ' + show(entry.value);
   var t = entry.target === 'over' ? 'larger than the last band' : 'band ' + (Number(entry.target) + 1);
-  var f = { up_to: 'up to size', price_size: 'priced on size', markup_percent: 'extra %' }[entry.field] || entry.field;
+  // 2026-12-16 SIZE-OVER-NONPRECIOUS: + non_precious_markup_percent. Was: { up_to: 'up to size', price_size: 'priced on size', markup_percent: 'extra %' }
+  var f = { up_to: 'up to size', price_size: 'priced on size', markup_percent: 'extra %', non_precious_markup_percent: 'extra % (non-precious metal rings)' }[entry.field] || entry.field;
   return 'Size band — ' + t + ', ' + f + ': ' + show(entry.before) + ' → ' + show(entry.value);
 }
 function nbPmCurrent(entry) {
