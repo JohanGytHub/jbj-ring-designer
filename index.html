@@ -21,31 +21,31 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Custom Ring Builder","applicationCategory":"DesignApplication","operatingSystem":"Web","url":"https://www.jewelrybyjohan.com/pages/custom-ring-builder","description":"Design and build a custom wedding band with inlays such as meteorite, dinosaur bone, wood, antler, and mokume. Choose your base metal, width, profile, inlays, sleeve, and finish, then receive an instant price and quote.","provider":{"@type":"Organization","name":"Jewelry by Johan","url":"https://www.jewelrybyjohan.com"},"featureList":["Design custom wedding bands online","Meteorite inlays","Dinosaur bone inlays","Wood inlays","Antler and mokume inlays","Choose base metal, width, profile, and finish","Instant price and quote"]}
 </script>
-<!-- 2026-12-25 OLD-LOOK-FLASH F1 -->
+<!-- 2026-12-25 OLD-LOOK-FLASH F2 -->
 <script>
 (function(){var D=document,W=window,c,S;
 function first(){var b=D.body.classList,q=new URLSearchParams(location.search),s=q.get('design'),t='metal',h=history.state,r,d;
 b.add('nb-b0','nb-b1','nb-easy','v2-hide-prices');if(matchMedia('(min-width:768px)').matches)b.add('nb-pc');
-D.startViewTransition=null;
+D.startViewTransition=null;D.documentElement.className+=' nb-ff';
 try{if(localStorage.getItem('jbj-theme')=='dark')D.documentElement.setAttribute('data-theme','dark');r=JSON.parse(localStorage.getItem('nb-ring-design'));if(!(Date.now()-r.t<2592e6))r=0;if(s&&r&&sessionStorage.getItem('nb-ring-link')===history.length+s)s=0}catch(e){}
 try{if(s)t=q.get('step')=='compose'?'compose':'summary';else{s=new URLSearchParams(r.q).get('design');t=r.step||t}
 d=JSON.parse(decodeURIComponent(escape(atob(s.replace(/ /g,'+')))));if(h&&h.nbB&&h.s)t=h.s;
 if(d.wi===false&&/^(Flat|Round|Bevel)/.test(d.p)&&/^(\w+ \d+K|Plat|Silver)/.test(d.bm)&&/compose|sleeve|finish|size|summary/.test(t))t='width'}catch(e){d=0;t='metal'}
 if(d)b.add('nb-bo',/^(Tung|Black C)/.test(d.bm)&&t=='compose'?'nb-gb':'nb-g'+t);if(t=='summary')b.add('nb-bs');W.nbB={t:t,d:d}}
-function place(){(col()||D.body).appendChild(D.getElementById('nbStepBar'));D.body.classList.remove('nb-b1')}
-function steps(){var N=W.nbB,F=D.getElementById('nbF'),$=function(x,r){return[].slice.call((r||D).querySelectorAll(x))},bar=D.getElementById('nbStepBar'),d=N.d,t=N.t;
-if(W.top!=W)D.getElementById('v2-exit-btn').hidden=false;
+function place(){(col()||D.body).appendChild(W.nbStepBar);D.body.classList.remove('nb-b1')}
+function steps(){var N=W.nbB,F=W.nbF,$=function(x,r){return[].slice.call((r||D).querySelectorAll(x))},bar=W.nbStepBar,d=N.d,t=N.t;
+if(W.top!=W)W['v2-exit-btn'].hidden=false;
 F.onclick=function(e){var g=e.target.closest('[data-g]');if(g){N.g=g.dataset.g;$('[data-g]',F).forEach(function(x){x.setAttribute('aria-pressed',x==g)})}};
 if(!d)return;D.body.classList.remove('nb-b1');
 var G=[['metal','width'],['compose','sleeve','finish'],['size','summary']],i=0,L=function(s){return $('.tool-tab[data-sec="'+s+'"] .tool-label')[0].textContent},T=$('.nb-pc-tool'),R=T[0].parentNode,I=$('.nb-step-dots i'),n;
 while(G[i].indexOf(t)<0)i++;var g=G[i].filter(function(s){return s!='compose'||d.wi!==false}),k=g.indexOf(t);
 $('.nb-pc-step').forEach(function(b,j){b.className='nb-pc-step'+(j==i?' on':j<i?' done':'');if(j<i)b.firstChild.textContent='✓';if(j==i)I[j].appendChild(I[0].firstChild).style.width=Math.round(100*(k+1)/g.length)+'%';I[j].className=j==i?'on':j<i?'done':''});
-g.forEach(function(s,j){n=T[1].cloneNode(true);n.firstChild.textContent=L(s);if(j==k)n.className+=' on';R.appendChild(n)});T[0].remove();T[1].remove();
+g.forEach(function(s,j){n=T[1].cloneNode(true);n.firstChild.textContent=L(s);n.dataset.nbSec=s;if(j==k)n.className+=' on';R.appendChild(n)});T[0].remove();T[1].remove();
 $('.nb-step-name')[0].textContent=L(t);n=bar.lastChild;bar.firstChild.disabled=t=='metal';if(t=='summary')n.className='nb-gq',n.textContent='Get my quote ↓';else if(k==g.length-1||t=='size')n.className='nb-wide',n.textContent=(i?L(t=='size'?'summary':'size'):$('.nb-pc-g')[1].textContent)+' →';
 n=[d.bm,d.w+' mm · '+d.p].concat((d.st||[]).map(function(x){return x.material}).filter(function(x,j,a){return x!=d.bm&&a.indexOf(x)==j}));
 $('.nb-fo p')[0].textContent=n.filter(function(x){return/^[\w .&()'·-]{1,60}$/.test(x)}).join(' · ')}
 function col(){return D.body.classList.contains('nb-pc')&&D.querySelector('.studio-controls')}
-new MutationObserver(function(r,o){if(D.body&&!c)c=1,first();r=c&&col();if(r&&!c.p)c={p:r.prepend(D.getElementById('nbStepBar'))||1};if(!S&&D.querySelector('.nb-fg'))S=1,steps();if(D.getElementById('v2-toast-wrap'))o.disconnect(),place()}).observe(D,{childList:true,subtree:true})})()
+new MutationObserver(function(r,o){if(D.body&&!c)c=1,first();r=c&&col();if(r&&!c.p)c={p:r.prepend(W.nbStepBar)||1};if(!S&&D.querySelector('.nb-fg'))S=1,steps();if(W['v2-toast-wrap'])o.disconnect(),place()}).observe(D,{childList:true,subtree:true})})()
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +62,7 @@ new MutationObserver(function(r,o){if(D.body&&!c)c=1,first();r=c&&col();if(r&&!c
   --danger:#c74b4b;--success:#3d7a50;
   --radius:12px;--radius-lg:18px;
   --font-display:'Cormorant Garamond',Georgia,serif;
-  --font-body:'DM Sans',-apple-system,sans-serif;
+  --font-body:'DM Sans',nbA,-apple-system,sans-serif;
   --shadow-sm:0 1px 2px rgba(25,22,12,.05),0 3px 10px rgba(25,22,12,.05);
   --shadow:0 2px 6px rgba(25,22,12,.06),0 14px 34px rgba(25,22,12,.09);
   --shadow-lg:0 8px 20px rgba(25,22,12,.10),0 28px 70px rgba(25,22,12,.16);
@@ -744,7 +744,7 @@ body{background:#090b10;background-attachment:scroll;overflow:hidden}
 .v2-preview #crossSectionHost #profileName{font-family:var(--font-body);font-size:.68rem;font-weight:600;color:#f1f3f9;margin:0}
 
 .studio-controls{
-  --font-display:'DM Sans',-apple-system,sans-serif;
+  --font-display:'DM Sans',nbA,-apple-system,sans-serif;
   --bg:#f4f6fa;--bg2:#ffffff;--bg3:#edf0f6;--bg4:#e4e8f0;
   --gold:#5362e6;--gold-light:#7381f4;--gold-dim:#5362e6;
   --gold-grad:linear-gradient(135deg,#6f7df2 0%,#5362e6 58%,#3f4bc0 100%);
@@ -797,7 +797,7 @@ body{background:#090b10;background-attachment:scroll;overflow:hidden}
 .acc-body-inner{overflow:visible;min-height:0}
 .acc-body{padding:0}
 .acc-body .panel-title{font-family:var(--font-display);font-size:1.6rem;font-weight:500;letter-spacing:-.015em;color:var(--text);margin-bottom:8px}
-.acc-body .panel-desc{max-width:58ch;font-size:.82rem;line-height:1.6;color:var(--text-muted);margin-bottom:20px}
+.acc-body .panel-desc{max-width:39.9em;font-size:.82rem;line-height:1.6;color:var(--text-muted);margin-bottom:20px}
 @keyframes studioPanelIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 ::view-transition-old(studio-panel){animation:studioPanelOut .16s ease both}
 ::view-transition-new(studio-panel){animation:studioPanelIn .28s cubic-bezier(.22,1,.36,1) both}
@@ -1502,11 +1502,11 @@ body.nb-b0 :is(.acc-stack>.acc-panel,#crossSectionHost,.rule-toast){opacity:0!im
 .nb-b0 #nbRdQuote,body.nb-pc>#nbStepBar{display:none!important}
 .nb-b0 #nbStepBar{order:9}
 .nb-b0 .nb-gq,.nb-bo.nb-b1 :is(#nbPcSteps,#nbStepBar),.nb-bs:not(.nb-s7-sum) #ringPreview{visibility:hidden}
-.nb-gq{min-width:0!important;padding:0 16px!important;font-size:15px!important;font-weight:600!important}
-#nbNewDesign{right:76px}
+.nb-gq{min-width:150px!important;padding:0!important}
+#nbNewDesign{right:76px;min-width:119px}
 #v2-exit-btn:not([hidden])~#nbNewDesign{right:213px}
-@media(max-width:899px){#nbNewDesign{right:64px}#v2-exit-btn:not([hidden])~#nbNewDesign{right:152px}}
-@media(max-width:767.98px){#nbNewDesign{right:70px;top:4px}}
+@media(max-width:899px){#nbNewDesign{right:64px;min-width:115px}#v2-exit-btn:not([hidden])~#nbNewDesign{right:152px}}
+@media(max-width:767.98px){#nbNewDesign{right:70px;top:4px;min-width:120px}}
 #nbF{position:relative;z-index:2}
 .nb-bo .acc-stack:has(>.acc-panel.open)>#nbF{height:0}
 #nbF .acc-panel{animation:none}
@@ -1533,6 +1533,16 @@ body.nb-b0 :is(.acc-stack>.acc-panel,#crossSectionHost,.rule-toast){opacity:0!im
 @media(max-width:767.98px) and (max-height:699.98px){.nb-gcompose .v2-preview{height:21svh!important;min-height:130px!important}}
 body.nb-pc.nb-bs{--nb-ring-h:92px}
 .nb-bs #nbPcSteps{top:0}
+@font-face{font-family:nbA;src:local(Arial),local(Roboto);size-adjust:104%;ascent-override:95.4%;descent-override:29.8%;line-gap-override:0%;unicode-range:U+0-2027}
+@font-face{font-family:nbA;font-weight:600 900;src:local(Arial Bold),local(Roboto Bold);ascent-override:99.2%;descent-override:31%;line-gap-override:0%;unicode-range:U+0-2027}
+.nb-ff [data-nb-sec=metal] .nb-pc-l{width:6.2em}
+.nb-ff [data-nb-sec=compose] .nb-pc-l{width:10.3em}
+.nb-ff [data-nb-sec=sleeve] .nb-pc-l{width:4.15em}
+.nb-ff [data-nb-sec=size] .nb-pc-l{width:5.2em}
+.nb-pc-g b{font-weight:inherit}
+.nb-ff .nb-pc-g b{display:inline-block;white-space:nowrap}
+.nb-bm .mat-group-sub{font-family:'DM Sans',Arial}
+.drag-hint{min-width:117px}
 body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 @media(max-width:899.98px){.nb-bs .v2-preview{height:92px!important;min-height:0!important;padding:4px 10px!important}}
 @media(max-width:899.98px) and (max-height:699.98px){.nb-bs .v2-preview{height:56px!important}}
@@ -1576,7 +1586,7 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 
     <!-- RIGHT: focused editor console with all seven original tools -->
     <main class="studio-controls">
-      <!--F1--><nav class="nb-pc-steps" id="nbPcSteps"><div class="nb-pc-row1"><button class="nb-pc-step on" type="button"><span class="nb-pc-n">1</span><span class="nb-pc-t"><span class="nb-pc-k">Step 1</span><span class="nb-pc-g">Your band</span></span></button><button class="nb-pc-step" type="button"><span class="nb-pc-n">2</span><span class="nb-pc-t"><span class="nb-pc-k">Step 2</span><span class="nb-pc-g">Make it yours</span></span></button><button class="nb-pc-step" type="button"><span class="nb-pc-n">3</span><span class="nb-pc-t"><span class="nb-pc-k">Step 3</span><span class="nb-pc-g">Size &amp; Summary</span></span></button></div><div class="nb-pc-row2"><button class="nb-pc-tool on" type="button"><span class="nb-pc-l">Base Metal</span><span class="nb-pc-v">&nbsp;</span></button><button class="nb-pc-tool" type="button"><span class="nb-pc-l">Width &amp; Profile</span><span class="nb-pc-v">&nbsp;</span></button></div></nav><!--/F1-->
+      <!--F1--><nav class="nb-pc-steps" id="nbPcSteps"><div class="nb-pc-row1"><button class="nb-pc-step on" type="button"><span class="nb-pc-n">1</span><span class="nb-pc-t"><span class="nb-pc-k">Step 1</span><span class="nb-pc-g"><b style="width:2.23em">Your</b> <b style="width:2.47em">band</b></span></span></button><button class="nb-pc-step" type="button"><span class="nb-pc-n">2</span><span class="nb-pc-t"><span class="nb-pc-k">Step 2</span><span class="nb-pc-g"><b style="width:2.61em">Make</b> <b style="width:0.69em">it</b> <b style="width:2.72em">yours</b></span></span></button><button class="nb-pc-step" type="button"><span class="nb-pc-n">3</span><span class="nb-pc-t"><span class="nb-pc-k">Step 3</span><span class="nb-pc-g"><b style="width:1.94em">Size</b> <b style="width:0.77em">&amp;</b> <b style="width:4.61em">Summary</b></span></span></button></div><div class="nb-pc-row2"><button class="nb-pc-tool on" type="button" data-nb-sec="metal"><span class="nb-pc-l">Base Metal</span><span class="nb-pc-v">&nbsp;</span></button><button class="nb-pc-tool" type="button"><span class="nb-pc-l">Width &amp; Profile</span><span class="nb-pc-v">&nbsp;</span></button></div></nav><!--/F1-->
       <nav class="tool-rail" id="studio-tool-rail" aria-label="Ring design tools" role="tablist">
         <button class="tool-tab" type="button" data-sec="size" role="tab" aria-selected="false" aria-controls="acc-body-size"><span class="tool-index">01</span><span class="tool-label">Ring Size</span><span class="tool-value" id="tool-sum-size"></span></button>
         <button class="tool-tab" type="button" data-sec="metal" role="tab" aria-selected="false" aria-controls="acc-body-metal"><span class="tool-index">02</span><span class="tool-label">Base Metal</span><span class="tool-value" id="tool-sum-metal"></span></button>
@@ -1588,7 +1598,7 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
       </nav>
 
       <div class="acc-stack" id="v2-acc-stack">
-      <!--F2--><div id="nbF"><div class="nb-fo"><i class="nb-spin"></i><div><b>Opening your ring…</b><p></p></div></div><div class="nb-fg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="acc-panel open"><div class="acc-body nb-st"><section class="nb-bm-wel"><h3>Design your own ring</h3><p>Choose each part of your ring in 3 short steps. At the end you send it to us and get a free quote by email.</p><ol class="nb-bm-road"><li class="nb-now"><span class="nb-n">1</span><span><b>Your band</b>Base Metal and Width &amp; Profile</span></li><li><span class="nb-n">2</span><span><b>Make it yours</b>Add/Remove Inlays, Sleeve and Finish</span></li><li><span class="nb-n">3</span><span><b>Size &amp; Summary</b>Ring Size and Summary</span></li></ol><div class="nb-bm-prom"><span>Free quote by email</span><span>Nothing to pay now</span><span>Change anything later</span></div></section><h2 class="panel-title">Choose Your Base Metal</h2><p class="panel-desc">This metal forms the edges, pinstripes, and structural foundation of your ring.</p><div class="nb-bm"><section class="nb-q nb-open"><button class="nb-q-h" type="button"><span class="nb-q-n">1</span><span><span class="nb-q-t">What kind of metal?</span><span class="nb-q-s">Not answered yet</span></span><span class="nb-q-a"></span></button><div class="nb-q-b"><div class="mat-groups"><button class="mat-group-btn active" type="button" data-g="Metals"><div class="nb-bm-pic"></div><span class="mat-group-name">Alternative Metals</span><span class="mat-group-sub">Titanium · Tungsten · Zirconium · Damascus…</span><span class="nb-bm-dots"><i style="background:#1A1A1A"></i><i style="background:#9E9E9E"></i><i style="background:#C0C0C0"></i><i style="background:#C0C0C0"></i><i style="background:#8A8A8A"></i><i style="background:#2C2C2C"></i></span></button><button class="mat-group-btn" type="button" data-g="Metals Precious"><div class="nb-bm-pic"></div><span class="mat-group-name">Precious Metals</span><span class="mat-group-sub">Gold · Platinum · Silver</span><span class="nb-bm-dots"><i style="background:#E5E4E2"></i><i style="background:#B76E79"></i><i style="background:#E0E0E0"></i><i style="background:#E8E8E8"></i><i style="background:#ECECEC"></i><i style="background:#F0F0F0"></i></span></button></div></div></section><section class="nb-q nb-lock"><button class="nb-q-h" type="button"><span class="nb-q-n">2</span><span><span class="nb-q-t">Which metal?</span><span class="nb-q-s">Answer question 1 first</span></span><span class="nb-q-a"></span></button></section></div></div></div></div><!--/F2-->
+      <!--F2--><div id="nbF"><div class="nb-fo"><i class="nb-spin"></i><div><b>Opening your ring…</b><p></p></div></div><div class="nb-fg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="acc-panel open"><div class="acc-body nb-st"><section class="nb-bm-wel"><h3>Design your own ring</h3><p>Choose each part of your ring in 3 short steps. At the end you send it to us and get a free quote by email.</p><ol class="nb-bm-road"><li class="nb-now"><span class="nb-n">1</span><span><b>Your band</b>Base Metal and Width &amp; Profile</span></li><li><span class="nb-n">2</span><span><b>Make it yours</b>Add/Remove Inlays, Sleeve and Finish</span></li><li><span class="nb-n">3</span><span><b>Size &amp; Summary</b>Ring Size and Summary</span></li></ol><div class="nb-bm-prom"><span style="min-width:141.7px">Free quote by email</span><span style="min-width:140.0px">Nothing to pay now</span><span style="min-width:153.5px">Change anything later</span></div></section><h2 class="panel-title">Choose Your Base Metal</h2><p class="panel-desc">This metal forms the edges, pinstripes, and structural foundation of your ring.</p><div class="nb-bm"><section class="nb-q nb-open"><button class="nb-q-h" type="button"><span class="nb-q-n">1</span><span><span class="nb-q-t">What kind of metal?</span><span class="nb-q-s">Not answered yet</span></span><span class="nb-q-a"></span></button><div class="nb-q-b"><div class="mat-groups"><button class="mat-group-btn active" type="button" data-g="Metals"><div class="nb-bm-pic"></div><span class="mat-group-name">Alternative Metals</span><span class="mat-group-sub">Titanium · Tungsten · Zirconium · Damascus…</span><span class="nb-bm-dots"><i style="background:#1A1A1A"></i><i style="background:#9E9E9E"></i><i style="background:#C0C0C0"></i><i style="background:#C0C0C0"></i><i style="background:#8A8A8A"></i><i style="background:#2C2C2C"></i></span></button><button class="mat-group-btn" type="button" data-g="Metals Precious"><div class="nb-bm-pic"></div><span class="mat-group-name">Precious Metals</span><span class="mat-group-sub">Gold · Platinum · Silver</span><span class="nb-bm-dots"><i style="background:#E5E4E2"></i><i style="background:#B76E79"></i><i style="background:#E0E0E0"></i><i style="background:#E8E8E8"></i><i style="background:#ECECEC"></i><i style="background:#F0F0F0"></i></span></button></div></div></section><section class="nb-q nb-lock"><button class="nb-q-h" type="button"><span class="nb-q-n">2</span><span><span class="nb-q-t">Which metal?</span><span class="nb-q-s">Answer question 1 first</span></span><span class="nb-q-a"></span></button></section></div></div></div></div><!--/F2-->
       <section class="acc-panel" id="acc-panel-size">
         <button class="acc-head" type="button" data-sec="size" aria-expanded="false" aria-controls="acc-body-size">
           <span class="acc-num">1</span><span class="acc-tick" aria-hidden="true">✓</span>
@@ -7574,12 +7584,12 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   function isActive(t){ return t.classList.contains('active')||t.getAttribute('aria-selected')==='true'; }
   function text(t,sel){ var e=t.querySelector(sel); return e?String(e.textContent||'').trim():''; }
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-  var on=false, host=null, row1=null, row2=null, lastKey='';
+  var on=false, host=null, row1=null, row2=null, names0=[], lastKey='';
   function isOn(){ return on; }
   function build(){
     if(host) return;
     var r=rail(); if(!r||!r.parentNode) return;
-    host=document.getElementById('nbPcSteps'); host.setAttribute('aria-label','Ring design steps'); row1=host.firstChild; row2=host.lastChild; row2.setAttribute('role','tablist');
+    host=document.getElementById('nbPcSteps'); host.setAttribute('aria-label','Ring design steps'); row1=host.firstChild; row2=host.lastChild; names0=row1.querySelectorAll('.nb-pc-g'); row2.setAttribute('role','tablist');
   }
   function paint(){
     if(!host||document.body.classList.contains('nb-b0')) return;
@@ -7595,7 +7605,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
       var b=el('button','nb-pc-step'+(here?' on':'')+(done&&!here?' done':'')); b.type='button';
       b.setAttribute('aria-label','Step '+(gi+1)+' of '+names.length+': '+g+(done?' (done)':'')); if(here) b.setAttribute('aria-current','step');
       b.appendChild(el('span','nb-pc-n',(done&&!here)?'✓':String(gi+1)));
-      var t2=el('span','nb-pc-t'); t2.appendChild(el('span','nb-pc-k','Step '+(gi+1))); t2.appendChild(el('span','nb-pc-g',g)); b.appendChild(t2);
+      var t2=el('span','nb-pc-t'); t2.appendChild(el('span','nb-pc-k','Step '+(gi+1))); t2.appendChild(names0[gi]&&names0[gi].textContent===g?names0[gi]:el('span','nb-pc-g',g)); b.appendChild(t2);
       b.addEventListener('click',function(){ if(here) return; var first=mine[0]; if(first) first.click(); });
       row1.appendChild(b);
     });
@@ -7632,6 +7642,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   var queued=false;
   function schedule(){ if(queued) return; queued=true; setTimeout(function(){ queued=false; try{ update(); }catch(e){ if(window.console) console.error('pc layout:',e); } },20); }
   function start(){
+    try{ document.fonts.load('600 14px "DM Sans"').then(function(f){ if(f.length) document.documentElement.classList.remove('nb-ff'); }); }catch(e){}
     var r=rail(); if(!r) return;
     try{ new MutationObserver(schedule).observe(r,{ attributes:true, subtree:true, childList:true, characterData:true, attributeFilter:['class','aria-selected','hidden','disabled','aria-disabled','data-nb-group'] }); }catch(e){}
     if(MQ&&MQ.addEventListener) MQ.addEventListener('change',schedule);
@@ -7769,48 +7780,6 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     schedule();
   }
   window.__V2_WIDTHS__={ on:on, plan:plan, apply:apply, plusWant:plusWant };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
-})();
-(function(){
-  function builderOn(){ var c=document.body.classList; return c.contains('nb-pc')||c.contains('nb-easy'); }
-  function amount(txt){ var m=String(txt||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g); if(!m) return 0; var best=0; for(var i=0;i<m.length;i++){ var n=parseFloat(m[i]); if(n>best) best=n; } return best; }
-  function update(){
-    var box=document.getElementById('v2-price'); if(!box) return;
-    var amt=document.getElementById('v2-price-amount')||box;
-    var empty=builderOn()&&!(amount(amt.textContent)>0);
-    if(box.classList.contains('nb-total-empty')!==empty) box.classList.toggle('nb-total-empty',empty);
-  }
-  var queued=false;
-  function schedule(){ if(queued) return; queued=true; setTimeout(function(){ queued=false; try{ update(); }catch(e){ if(window.console) console.error('total box:',e); } },0); }
-  function start(){
-    var box=document.getElementById('v2-price'); if(!box) return;
-    try{ new MutationObserver(schedule).observe(box,{ childList:true, subtree:true, characterData:true }); }catch(e){}
-    try{ new MutationObserver(schedule).observe(document.body,{ attributes:true, attributeFilter:['class'] }); }catch(e){}
-    schedule();
-  }
-  window.__V2_TOTALBOX__={ update:update, amount:amount };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
-})();
-(function(){
-  function builderOn(){ var c=document.body.classList; return c.contains('nb-pc')||c.contains('nb-easy'); }
-  function shown(e){ return !!(e&&e.getClientRects().length); }
-  function update(){
-    var box=document.getElementById('v2-price'); if(!box) return;
-    var panel=document.getElementById('acc-panel-summary'), own=panel?panel.querySelector('#acc-body-summary .summary-total'):null;
-    var twice=builderOn()&&!!(panel&&panel.classList.contains('open')&&shown(own));
-    if(box.classList.contains('nb-total-twice')!==twice) box.classList.toggle('nb-total-twice',twice);
-  }
-  var queued=false;
-  function schedule(){ if(queued) return; queued=true; setTimeout(function(){ queued=false; try{ update(); }catch(e){ if(window.console) console.error('one total:',e); } },0); }
-  function start(){
-    var panel=document.getElementById('acc-panel-summary'), body=document.getElementById('acc-body-summary');
-    try{ if(panel) new MutationObserver(schedule).observe(panel,{ attributes:true, attributeFilter:['class'] }); }catch(e){}
-    try{ if(body) new MutationObserver(schedule).observe(body,{ childList:true, subtree:true }); }catch(e){}
-    try{ new MutationObserver(schedule).observe(document.body,{ attributes:true, attributeFilter:['class'] }); }catch(e){}
-    document.addEventListener('toggle',schedule,true);
-    schedule();
-  }
-  window.__V2_ONETOTAL__={ update:update };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 (function(){
@@ -8385,7 +8354,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='fe8146a83806', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='02f567d617e4', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
@@ -8470,7 +8439,8 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
       if(!x) gs.push(x={g:s.group,l:[]}); x.l.push(l?l.textContent.trim():s.label); });
     gs.forEach((x,i)=>o.appendChild(ap(el('li',i?'':'nb-now'),el('span','nb-n',''+(i+1)),ap(el('span'),el('b','',x.g),D.createTextNode(list(x.l))))));
     ['quote','pay','change'].forEach(k=>pr.appendChild(el('span','',tx('metal','promise_'+k))));
-    return ap(el('section','nb-bm-wel'),el('h3','',tx('metal','welcome_title')),el('p','',tx('metal','welcome_text',{steps:gs.length})),o,pr);
+    bm.P=bm.P||D.querySelector('#nbF .nb-bm-prom');
+    return ap(el('section','nb-bm-wel'),el('h3','',tx('metal','welcome_title')),el('p','',tx('metal','welcome_text',{steps:gs.length})),o,bm.P&&bm.P.textContent==pr.textContent?bm.P.cloneNode(true):pr);
   }
   const qSec=id=>{ const h=ap(el('button','nb-q-h'),el('span','nb-q-n'),ap(el('span'),el('span','nb-q-t',tx('metal',id=='g'?'q_group':'q_metal')),el('span','nb-q-s')),el('span','nb-q-a')); h.type='button';
     const s=ap(el('section','nb-q'),h,el('div','nb-q-b')); s.dataset.q=id; return s; };
