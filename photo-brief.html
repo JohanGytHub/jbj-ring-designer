@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLEYYwwhlkTtGdJt2wt6WxuwZrl1ATyUNUK2bU0ceI8='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YcAX/rJXVaY4PiGLEoo1Fn5bvkp+8MLySpS+0Dq1Tgc='; style-src 'unsafe-inline'; img-src blob:; connect-src https://designer-api.jewelrybyjohan.com https://jbj-ring-quote-test.johan-475.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>JBJ OpenAI Brief</title>
 <!-- 2026-12-11 PHOTO-BRIEF (contract claude\photo-brief-contract-2026-12-11.md section 7; W2): the OWNER page for the text that is sent to OpenAI before
      the ring details. One self-contained page: no outside script, style, font or image; one inline script whose sha256 is in the meta CSP above
@@ -258,6 +258,25 @@ li{margin-top:4px}
   <div class="msg" id="scMsg" role="alert" hidden></div>
 </section>
 
+<!-- 2026-12-24 LISTING-PASS: the live Y / N switch of the listing pass; its OWN pass key box (never stored), like the Send-Customer-Mockup card -->
+<section class="card livecard" id="listPassCard" hidden>
+  <h2>Listing-Pass</h2>
+  <p class="note" style="margin-top:0">Y = a ring from a store listing opens in the Ring Builder as listed, also where it breaks a rule. Parts the customer changes or adds must meet the normal rules. N = every ring must meet the normal rules. A change can take about a minute to work.</p>
+  <p id="lpLine"></p>
+  <div class="row">
+    <label for="lpSel" class="note">Listing-Pass</label>
+    <select id="lpSel"><option value="N">N</option><option value="Y">Y</option></select>
+  </div>
+  <div id="keyRowL">
+    <label for="keyL" class="note" style="display:block">Pass key (needed to change Listing-Pass). It stays only on this page while it is open. It is never saved.</label>
+    <div class="row"><input type="password" id="keyL" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pass key"></div>
+  </div>
+  <div class="row">
+    <button type="button" class="btn" id="lpSetBtn" disabled>Make this live</button>
+  </div>
+  <div class="msg" id="lpMsg" role="alert" hidden></div>
+</section>
+
 <section class="card">
   <h2>Good to know</h2>
   <ul>
@@ -336,6 +355,7 @@ li{margin-top:4px}
   var M = { loaded: false, rt: 'images', mem: null, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-11 MODEL-SETTINGS */
   var LM = { loaded: false, saved: null, defaults: { route: 'images', imageModel: '', chatModel: '' } };   /* 2026-12-12 OWN-MODELS: the live model settings */
   var SC = { loaded: false, value: 'N', at: 0, by: '' };   /* 2026-12-12 SEND-CUSTOMER-MOCKUP: the live Send-Customer-Mockup value */
+  var LP = { loaded: false, value: 'N', at: 0, by: '' };   /* 2026-12-24 LISTING-PASS: the live Listing-Pass value */
   var LV = { loaded: false, at: 0, length: 0, by: '', imageCount: 0, prevAt: 0, prevLength: 0, prevBy: '', prevImageCount: 0 };   /* 2026-12-11 STAFF-BRIEFS: the live brief */
   var ta = $('brief');
 
@@ -440,6 +460,7 @@ li{margin-top:4px}
     $('lmGoBtn').disabled = S.busy || !M.loaded || !M.saved || !LM.loaded; $('lmResetBtn').disabled = S.busy || !LM.loaded || !LM.saved;   /* 2026-12-12 OWN-MODELS */
     show('keyRowM', !OPEN);   /* 2026-12-12 MODELS-KEY-BOX */
     $('scSetBtn').disabled = S.busy || !SC.loaded; $('scSel').disabled = !SC.loaded; show('keyRowS', !OPEN);   /* 2026-12-12 SEND-CUSTOMER-MOCKUP */
+    $('lpSetBtn').disabled = S.busy || !LP.loaded; $('lpSel').disabled = !LP.loaded; show('keyRowL', !OPEN);   /* 2026-12-24 LISTING-PASS */
     $('sendBtn').disabled = S.busy || !API;
   }
   function busy(on) { S.busy = on; render(); }
@@ -455,7 +476,7 @@ li{margin-top:4px}
     if (OPEN) body.email = W.email; else if (W.session) body.session = W.session;
     if (extra) Object.keys(extra).forEach(function (k) { body[k] = extra[k]; });
     var headers = { 'Content-Type': 'application/json' };
-    if (withKey && !OPEN) headers.Authorization = 'Bearer ' + $(withKey === 'keyM' || withKey === 'keyS' ? withKey : 'key').value.trim();   /* 2026-12-12 SEND-CUSTOMER-MOCKUP: + 'keyS' (was withKey === 'keyM' ? 'keyM' : 'key') · 2026-12-12 MODELS-KEY-BOX: withKey 'keyM' = the model settings card's own box */
+    if (withKey && !OPEN) headers.Authorization = 'Bearer ' + $(withKey === 'keyM' || withKey === 'keyS' || withKey === 'keyL' ? withKey : 'key').value.trim();   /* 2026-12-24 LISTING-PASS: + 'keyL' · 2026-12-12 SEND-CUSTOMER-MOCKUP: + 'keyS' (was withKey === 'keyM' ? 'keyM' : 'key') · 2026-12-12 MODELS-KEY-BOX: withKey 'keyM' = the model settings card's own box */
     return fetch(API + '/photo-mockup/staff-brief', {
       method: 'POST', headers: headers,
       body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined
@@ -799,19 +820,49 @@ li{margin-top:4px}
     });
   }
 
+  /* 2026-12-24 LISTING-PASS: the live Y / N of the listing pass (the same steps as Send-Customer-Mockup) */
+  function lpMsg(kind, text) { var m = $('lpMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = text; m.hidden = !text; }
+  function takeListPass(b) {
+    LP.value = b.value === 'Y' ? 'Y' : 'N'; LP.at = num(b.at); LP.by = str(b.by); LP.loaded = true;
+    $('lpSel').value = LP.value;
+    setText('lpLine', 'Live now: ' + LP.value + (LP.at > 0 ? '. Set ' + when(LP.at) + (LP.by ? ' by ' + LP.by : '') : '. Never set (N is used)') + '.');
+    render();
+  }
+  function loadListPass() {
+    LP.loaded = false;
+    return call('listingpass_read').then(function (r) {
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lpMsg('bad', plain(r, 'read')); render(); return; }
+      takeListPass(r.body);
+    });
+  }
+  function doListPassSet() {
+    if (!LP.loaded || S.busy) return;
+    var v = $('lpSel').value === 'Y' ? 'Y' : 'N';
+    if (!OPEN && !$('keyL').value.trim()) { lpMsg('bad', 'Type the pass key in the box above first.'); $('keyL').focus(); return; }
+    if (!confirm('Set Listing-Pass to ' + v + (OPEN ? ' on the TEST system' : '') + '? ' + (v === 'Y' ? 'Rings from store listings then open as listed, also where they break a rule.' : 'Every ring must then meet the normal rules, also a listed ring a customer has open now.'))) return;
+    lpMsg('', ''); busy(true);
+    call('listingpass_set', { value: v }, 'keyL').then(function (r) {
+      busy(false);
+      if (r.net || r.status !== 200 || r.body.ok === false) { if (signedOut(r)) return; lpMsg('bad', plain(r, 'live')); return; }
+      $('keyL').value = ''; takeListPass(r.body);
+      lpMsg('good', 'Live' + (OPEN ? ' on the TEST system' : '') + ': Listing-Pass is ' + LP.value + '.');
+    });
+  }
+
   // ---- signing in (LIVE) / the typed address (TEST) ----
   function showSignIn(note) {
-    show('signCard', true); show('whoCard', false); show('editCard', false); show('liveCard', false); show('modelsCard', false); show('liveModelsCard', false); show('sendCustCard', false);   /* 2026-12-12 SEND-CUSTOMER-MOCKUP: + sendCustCard */
+    show('signCard', true); show('whoCard', false); show('editCard', false); show('liveCard', false); show('modelsCard', false); show('liveModelsCard', false); show('sendCustCard', false); show('listPassCard', false);   /* 2026-12-24 LISTING-PASS: + listPassCard ·  2026-12-12 SEND-CUSTOMER-MOCKUP: + sendCustCard */
     signMsg(note ? 'bad' : '', note || '');
   }
   function startWork() {   /* the address is known: show the brief cards and load both briefs */
-    show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true); show('modelsCard', true); show('liveModelsCard', true); show('sendCustCard', true);   /* 2026-12-12 SEND-CUSTOMER-MOCKUP: + sendCustCard */
+    show('signCard', false); show('whoCard', true); show('editCard', true); show('liveCard', true); show('modelsCard', true); show('liveModelsCard', true); show('sendCustCard', true); show('listPassCard', true);   /* 2026-12-24 LISTING-PASS: + listPassCard ·  2026-12-12 SEND-CUSTOMER-MOCKUP: + sendCustCard */
     show('whoLive', !OPEN); show('whoTest', OPEN); show('keyRow', !OPEN);
     setText('whoName', W.email); setText('whoInline', W.email);
     S.loaded = false; LV.loaded = false; ta.value = ''; S.saved = ''; dropUrls(S.pics.concat(S.savedPics), []); S.pics = []; S.savedPics = []; $('pics').textContent = ''; $('liveText').value = ''; setLivePics({});
     msg('', ''); liveMsg('', ''); picMsg(''); whoMsg(''); render();
     mMsg('', ''); lmMsg('', ''); M.saved = null; LM.saved = null; LM.loaded = false; doLoad(false); loadLive(); loadModels();
     scMsg('', ''); SC.loaded = false; loadSendCust();   /* 2026-12-12 SEND-CUSTOMER-MOCKUP */
+    lpMsg('', ''); LP.loaded = false; loadListPass();   /* 2026-12-24 LISTING-PASS */
   }
   function doSend() {
     if (!API || S.busy) return;
@@ -853,7 +904,7 @@ li{margin-top:4px}
   $('testEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doOpenTest(); } });
   $('signOutBtn').onclick = function () {
     if (dirty() && !confirm('Your changes that are not saved will be lost. Sign out anyway?')) return;
-    store(SESSION_KEY, null); W.session = ''; W.email = ''; S.loaded = false; $('key').value = ''; $('keyM').value = ''; showSignIn(''); render();
+    store(SESSION_KEY, null); W.session = ''; W.email = ''; S.loaded = false; $('key').value = ''; $('keyM').value = ''; $('keyL').value = '' /* 2026-12-24 LISTING-PASS */; showSignIn(''); render();
   };
   $('reloadBtn').onclick = function () { doLoad(true); };
   $('saveBtn').onclick = function () { doSave(); };
@@ -880,13 +931,14 @@ li{margin-top:4px}
   var ksb = document.querySelectorAll('.ksBtn');
   for (var ki = 0; ki < ksb.length; ki++) ksb[ki].onclick = function () { ksFill(Number(this.getAttribute('data-ks'))); };
   $('mSaveBtn').onclick = doModelsSave; $('mResetBtn').onclick = doModelsReset; $('lmGoBtn').onclick = doModelsLive; $('lmResetBtn').onclick = doModelsLiveReset;   /* 2026-12-12 OWN-MODELS */
+  $('lpSetBtn').onclick = doListPassSet;   /* 2026-12-24 LISTING-PASS */
   $('scSetBtn').onclick = doSendCustSet;   /* 2026-12-12 SEND-CUSTOMER-MOCKUP */   /* 2026-12-11 MODEL-SETTINGS */
   $('takeNewerBtn').onclick = function () { if (S.newer) { fillFrom(S.newer); msg('', ''); } };
   $('saveAnywayBtn').onclick = function () { if (S.newer) doSave(num(S.newer.at)); };
   ta.addEventListener('input', function () { grow(); render(); });
   /* 2026-12-11 PHOTO-BRIEF IMAGES: paste (the text goes in by itself; only the pictures are taken here), drop, the button */
   document.addEventListener('paste', function (e) {
-    if (e.target === $('key') || e.target === $('keyM') || e.target === $('keyS') || e.target === $('email') || e.target === $('testEmail') || !S.loaded) return;
+    if (e.target === $('key') || e.target === $('keyM') || e.target === $('keyS') || e.target === $('keyL') /* 2026-12-24 LISTING-PASS */ || e.target === $('email') || e.target === $('testEmail') || !S.loaded) return;
     var cd = e.clipboardData; if (!cd) return;
     var files = Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//i.test(f.type || ''); });
     var html = ''; try { html = cd.getData('text/html') || ''; } catch (x) { html = ''; }
