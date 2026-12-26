@@ -112,6 +112,15 @@ button.nb-pm-stage { min-height:36px; }
   .frow { flex-wrap:wrap; }
 }
 /* 2026-11-28 PRICING-MERGE - END */
+/* 2026-12-24 JOB4 STAFF-PASSWORD - START: the box "Staff password" (made only after the pricing server answered 401), prefix nb-sp- */
+body.nb-sp-locked main, body.nb-sp-locked header .badge { display:none; }
+.nb-sp-box { display:none; }
+body.nb-sp-locked .nb-sp-box { display:block; max-width:340px; margin:24px auto; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+.nb-sp-box label { display:block; font-weight:600; margin-bottom:6px; }
+.nb-sp-box input { width:100%; min-height:44px; font-size:16px; border:1px solid var(--line); border-radius:7px; padding:6px 9px; }
+.nb-sp-box button { width:100%; min-height:44px; margin-top:10px; }
+.nb-sp-bad { color:var(--red); font-size:13px; margin-top:8px; }
+/* 2026-12-24 JOB4 STAFF-PASSWORD - END */
 </style>
 </head>
 <body>
@@ -205,11 +214,75 @@ function suggestedVersion(v) {
   return String(v) + '.1';
 }
 
+// ===== 2026-12-24 JOB4 STAFF-PASSWORD - START =====
+// The staff password is typed once per device: kept in localStorage and sent as the header X-Staff-Key with the staff calls. The box is made only when the
+// pricing server answers 401; a server without a password never does, so the page is then exactly as before.
+var NB_SP_KEY = 'nb-staff-password';
+var NB_SP_PLAIN = /^[\x20-\x7e]+$/;   // what a request header can carry
+var nbSpWord = '';
+try { nbSpWord = localStorage.getItem(NB_SP_KEY) || ''; } catch (e) {}
+if (!NB_SP_PLAIN.test(nbSpWord)) nbSpWord = '';
+function nbSpLocked() { return document.body.classList.contains('nb-sp-locked'); }
+function nbSpOpt(opt) {
+  opt.headers = opt.headers || {};
+  if (nbSpWord) opt.headers['X-Staff-Key'] = nbSpWord;
+  return opt;
+}
+// 2026-12-25 STAFF-RETRY: a spot worker without password support does not allow the header X-Staff-Key, so the browser blocks the call (no answer at all).
+// Such a call is sent once more without the header; the kept password stays. A 401 to that second try says nothing about the password: it counts as no answer.
+async function nbSpFetch(url, opt) {   // 2026-12-25 STAFF-RETRY
+  nbSpOpt(opt);
+  try { return await fetch(url, opt); }
+  catch (e) {
+    if (!opt.headers['X-Staff-Key']) throw e;
+    delete opt.headers['X-Staff-Key'];
+    var r = await fetch(url, opt);
+    if (r.status === 401) throw e;
+    return r;
+  }
+}
+function nbSpAsk() {   // the server answered 401: no password on this device, a wrong one, or one that was changed since
+  var wrong = !!nbSpWord;
+  try { if (localStorage.getItem(NB_SP_KEY) === nbSpWord) localStorage.removeItem(NB_SP_KEY); } catch (e) {}
+  nbSpWord = '';
+  var form = document.getElementById('nbSpBox');
+  if (!form) {
+    form = document.createElement('form');
+    form.id = 'nbSpBox';
+    form.className = 'nb-sp-box';
+    form.innerHTML = '<label for="nbSpIn">Staff password</label><input id="nbSpIn" autocomplete="current-password"><button class="act" id="nbSpBtn">Open</button><div class="nb-sp-bad" id="nbSpBad" role="alert" hidden>That staff password is not right. Please type it again.</div>';
+    document.querySelector('main').before(form);
+    document.getElementById('nbSpIn').type = 'password';
+    form.addEventListener('submit', function (event) { event.preventDefault(); nbSpSend(); });
+  }
+  document.body.classList.add('nb-sp-locked');
+  document.getElementById('nbSpIn').value = '';
+  if (wrong) document.getElementById('nbSpBad').hidden = false;
+}
+function nbSpOpen() { document.body.classList.remove('nb-sp-locked'); }
+async function nbSpSend() {
+  var box = document.getElementById('nbSpIn'), btn = document.getElementById('nbSpBtn'), bad = document.getElementById('nbSpBad');
+  var typed = box.value.trim();
+  if (!typed || btn.disabled) return;
+  bad.hidden = true;
+  if (!NB_SP_PLAIN.test(typed)) { bad.hidden = false; return; }
+  btn.disabled = true;
+  nbSpWord = typed;
+  await loadView();
+  btn.disabled = false;
+  if (nbSpLocked()) return;
+  try { localStorage.setItem(NB_SP_KEY, typed); } catch (e) {}
+  box.value = '';
+  await loadPending();
+}
+// ===== 2026-12-24 JOB4 STAFF-PASSWORD - END =====
+
 // ---------- boot ----------
 boot();
 async function boot() {
   try { var saved = localStorage.getItem('jbj_staff_name'); if (saved) document.getElementById('staffName').value = saved; } catch (e) {}
   await loadView();
+  if (nbSpLocked()) return;   // 2026-12-24 JOB4 STAFF-PASSWORD
   await loadPending();
 }
 
@@ -219,13 +292,14 @@ async function boot() {
 var nbPmLoadError = '';
 async function loadView() {
   var r;
-  try { r = await fetch(VIEW_URL, { cache: 'no-store' }); }
+  try { r = await nbSpFetch(VIEW_URL, { cache: 'no-store' }); }   // 2026-12-24 JOB4 STAFF-PASSWORD, 2026-12-25 STAFF-RETRY
   catch (ne) {
     nbPmLoadError = 'no answer from the pricing server (network)';
     document.getElementById('verBadge').textContent = 'Load failed';
     toast('Could not load pricing: no answer from the pricing server — check your internet connection and try again (F5).', 'err');
     return;
   }
+  if (r.status === 401) { nbSpAsk(); return; }   // 2026-12-24 JOB4 STAFF-PASSWORD
   try {
     if (r.status === 404) throw new Error('the pricing server does not have the staff routes yet. Johan must run: npx wrangler deploy --config wrangler.spot.jsonc — then press F5 here.');
     if (!r.ok) { var ej = null; try { ej = await r.json(); } catch (je) {} throw new Error(ej && typeof ej.error === 'string' && ej.error ? ej.error : 'HTTP ' + r.status); }
@@ -233,6 +307,7 @@ async function loadView() {
     try { nv = await r.json(); } catch (je2) { throw new Error('the pricing server sent an answer that could not be read (HTTP ' + r.status + ')'); }
     if (!nv || typeof nv !== 'object' || !nv.materials) throw new Error('the pricing server sent an answer without the price tables (HTTP ' + r.status + ')');
     view = nv;
+    nbSpOpen();   // 2026-12-24 JOB4 STAFF-PASSWORD
     nbPmLoadError = '';
     document.getElementById('verBadge').textContent = 'Live pricing v' + view._version;
     fillGroupFilter();
@@ -246,7 +321,8 @@ async function loadView() {
 
 async function loadPending() {
   try {
-    var r = await fetch(PENDING_URL, { cache: 'no-store' });
+    var r = await nbSpFetch(PENDING_URL, { cache: 'no-store' });   // 2026-12-24 JOB4 STAFF-PASSWORD, 2026-12-25 STAFF-RETRY
+    if (r.status === 401) nbSpAsk();   // 2026-12-24 JOB4 STAFF-PASSWORD
     if (!r.ok) throw new Error('HTTP ' + r.status);
     pending = (await r.json()).pending || [];
   } catch (e) { pending = []; }
@@ -1395,7 +1471,8 @@ async function staffSubmit() {
   });
   nbPmSubmitMsg('');   // 2026-11-28 PRICING-MERGE
   try {
-    var r = await fetch(PENDING_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ staffName: name, changes: changes }) });
+    var r = await nbSpFetch(PENDING_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ staffName: name, changes: changes }) });   // 2026-12-24 JOB4 STAFF-PASSWORD, 2026-12-25 STAFF-RETRY
+    if (r.status === 401) { nbSpAsk(); return; }   // 2026-12-24 JOB4 STAFF-PASSWORD: the staged changes stay staged
     // 2026-11-28 PRICING-MERGE: an answer that is not JSON no longer hides its status; 423 = the owner's pause: the worker's own sentence, kept on screen;
     // a refusal list stays on screen under the button. The staged changes stay staged. Was: var result = await r.json();
     var result = {}, readable = true;
