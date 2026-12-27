@@ -1163,15 +1163,6 @@ details.nb-details>.nb-inner>.summary-section:last-child{margin-bottom:0}
   body.nb-pc .acc-body .panel-desc{font-size:14px}
   body.nb-pc .studio-controls .mat-card .name{font-size:13px}
 }
-body.nb-easy .v2-strip-row .v2-row-w{display:none !important}
-body.nb-easy .v2-strip-row .nb-w{width:66px;height:36px;padding:0 4px;border:1px solid var(--border-light,#ccd2df);border-radius:10px;background:var(--input-bg,#fff);color:var(--gold,#5362e6);font:inherit;font-size:15px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
-body.nb-easy .v2-strip-row .nb-w::-webkit-outer-spin-button,body.nb-easy .v2-strip-row .nb-w::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-body.nb-easy .v2-strip-row .nb-w:focus{outline:2px solid var(--gold,#5362e6);outline-offset:1px;border-color:transparent}
-body.nb-easy .v2-strip-row .nb-w-u{font-size:12px;color:var(--text-muted,#778095);margin:0 2px 0 -2px}
-body.nb-easy .nb-w-hint{font-size:13px !important;line-height:1.5 !important;color:var(--text-dim,#4e5668) !important;text-align:left !important;margin:10px 2px 0 !important}
-@media(max-width:767.98px){
-  body.nb-easy .v2-strip-row .nb-w{width:64px;height:44px;font-size:16px}
-}
 @media(min-width:768px){
   body.nb-pc .v2-price{bottom:88px !important}
   body.nb-pc:not(.v2-hide-prices) .acc-stack{padding-bottom:124px !important}
@@ -1548,6 +1539,53 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 @media(max-width:899.98px) and (max-height:699.98px){.nb-bs .v2-preview{height:56px!important}}
 .nb-bs .v2-preview :is(.stage-label,#dragCaption,#crossSectionHost){display:none!important}
 @media(min-width:900px){.nb-bs .studio-controls{margin-left:calc(clamp(300px,30vw,480px) - 55vw);z-index:60}.nb-bs .v2-header{width:clamp(300px,30vw,480px)!important}.nb-bs .studio-brand-copy{display:none}}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
+  :root{--nb-ls-l:env(safe-area-inset-left,0px);--nb-ls-r:env(safe-area-inset-right,0px);--nb-ls-b:env(safe-area-inset-bottom,0px);--nb-ls-w:calc(clamp(230px,36vw,350px) + var(--nb-ls-l))}
+  html,body:not(#nb-ls#nb-ls) .studio-controls{scroll-padding:8px 0 62px!important}
+  body:not(#nb-ls#nb-ls) .v2-layout{display:block;min-height:0}
+  body:not(#nb-ls#nb-ls) .v2-preview{position:fixed!important;left:0!important;top:0!important;width:var(--nb-ls-w)!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;box-sizing:border-box;padding:50px 8px calc(10px + var(--nb-ls-b)) calc(8px + var(--nb-ls-l))!important;visibility:visible!important;z-index:40!important;border:0;box-shadow:none!important}
+  body:not(#nb-ls#nb-ls) .v2-preview::after{display:none!important}
+  body:not(#nb-ls#nb-ls) .v2-preview :is(#ringPreview,#nbSbView){height:100%!important;min-height:0!important;width:100%!important;transform:none!important}
+  body:not(#nb-ls#nb-ls) .v2-preview #ringPreview canvas{height:100%!important;width:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain;transform:scale(1.2);clip-path:inset(0 0 max(4.5%,50% - 172.5px) 0)}
+  body:not(#nb-ls#nb-ls) .v2-preview .stage-label{opacity:0!important;pointer-events:none;top:58px!important}
+  body:not(#nb-ls#nb-ls) .v2-preview #dragCaption{left:calc(8px + var(--nb-ls-l))!important;right:auto!important;bottom:calc(8px + var(--nb-ls-b))!important}
+  body:not(#nb-ls#nb-ls) .v2-preview #dragCaption .reset-image-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0!important;font-size:0!important}
+  body:not(#nb-ls#nb-ls) .v2-preview #dragCaption .reset-image-btn::before{content:'\27F3';font-size:17px;line-height:1}
+  body:not(#nb-ls#nb-ls) .v2-preview #crossSectionHost{right:8px!important;left:auto!important;bottom:calc(8px + var(--nb-ls-b))!important;min-width:0!important;padding:5px 6px!important}
+  body:not(#nb-ls#nb-ls) .v2-preview #crossSectionHost #profileImg{width:44px!important;max-width:44px!important}
+  body:not(#nb-ls#nb-ls) .v2-header{position:fixed!important;left:0!important;top:0!important;width:var(--nb-ls-w)!important;height:52px!important;min-height:0;box-sizing:border-box;padding:4px 8px!important;border:0;background:none!important;box-shadow:none!important;visibility:visible!important;z-index:41!important}
+  body:not(#nb-ls#nb-ls) .v2-header :is(.v2-theme-btn,#v2-exit-btn,#nbNewDesign){top:4px!important}
+  body:not(#nb-ls#nb-ls) :is(.studio-brand-copy,.drag-hint,.cs-label,.nb-pc-v){position:absolute!important;display:block!important;width:1px!important;height:1px!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
+  body:not(#nb-ls#nb-ls) .studio-brand-mark{display:none!important}
+  body:not(#nb-ls#nb-ls) .studio-controls{margin:0 0 0 var(--nb-ls-w)!important;width:auto!important;min-height:100dvh!important;border-radius:0!important;box-shadow:none!important;z-index:30}
+  body:not(#nb-ls#nb-ls):not(.nb-pc) .studio-controls{min-height:calc(100dvh - 53px - var(--nb-ls-b))!important}
+  body:not(#nb-ls#nb-ls) .studio-controls>.acc-stack{padding:12px calc(16px + var(--nb-ls-r)) 16px 16px!important}
+  body:not(#nb-ls#nb-ls):not(.nb-b0) .acc-panel{scroll-margin-top:0!important}
+  body:not(#nb-ls#nb-ls):not(.nb-pc) .v2-app{padding-bottom:calc(53px + var(--nb-ls-b))!important}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-steps{position:relative!important;top:auto!important;display:flex;align-items:center;gap:6px;padding:0 calc(12px + var(--nb-ls-r)) 0 12px!important;border-bottom:1px solid var(--border)}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-row1{display:flex;flex:none;gap:0}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-step{flex:none;justify-content:center;width:44px;min-height:44px;padding:0;border:0;background:none!important;box-shadow:none!important}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-t{display:none}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-row2{flex:1 1 0;min-width:0;margin:0;justify-content:flex-start}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-tool{min-height:44px;padding:3px 9px 0}
+  body:not(#nb-ls#nb-ls).nb-pc .nb-pc-l{font-size:13px}
+  body:not(#nb-ls#nb-ls) #nbStepBar{left:var(--nb-ls-w)!important;padding:4px calc(12px + var(--nb-ls-r)) calc(4px + var(--nb-ls-b)) 12px!important;gap:8px!important}
+  body:not(#nb-ls#nb-ls) :is(#nbStepBack,#nbStepNext,#nbRdQuote){height:44px!important;min-height:44px!important}
+  body:not(#nb-ls#nb-ls) #nbStepMid{min-height:44px!important}
+  body:not(#nb-ls#nb-ls) #nbStepNext{min-width:112px;padding:0 16px}
+  body:not(#nb-ls#nb-ls) #nbStepBack{min-width:48px;padding:0 12px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:767.98px) and (pointer:coarse){
+  body:not(#nb-ls#nb-ls) .v2-header .v2-theme-btn{right:4px}
+  body:not(#nb-ls#nb-ls) #nbNewDesign{right:56px!important}
+  body:not(#nb-ls#nb-ls) #v2-exit-btn{right:52px;padding:0 8px}
+  body:not(#nb-ls#nb-ls) #v2-exit-btn:not([hidden])~#nbNewDesign{right:122px!important;min-width:0;padding:0 7px;gap:4px;font-size:12px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:639.98px) and (pointer:coarse){
+  body:not(#nb-ls#nb-ls) #nbStepBar{gap:6px!important}
+  body:not(#nb-ls#nb-ls) #nbStepNext{padding:0 10px;font-size:15px}
+  body:not(#nb-ls#nb-ls) #nbStepMid .nb-step-name{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -7674,127 +7712,6 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   window.__V2_LEAVEPROMPT__={ off:off };
 })();
 (function(){
-  function B(){ try{ return (typeof BUILDER!=='undefined')?BUILDER:null; }catch(e){ return null; } }
-  function S(){ try{ return (typeof state!=='undefined')?state:null; }catch(e){ return null; } }
-  function on(){ var b=B(); return !!(b&&Array.isArray(b.steps)&&b.steps.some(function(x){ return x&&x.group; })); }
-  function r3(x){ return Math.round(x*1000)/1000; }
-  function eps(){ var b=B(); return (b&&b.width_epsilon)||0.01; }
-  function unit(){ return B().strip_width.step; }
-  function stepOf(name){ var b=B(), m=(b.rules&&b.rules.width_increment_materials)||{}, v=parseFloat(m[name]); return v>0?v:b.strip_width.step; }
-  function isEdge(i){ var s=S(); return (i===0||i===s.strips.length-1)&&s.strips[i].material===s.baseMetal; }
-  function minOf(i){
-    var b=B(), s=S(), name=s.strips[i].material, floor=b.strip_width.min, m=null;
-    try{
-      if(isEdge(i)&&typeof getBaseMetalMinWidth==='function') m=getBaseMetalMinWidth();
-      else if(typeof isMetal==='function'&&isMetal(name)) m=(typeof metalStripMin==='function')?metalStripMin(name):null;
-      else { var mi=(DATA.m[name]&&DATA.m[name].mi)||{}; m=mi.solid_inlay||mi.inlay_swarf||b.material_default_min_width; }
-    }catch(e){}
-    m=parseFloat(m); return Math.max(isNaN(m)?floor:m,floor);
-  }
-  function maxOf(name){ var b=B(), m=b.rules&&b.rules.max_width_materials, v=m?parseFloat(m[name]):NaN; return v>0?v:Infinity; }
-  function free(strips){ var s=S(), used=0; strips.forEach(function(x){ used+=x.width; }); return r3(Number(s.ringWidth)-used); }
-  function tiers(i){
-    var s=S(), n=s.strips.length, edges=[], inlays=[];
-    if(isEdge(0)&&i!==0) edges.push(0); if(n>1&&isEdge(n-1)&&i!==n-1) edges.push(n-1);
-    if(!isEdge(i)) return [edges];
-    for(var k=0;k<n;k++){ if(k!==i&&s.strips[k].material!==s.baseMetal) inlays.push(k); }
-    return [edges,inlays];
-  }
-  function partners(i){ var t=tiers(i), out=[]; t.forEach(function(x){ out=out.concat(x); }); return out; }
-  function plan(i,want){
-    var s=S(); if(!s||!s.strips||!s.strips[i]) return { error:'' };
-    var name=s.strips[i].material, st=stepOf(name), cur=s.strips[i].width;
-    want=r3(Math.round(want/st)*st);
-    var mn=minOf(i), mx=maxOf(name);
-    if(want<mn-eps()) return { error:name+' must be at least '+mn+'mm wide.' };
-    if(want>mx+eps()) return { error:name+' can be '+mx+'mm wide at most.' };
-    var strips=s.strips.map(function(x){ return Object.assign({},x); });
-    if(want<=cur+eps()){ strips[i].width=want; return { strips:strips, got:want, changed:Math.abs(want-cur)>eps() }; }
-    var need=r3(want-cur-Math.max(0,free(strips))), ask=tiers(i), guard=0;
-    while(need>eps()&&guard++<400){
-      var best=-1;
-      for(var t=0;t<ask.length&&best<0;t++){ var who=ask[t];
-        for(var k=0;k<who.length;k++){ var j=who[k], sj=stepOf(strips[j].material); if(strips[j].width-sj>=minOf(j)-eps()&&(best<0||strips[j].width>strips[best].width+eps())) best=j; } }
-      if(best<0) break;
-      var give=stepOf(strips[best].material); strips[best].width=r3(strips[best].width-give); need=r3(need-give);
-    }
-    var got=want;
-    if(need>eps()){ got=r3(Math.floor((want-need)/st+1e-9)*st); if(got<=cur+eps()) return { error:noRoom(i) }; }
-    strips[i].width=got;
-    return { strips:strips, got:got, changed:true, capped:got<want-eps() };
-  }
-  function noRoom(i){
-    var s=S(), base=s.baseMetal;
-    if(isEdge(i)) return 'No room left: the other edge and every inlay are at their narrowest. Make the ring wider first.';
-    if(!partners(i).length) return 'No free width left - make another strip narrower or the ring wider first.';
-    return 'No room left: the '+base+' edges are at their narrowest ('+minOf(0)+'mm). Make the ring wider or another strip narrower.';
-  }
-  function say(msg){ try{ if(msg&&typeof showRuleToast==='function') showRuleToast(msg); }catch(e){} }
-  function apply(i,want){
-    var p=plan(i,want); if(p.error!==undefined){ say(p.error); return false; }
-    if(!p.changed) return false;
-    try{ var why=(typeof validateProposedStrips==='function')?validateProposedStrips(p.strips):null; if(why){ say(why); return false; } }catch(e){ return false; }
-    var s=S();
-    try{ if(typeof pushUndo==='function') pushUndo(); }catch(e){}
-    s.strips=p.strips; s.selectedStrip=-1;
-    try{ if(typeof clearEstimate==='function') clearEstimate(); }catch(e){}
-    try{ window.__V2_ROUTER__.rerenderSection('compose'); }catch(e){}
-    try{ if(typeof renderRing==='function') renderRing(); }catch(e){}
-    try{ if(typeof updatePrice==='function') updatePrice(); }catch(e){}
-    if(p.capped) say('Widest possible here: '+p.got+'mm.');
-    return true;
-  }
-  function plusWant(i){
-    var s=S(), cur=s.strips[i].width, st=stepOf(s.strips[i].material), who=partners(i);
-    if(!isEdge(i)&&who.length===2&&Math.abs(s.strips[who[0]].width-s.strips[who[1]].width)<eps()&&free(s.strips)<eps()){
-      var two=r3(cur+2*unit()); if(Math.abs(Math.round(two/st)*st-two)<eps()&&two<=maxOf(s.strips[i].material)+eps()){ var p=plan(i,two); if(p.error===undefined&&!p.capped) return two; }
-    }
-    return r3(cur+st);
-  }
-  function dress(){
-    var host=document.getElementById('acc-body-compose'); if(!host) return;
-    if(!B()) return;
-    var active=on(); document.body.classList.toggle('nb-easy',active);
-    if(!active) return;
-    var s=S(); if(!s||!s.strips) return;
-    var rows=host.querySelectorAll('.v2-strip-rows > .v2-strip-row:not(.v2-row-ghost)');
-    for(var i=0;i<rows.length&&i<s.strips.length;i++){ (function(row,i){
-      var label=row.querySelector('.v2-row-w'); if(!label||row.querySelector('.nb-w')) return;
-      var name=s.strips[i].material, box=document.createElement('input');
-      box.type='number'; box.className='nb-w'; box.inputMode='decimal'; box.step=String(stepOf(name)); box.min=String(minOf(i)); box.value=String(parseFloat(s.strips[i].width));
-      box.setAttribute('aria-label','Width of '+name+' in millimetres'); box.title='Type a width, then press Enter';
-      var mm=document.createElement('span'); mm.className='nb-w-u'; mm.textContent='mm';
-      label.parentNode.insertBefore(box,label); label.parentNode.insertBefore(mm,label);
-      var busy=false;
-      function commit(){ if(busy) return; var v=parseFloat(box.value); if(isNaN(v)){ box.value=String(parseFloat(s.strips[i].width)); return; } if(Math.abs(v-s.strips[i].width)<eps()) return; busy=true; if(!apply(i,v)) box.value=String(parseFloat(S().strips[i]?S().strips[i].width:v)); busy=false; }
-      box.addEventListener('focus',function(){ try{ box.select(); }catch(e){} });
-      box.addEventListener('click',function(e){ e.stopPropagation(); });
-      box.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); commit(); } else if(e.key==='Escape'){ box.value=String(parseFloat(s.strips[i].width)); box.blur(); } });
-      box.addEventListener('change',commit);
-      var btns=row.querySelectorAll('.v2-row-group:last-of-type .v2-row-btn'), plus=label.parentNode.querySelector('.v2-row-btn:last-child');
-      if(plus&&plus.disabled){
-        var p=plan(i,plusWant(i));
-        if(p.error===undefined&&p.changed){
-          plus.disabled=false; plus.setAttribute('data-nb-borrow','1');
-          plus.title=isEdge(i)?'Wider - the width comes from the other edge':'Wider - the width comes from the '+s.baseMetal+' edges';
-          plus.addEventListener('click',function(e){ if(plus.getAttribute('data-nb-borrow')!=='1') return; e.preventDefault(); e.stopImmediatePropagation(); apply(i,plusWant(i)); },true);
-        }
-      }
-    })(rows[i],i); }
-    var ps=host.querySelectorAll('p');
-    for(var k=0;k<ps.length;k++){ if(/Tap a strip to edit/.test(ps[k].textContent||'')){ ps[k].textContent='To change a width, type it in the box or press − / +. A wider inlay takes its width from the '+s.baseMetal+' edges; a wider edge takes it from the other edge. « » move a strip.'; ps[k].classList.add('nb-w-hint'); } }
-  }
-  var queued=false;
-  function schedule(){ if(queued) return; queued=true; setTimeout(function(){ queued=false; try{ dress(); }catch(e){ if(window.console) console.error('easy widths:',e); } },40); }
-  function start(){
-    var host=document.getElementById('acc-body-compose'); if(!host) return;
-    try{ new MutationObserver(schedule).observe(host,{ childList:true, subtree:true }); }catch(e){}
-    schedule();
-  }
-  window.__V2_WIDTHS__={ on:on, plan:plan, apply:apply, plusWant:plusWant };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
-})();
-(function(){
   document.addEventListener('click',function(ev){
     var b=document.body; if(!b||!(b.classList.contains('nb-easy')||b.classList.contains('nb-pc'))) return;
     var t=ev.target, z=t&&t.closest?t.closest('.swatch-zoom-btn'):null;
@@ -8366,7 +8283,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='d9e6db975c5f', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='793f41a38d1a', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
