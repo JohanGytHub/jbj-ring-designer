@@ -189,7 +189,7 @@
   }
   function retryQuote(input,orig){
     var s=st(), sv=services(), body=JSON.parse(orig.body), d=designPayload();
-    return prevFetch.call(window,sv.estimate_url,{ method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(d) }).then(function(r){ return r.json(); }).then(function(j){
+    return prevFetch.call(window,sv.estimate_url,{ nbQ:1  , method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(d) }).then(function(r){ return r.json(); }).then(function(j){
       if(!j||!j.ok||!j.estimateToken) throw new Error('estimate');
       body.estimateToken=j.estimateToken;
       if(typeof j.total==='number'&&isFinite(j.total)) body.total=j.total;
@@ -1133,7 +1133,7 @@
   function boot(){
     var s=st();
     var waiting=!builder()||!s||!s._openSection||!window.__V2_ROUTER__||!window.__V2_SIZE__||typeof window.goToStep!=='function'||(!window.goToStep.__nbThreeSteps&&tries<200);
-    if(waiting){ if(++tries<600) setTimeout(boot,50); return; }
+    if(waiting){ if((tries+=builder()?1:.1)<600) setTimeout(boot,50); return; }
     if(booted) return; booted=true;
     if(!cfg()) return;
     readShare(); wrapGo(); wrapFetch(); wrapShare();
