@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Custom Ring Builder","applicationCategory":"DesignApplication","operatingSystem":"Web","url":"https://www.jewelrybyjohan.com/pages/custom-ring-builder","description":"Design and build a custom wedding band with inlays such as meteorite, dinosaur bone, wood, antler, and mokume. Choose your base metal, width, profile, inlays, sleeve, and finish, then receive an instant price and quote.","provider":{"@type":"Organization","name":"Jewelry by Johan","url":"https://www.jewelrybyjohan.com"},"featureList":["Design custom wedding bands online","Meteorite inlays","Dinosaur bone inlays","Wood inlays","Antler and mokume inlays","Choose base metal, width, profile, and finish","Instant price and quote"]}
 </script>
-<!-- 2026-12-25 OLD-LOOK-FLASH F2, SHOWN-NAMES -->
+<!-- 2026-12-25 OLD-LOOK-FLASH F2, SHOWN-NAMES, 2026-12-28 RELOAD-STEP -->
 <script>
 (function(){var D=document,W=window,c,S,C,l;
 function first(){var b=D.body.classList,q=new URLSearchParams(location.search),s=q.get('design'),t='metal',h=history.state,r,d;
@@ -29,7 +29,7 @@ b.add('nb-b0','nb-b1','nb-easy','v2-hide-prices');if(matchMedia('(min-width:768p
 D.startViewTransition=null;D.documentElement.className+=' nb-ff';
 try{if(localStorage.getItem('jbj-theme')=='dark')D.documentElement.setAttribute('data-theme','dark');C=localStorage.getItem('nb-names');r=JSON.parse(localStorage.getItem('nb-ring-design'));if(!(Date.now()-r.t<2592e6))r=0;if(s&&r&&sessionStorage.getItem('nb-ring-link')===history.length+s)s=0}catch(e){}
 try{if(s)l=1,t=q.get('step')=='compose'?'compose':'summary';else{s=new URLSearchParams(r.q).get('design');t=r.step||t}
-d=JSON.parse(decodeURIComponent(escape(atob(s.replace(/ /g,'+')))));if(h&&h.nbB&&h.s)t=h.s;
+d=JSON.parse(decodeURIComponent(escape(atob(s.replace(/ /g,'+')))));if(h&&h.nbB&&h.s)t=h.w||h.s;
 if(d.wi===false&&/^(Flat|Round|Bevel)/.test(d.p)&&/^(\w+ \d+K|Plat|Silver)/.test(d.bm)&&/compose|sleeve|finish|size|summary/.test(t))t='width'}catch(e){d=0;t='metal'}
 if(d)b.add('nb-bo',/^(Tung|Black C)/.test(d.bm)&&t=='compose'?'nb-gb':'nb-g'+t);if(t=='summary')b.add('nb-bs');W.nbB={t:t,d:d}}
 function place(){(col()||D.body).appendChild(W.nbStepBar);D.body.classList.remove('nb-b1')}
@@ -8929,10 +8929,11 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     }
     if(H.a==null&&typeof c.a==='number') H.a=c.a;
     H.at=c; r=rank(di); cr=c.d-c.g;
-    if(cr===r&&c.g===dg){ if(c.i!==di||c.s!==s._openSection) replace(make(di,dg,c.d)); tidy(c.d,dg,r,l,sg); return; }
+    if(cr===r&&c.g===dg){ if(c.i!==di||c.s!==s._openSection||c.w) replace(make(di,dg,c.d)); tidy(c.d,dg,r,l,sg); return; }
     if(c.g>0&&(cr!==r||dg<c.g)){ H.stray=true; silentGo(-(cr!==r?c.g:c.g-dg)); return; }
     if(r>cr||(r===cr&&dg>c.g)){
-      if(!canPush()){ H.need=true; return; }
+      if(!canPush()){ H.need=true; if(r>cr&&!H.n&&c.w!==s._openSection){ d=make(c.i,c.g,c.d); d.w=s._openSection; replace(d); } return; }
+      if(c.w) replace(make(c.i,c.g,c.d));
       H.need=false; d=c.d;
       for(k=cr+1;k<=r;k++){ d++; push(make(k===r?di:l[k],0,d)); }
       for(g=(cr===r?c.g:0);g<dg;g++){ d++; push(make(di,g+1,d)); }
@@ -9012,7 +9013,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     var hs=history.state, o=H.restored, pop=!!(hs&&hs.nbSb&&!mine(hs));
     if(mine(hs)){ H.at=hs; if(typeof hs.a==='number') H.a=hs.a; H.lo=hs.lo||0; }     else if(!pop){ H.a=history.length-1; replace(make(0,0,0)); }
     if(o&&Array.isArray(o.tc)){ s._touched=s._touched||{}; o.tc.forEach(function(k){ if(idxOf(k)>=0) s._touched[k]=true; }); }
-    var want=mine(hs)?hs.s:(o?o.step:(H.linkOk?(H.cmp?'compose':'summary'):null));
+    var want=mine(hs)?hs.w||hs.s:(o?o.step:(H.linkOk?(H.cmp?'compose':'summary'):null));
     if(want&&!s.baseMetal&&idxOf(want)>0) want=null;
     if(want&&madeToOrder()&&idxOf(want)>idxOf('width')) want='width';
     if(mine(hs)&&want&&idxOf(want)>=0) s.step=idxOf(want)+1;
