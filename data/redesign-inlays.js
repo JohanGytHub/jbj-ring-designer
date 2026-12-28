@@ -4617,7 +4617,7 @@ void 'nb-s7-p3b-369w1';
   function validHost(h){
     if(!h||typeof h!=='object'||Array.isArray(h)||h.version!==1) return null;
     var o={ version:1 };
-    ['pageUrl','shopUrl','privacyUrl'].forEach(function(k){ var u=url(h[k]); if(u) o[k]=u; });
+    ['pageUrl','shopUrl','privacyUrl','backUrl'].forEach(function(k){ var u=url(h[k]); if(u) o[k]=u; });
     var p=phone(h.phone); if(p) o.phone=p;
     var m=str(h.memberOfferText,1,80); if(m) o.memberOfferText=m;
     if(Array.isArray(h.sales)){ var ss=[]; h.sales.slice(0,20).forEach(function(s){ var v=oneSale(s); if(v) ss.push(v); }); o.sales=ss; }
@@ -5427,6 +5427,30 @@ void 'nb-s7-p3b-369w1';
       if(s&&precut(s)&&s.ringSize!=null&&!unknown()&&typeof updatePrice==='function'){ try{ _lastEstimateKey=null; }catch(e){} try{ updatePrice(); }catch(e){} }
     }
     if(document.readyState==='complete') setTimeout(bootCheck,0); else window.addEventListener('load',function(){ setTimeout(bootCheck,0); });
+  }catch(e){}
+})();
+(function(){
+  try{
+    var a=document.getElementById('v2-exit-btn'); if(!a||window.__NB_FROM__) return;
+    var KEY='nb-ring-from', OK=/^[^\s\/\\?#%&"'<>\u0000-\u001f]{1,120}$/u, F=window.__NB_FROM__={ h:'', set:set }, home='', last='';
+    function put(){ try{ if(F.h) sessionStorage.setItem(KEY,F.h); else sessionStorage.removeItem(KEY); }catch(e){} }
+    function same(){
+      try{ var n=performance.getEntriesByType('navigation')[0]; if(n&&n.type==='reload') return true; }catch(e){}
+      try{ return new URL(document.referrer).origin===location.origin; }catch(e){ return false; }
+    }
+    function path(u){ return new URL(u).pathname.replace(/\/+$/,''); }
+    function back(){ try{ var h=window.__NB_S7__&&window.__NB_S7__.host, b=h&&h.backUrl; if(b&&!(h.pageUrl&&path(h.pageUrl)===path(b))) return b; }catch(e){} return ''; }
+    function set(){ try{ if(a.href!==last) home=a.href; a.href=back()||(F.h?'https://www.jewelrybyjohan.com/products/'+encodeURIComponent(F.h):home); last=a.href; }catch(e){} }
+    var raw=null; try{ raw=new URLSearchParams(location.search).get('listing'); }catch(e){}
+    if(raw!=null&&OK.test(raw)) F.h=raw;
+    else if(same()) try{ var o=sessionStorage.getItem(KEY); if(o&&OK.test(o)) F.h=o; }catch(e){}
+    put(); set();
+    document.addEventListener('nb-s7-change',set); document.addEventListener('DOMContentLoaded',set);
+    window.addEventListener('pageshow',function(e){ if(e.persisted) put(); });
+    document.addEventListener('click',function(e){
+      try{ if(window.self===window.top||!e.target.closest('.v2-upsell-leave')) return; }catch(x){ return; }
+      e.preventDefault(); e.stopImmediatePropagation(); a.click();
+    },true);
   }catch(e){}
 })();
 (function(){
