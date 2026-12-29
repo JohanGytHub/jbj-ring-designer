@@ -1507,7 +1507,7 @@ body.nb-b0 :is(.acc-stack>.acc-panel,#crossSectionHost,.rule-toast){opacity:0!im
 .nb-fo,.nb-fg,.nb-bo #nbF .acc-panel,.nb-bs #v2-price{display:none!important}
 .nb-bo #nbF .nb-fo{display:flex!important;gap:14px;align-items:center;padding:18px;border:1px solid var(--nb-line);border-radius:18px;background:var(--nb-card);color:var(--nb-ink);font-size:16px}
 .nb-fo p{margin:4px 0 0;font-size:14px;color:var(--nb-ink2)}
-.nb-bo #nbF .nb-fg{display:grid!important;grid:var(--r,44px 74px 48px 46px 84px)/repeat(12,1fr);grid-auto-rows:170px;gap:10px;margin-top:10px;height:75vh;overflow:hidden}
+.nb-bo #nbF .nb-fg{display:grid!important;grid:var(--r,44px 84px 74px 48px 46px)/repeat(12,1fr);grid-auto-rows:170px;gap:10px;margin-top:10px;height:75vh;overflow:hidden}
 .nb-fg i{grid-column:span 12;border:1px solid var(--nb-line);border-radius:14px;background:var(--nb-soft)}
 .nb-gmetal .nb-fg{max-width:760px;margin:10px auto 0}
 .nb-gb{--r:65px 112px 93px 180px}
@@ -1521,7 +1521,7 @@ body.nb-b0 :is(.acc-stack>.acc-panel,#crossSectionHost,.rule-toast){opacity:0!im
 .nb-gfinish i:nth-child(n+2),.nb-gmetal i:nth-child(n+3),.nb-gwidth i:nth-child(n+5){grid-column:span 4}
 .nb-gwidth i:nth-child(n+2):nth-child(-n+3){grid-column:span 6}
 @container studio (max-width:519px){.nb-gmetal i:nth-child(n+3),.nb-gwidth i:nth-child(n+5){grid-column:span 6}.nb-gcompose .nb-fg{--r:117px 66px 48px 50px}.nb-gsleeve .nb-fg{--r:141px 52px 63px}}
-@container studio (min-width:712px){.nb-gsummary .nb-fg{--r:307px 54px 230px}.nb-gsummary .nb-fg i{grid-column:1/7}.nb-gsummary .nb-fg i:first-child{grid-area:1/7/4/13}}
+@container studio (min-width:712px){.nb-gsummary .nb-fg{--r:230px 307px 54px}.nb-gsummary .nb-fg i{grid-column:1/7}.nb-gsummary .nb-fg i:first-child{grid-area:1/7/4/13}}
 @media(max-width:767.98px) and (max-height:699.98px){.nb-gcompose .v2-preview{height:21svh!important;min-height:130px!important}}
 body.nb-pc.nb-bs{--nb-ring-h:92px}
 .nb-bs #nbPcSteps{top:0}
@@ -1540,6 +1540,8 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 @media(max-width:899.98px) and (max-height:699.98px){.nb-bs .v2-preview{height:56px!important}}
 .nb-bs .v2-preview :is(.stage-label,#dragCaption,#crossSectionHost){display:none!important}
 @media(min-width:900px){.nb-bs .studio-controls{margin-left:calc(clamp(300px,30vw,480px) - 55vw);z-index:60}.nb-bs .v2-header{width:clamp(300px,30vw,480px)!important}.nb-bs .studio-brand-copy{display:none}}
+.nb-sr-top{display:none}
+@media(max-width:767.98px){.nb-st>.nb-sr-top{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--nb-ok)}}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
   :root{--nb-ls-l:env(safe-area-inset-left,0px);--nb-ls-r:env(safe-area-inset-right,0px);--nb-ls-b:env(safe-area-inset-bottom,0px);--nb-ls-w:calc(clamp(230px,36vw,350px) + var(--nb-ls-l))}
   html,body:not(#nb-ls#nb-ls) .studio-controls{scroll-padding:8px 0 62px!important}
@@ -1637,7 +1639,7 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
       </nav>
 
       <div class="acc-stack" id="v2-acc-stack">
-      <!--F2--><div id="nbF"><div class="nb-fo"><i class="nb-spin"></i><div><b>Opening your ring…</b><p></p></div></div><div class="nb-fg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="acc-panel open"><div class="acc-body nb-st"><section class="nb-bm-wel"><h3>Design your own ring</h3><p>Choose each part of your ring in 3 short steps. At the end you send it to us and get a free quote by email.</p><ol class="nb-bm-road"><li class="nb-now"><span class="nb-n">1</span><span><b>Your band</b>Base Metal and Width &amp; Profile</span></li><li><span class="nb-n">2</span><span><b>Make it yours</b>Add/Remove Inlays, Sleeve and Finish</span></li><li><span class="nb-n">3</span><span><b>Size &amp; Summary</b>Ring Size and Summary</span></li></ol><div class="nb-bm-prom"><span style="min-width:141.7px">Free quote by email</span><span style="min-width:140.0px">Nothing to pay now</span><span style="min-width:153.5px">Change anything later</span></div></section><h2 class="panel-title">Choose Your Base Metal</h2><p class="panel-desc">This metal forms the edges, pinstripes, and structural foundation of your ring.</p><div class="nb-bm"><section class="nb-q nb-open"><button class="nb-q-h" type="button"><span class="nb-q-n">1</span><span><span class="nb-q-t">What kind of metal?</span><span class="nb-q-s">Not answered yet</span></span><span class="nb-q-a"></span></button><div class="nb-q-b"><div class="mat-groups"><button class="mat-group-btn active" type="button" data-g="Metals"><div class="nb-bm-pic"></div><span class="mat-group-name">Alternative Metals</span><span class="mat-group-sub">Titanium · Tungsten · Zirconium · Damascus…</span><span class="nb-bm-dots"><i style="background:#1A1A1A"></i><i style="background:#9E9E9E"></i><i style="background:#C0C0C0"></i><i style="background:#C0C0C0"></i><i style="background:#8A8A8A"></i><i style="background:#2C2C2C"></i></span></button><button class="mat-group-btn" type="button" data-g="Metals Precious"><div class="nb-bm-pic"></div><span class="mat-group-name">Precious Metals</span><span class="mat-group-sub">Gold · Platinum · Silver</span><span class="nb-bm-dots"><i style="background:#E5E4E2"></i><i style="background:#B76E79"></i><i style="background:#E0E0E0"></i><i style="background:#E8E8E8"></i><i style="background:#ECECEC"></i><i style="background:#F0F0F0"></i></span></button></div></div></section><section class="nb-q nb-lock"><button class="nb-q-h" type="button"><span class="nb-q-n">2</span><span><span class="nb-q-t">Which metal?</span><span class="nb-q-s">Answer question 1 first</span></span><span class="nb-q-a"></span></button></section></div></div></div></div><!--/F2-->
+      <!--F2--><div id="nbF"><div class="nb-fo"><i class="nb-spin"></i><div><b>Opening your ring…</b><p></p></div></div><div class="nb-fg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="acc-panel open"><div class="acc-body nb-st"><section class="nb-bm-wel"><h3>Design your own ring</h3><p>Choose each part of your ring in 3 short steps. At the end you send it to us and get a free quote by email.</p><ol class="nb-bm-road"><li class="nb-now"><span class="nb-n">1</span><span><b>Your band</b>Base Metal and Width &amp; Profile</span></li><li><span class="nb-n">2</span><span><b>Make it yours</b>Add/Remove Inlays, Sleeve and Finish</span></li><li><span class="nb-n">3</span><span><b>Size &amp; Summary</b>Ring Size and Summary</span></li></ol><div class="nb-bm-prom"><span style="min-width:141.7px">Free quote by email</span><span style="min-width:140.0px">Nothing to pay now</span><span style="min-width:153.5px">Change anything later</span></div></section><p class="nb-sr-top">3 steps. Free quote. Nothing to pay now.</p><h2 class="panel-title">Choose Your Base Metal</h2><p class="panel-desc">This metal forms the edges, pinstripes, and structural foundation of your ring.</p><div class="nb-bm"><section class="nb-q nb-open"><button class="nb-q-h" type="button"><span class="nb-q-n">1</span><span><span class="nb-q-t">What kind of metal?</span><span class="nb-q-s">Not answered yet</span></span><span class="nb-q-a"></span></button><div class="nb-q-b"><div class="mat-groups"><button class="mat-group-btn active" type="button" data-g="Metals"><div class="nb-bm-pic"></div><span class="mat-group-name">Alternative Metals</span><span class="mat-group-sub">Titanium · Tungsten · Zirconium · Damascus…</span><span class="nb-bm-dots"><i style="background:#1A1A1A"></i><i style="background:#9E9E9E"></i><i style="background:#C0C0C0"></i><i style="background:#C0C0C0"></i><i style="background:#8A8A8A"></i><i style="background:#2C2C2C"></i></span></button><button class="mat-group-btn" type="button" data-g="Metals Precious"><div class="nb-bm-pic"></div><span class="mat-group-name">Precious Metals</span><span class="mat-group-sub">Gold · Platinum · Silver</span><span class="nb-bm-dots"><i style="background:#E5E4E2"></i><i style="background:#B76E79"></i><i style="background:#E0E0E0"></i><i style="background:#E8E8E8"></i><i style="background:#ECECEC"></i><i style="background:#F0F0F0"></i></span></button></div></div></section><section class="nb-q nb-lock"><button class="nb-q-h" type="button"><span class="nb-q-n">2</span><span><span class="nb-q-t">Which metal?</span><span class="nb-q-s">Answer question 1 first</span></span><span class="nb-q-a"></span></button></section></div></div></div></div><!--/F2-->
       <section class="acc-panel" id="acc-panel-size">
         <button class="acc-head" type="button" data-sec="size" aria-expanded="false" aria-controls="acc-body-size">
           <span class="acc-num">1</span><span class="acc-tick" aria-hidden="true">✓</span>
@@ -8286,7 +8288,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='82871e2029b9', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='585be2416bd3', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
@@ -8384,6 +8386,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     const q1=qSec('g'),q2=qSec('m'),w=ap(el('div','nb-bm'),q1,q2);
     ap(q1.lastChild,g); ap(q2.lastChild,gr,el('div','nb-bm-facts'));
     col.insertBefore(w,col.querySelector('.nav-buttons'));
+    const tl=tx('metal','top_line'); if(/\w/.test(tl)) h2.before(el('p','nb-sr-top',tl));
     if(!state.baseMetal) innerWidth<1024?w.after(welcome()):col.insertBefore(welcome(),h2);
     $$(g,'.mat-group-btn').forEach(b=>{ const m=metals(b.dataset.g),d=el('span','nb-bm-dots'); b.prepend(pic(m[0],'nb-bm-pic'));
       m.slice(0,6).forEach(n=>{ const i=el('i'); i.style.background=getColor(n); d.appendChild(i); }); b.appendChild(d); });
@@ -8525,7 +8528,8 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     mi.type=pl.type='button'; at(mi,'aria-label',T('smaller')); at(pl,'aria-label',T('bigger')); mi.onclick=()=>go(nx(-1),'m'); pl.onclick=()=>go(nx(1),'p');
     det.open=!!rs.open; ap(det,el('summary','',T('all_sizes')),gr); det.ontoggle=()=>rs.open=det.open;
     help.className='nb-rs-help'; [help,...$$(help,'[style]')].forEach(y=>y.removeAttribute('style')); com.removeAttribute('style'); com.className='nb-rs-com';
-    ap(col,ap(el('section','nb-rs-dial'),el('div','nb-label',T('dial_label')),ap(el('div','nb-rs-tw'),tp,el('div','nb-rs-pin')),ap(el('div','nb-rs-ctl'),mi,el('div','nb-rs-hint'),pl)),det,el('div','nb-rs-or',T('or')),el('div','nb-rs-unk'),help,com,nav);
+    ap(col,el('div','nb-rs-unk'),el('div','nb-rs-or',T('or')),ap(el('section','nb-rs-dial'),el('div','nb-label',T('dial_label')),ap(el('div','nb-rs-tw'),tp,el('div','nb-rs-pin')),ap(el('div','nb-rs-ctl'),mi,el('div','nb-rs-hint'),pl)),det,help,com,nav);
+    W.__V2_SIZE__&&W.__V2_SIZE__.paint();
     pSize(col);
     if(rs.f){ const fo=rs.f=='t'?tp:rs.f=='m'?mi:pl; rs.f=0; setTimeout(()=>fo.focus({preventScroll:true})); }
     ro=ro||new ResizeObserver(l=>l.forEach(e=>e.target.isConnected?center(e.target):ro.unobserve(e.target))); ro.observe(tp); center(tp);
