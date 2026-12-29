@@ -6746,7 +6746,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
     card.appendChild(x); card.appendChild(h3); card.appendChild(msg); card.appendChild(stay);
     if(exitHref){
       var leave=document.createElement('button'); leave.type='button'; leave.className='v2-upsell-leave'; leave.textContent='No thanks, exit the designer';
-      leave.onclick=function(){ try{ ringAudit.record('navigation','exit_to_site',{href:exitHref}); }catch(e){} location.href=exitHref; };
+      leave.onclick=function(){ try{ ringAudit.record('navigation','exit_to_site',{href:exitHref}); }catch(e){} top.location=exitHref; };
       card.appendChild(leave);
     }
     var close=function(){ try{ overlay.remove(); }catch(e){} };
@@ -8285,7 +8285,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='61f432944d78', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='994f1e309e6a', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
