@@ -954,6 +954,7 @@ input[type="text"],input[type="email"],input[type="number"],input[type="search"]
   .v2-preview::after{display:none !important}
   .v2-preview #ringPreview{height:100% !important;min-height:0 !important;width:100% !important}
   .v2-preview #ringPreview canvas{height:100% !important;width:auto !important;max-width:100% !important;max-height:100% !important;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(0,0,0,.28)) !important}
+  .stage-label{top:0}
   .v2-preview #dragCaption{left:8px !important;bottom:6px !important}
   .v2-preview #crossSectionHost{right:8px !important;bottom:6px !important;min-width:0 !important;padding:5px 6px !important}
   .v2-preview #crossSectionHost #profileImg{width:44px !important;max-width:44px !important}
@@ -8285,7 +8286,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='2cf50ef79b80', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='82871e2029b9', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
@@ -8343,7 +8344,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
   window.__V2_RI_LATE__={ state:L, file:FILE, version:VER };
 })();
-(function(){ var FILE='data/ring-3d.js', VER='b4d2ffdbc34e'; window.__NB_R3F__=FILE+'?v='+VER; })();
+(function(){ var FILE='data/ring-3d.js', VER='5ebacb83d27e'; window.__NB_R3F__=FILE+'?v='+VER; })();
 (()=>{
   const D=document,bm={},fi={},rs={},W=window;
   let ro;

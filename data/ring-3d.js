@@ -1,5 +1,5 @@
 /* 2026-11-21 REDESIGN (WP1): late file data/ring-3d.js - written by tools/build.mjs from common/109zg-css-45-ring-3d.css + common/369zg-ring3d-core.js + common/369zh-router-45-ring-3d.js (comments left out); do not edit by hand */
-(function(){if(document.getElementById("nbR3LateCss"))return;var s=document.createElement('style');s.id="nbR3LateCss";s.textContent=".v2-preview #ringPreview canvas.nb-r3-c{filter:none!important;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n.v2-preview #ringPreview canvas.nb-r3-c.nb-r3-g{cursor:grabbing}\n@media (max-width:559.98px),(max-width:767.98px) and (orientation:portrait),(max-width:767.98px) and (min-height:500.02px){\n  .v2-preview.nb-r3-on .stage-label{top:0;height:16px;transition:none!important}\n  .v2-preview.nb-r3-on .nb-hv-ph{top:0!important;padding:0 10px 28px;transition:none!important}\n}\n";(document.head||document.documentElement).appendChild(s);})();
+(function(){if(document.getElementById("nbR3LateCss"))return;var s=document.createElement('style');s.id="nbR3LateCss";s.textContent=".v2-preview #ringPreview canvas.nb-r3-c{filter:none!important;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n.v2-preview #ringPreview canvas.nb-r3-c.nb-r3-g{cursor:grabbing}\n";(document.head||document.documentElement).appendChild(s);})();
 (function () {
 'use strict';
 if (window.__NB_R3__) return;
@@ -558,7 +558,6 @@ window.__NB_R3__ = {
     clearTimeout(blankT); shown=P.state.shown=yes;
     if(cv) cv.style.setProperty('visibility',yes?'inherit':'hidden','important');
     if(base) base.style.visibility=yes?'hidden':'';
-    if(host&&host.parentNode) host.parentNode.classList.toggle('nb-r3-on',yes);
     if(!yes) drop();
   }
   function fall(why){
