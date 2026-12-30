@@ -59,12 +59,12 @@
     if(v.b.length){ var r=el('div','r'); v.b.forEach(function(x){ r.appendChild(btn(x[0],x[1],x[2])); }); c.appendChild(r); } if(v.n) c.appendChild(el('p','n',v.n));
   }
   function low(x){ return x.charAt(0).toLowerCase()+x.slice(1); }
-  function moved(r,t,b){ var a=J.zoneOf(r,t), z=J.zoneOf(r,b); return !a||a.id!==z.id; }
+  function moved(r,t,b){ if(J.side(J.lay(t.layout))) return false; var a=J.zoneOf(r,t), z=J.zoneOf(r,b); return !a||a.id!==z.id; }
   function drop(){ forget(); price=null; ask=''; later(); }
   function view(){
     var r=ring(); if(!r) return null; var why, b;
     if(st){ var F=J.faults(r,st), i=0; while(i<F.length&&!F[i]) i++; why=F[i]||''; var bad=st[i];
-      if(why){ b=J.best(r,bad,J.busy(r,st,bad)); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,bad,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st[i]=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
+      if(why){ b=J.best(r,bad,J.rest(st,bad)); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,bad,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st[i]=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
       wantPrice(r); return { h:T.has_title, p:st.map(function(t){ return [st.length>1?J.where(r,t)+': '+J.line(r,t):J.line(r,t)]; }).concat([[price?J.say(T.price,{ low:money(price.low), high:money(price.high) }):'','p']],staffLines()), b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
     if(J.start(r)) return { h:T.title, p:[[T.text]], b:[[T.add,0,go]], n:'' };
     why=J.ringWhy(r)||J.zones(r).map(J.zoneWhy).filter(Boolean)[0]||''; return { h:T.title, p:[[why]], b:[], n:'' };
