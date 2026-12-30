@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST - Stone Builder — Jewelry by Johan</title>
+<meta name="robots" content="noindex, nofollow">
+<!-- 2026-12-30 STONE BUILDER (TEST). No values live in this page: names, rules, words and prices come from the stone price service named here.
+     data/stone-rules.js = the fit rules (shared), data/stone-looks.js = material pictures, data/stone-ring-3d.js = the 3D ring with stones, data/stones-page.js = the screens. -->
+<meta name="stone-service" content="https://jbj-stone-quote-test.johan-475.workers.dev">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--soft:#edf0f6;--ink:#151823;--ink2:#3f4758;--mut:#566074;--line:#d3d8e3;--line2:#bcc4d3;--acc:#4a59dc;--sel:#edf0ff;--ok:#2f7a4a;--okb:#eef6f0;--warn:#7a4f00;--warnb:#fff6e5;--err:#b42318;--errb:#fef3f2;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,h2:focus-visible{outline:3px solid #98a3ff;outline-offset:2px}h2:focus{outline:none}h2:focus-visible{outline:none}
+.app{display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);height:100dvh}
+.stage{position:relative;background:radial-gradient(circle at 52% 45%,#3a4150,#1c202a 62%,#12151d);color:#fff;overflow:hidden}
+.stage canvas{position:absolute;inset:64px 0 40px;width:100%;height:calc(100% - 104px);touch-action:pan-y;cursor:grab}
+.brand{position:absolute;left:24px;top:18px;right:24px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;z-index:2}
+.brand small{display:block;color:#b9c1d2;font-size:13px}.brand b{font-size:20px;font-weight:600}
+.dark{background:#ffffff14;border:1px solid #ffffff3a;color:#fff;border-radius:10px;min-height:44px;padding:0 14px}
+.hint{position:absolute;left:24px;right:24px;bottom:10px;display:flex;justify-content:space-between;align-items:center;color:#c6cddb;font-size:14px;z-index:2}
+.no3d{position:absolute;inset:35% 15% auto;text-align:center;color:#dfe4ee}
+.no3d.low{inset:auto 12% 56px;font-size:14px;margin:0;background:#151823cc;border-radius:10px;padding:6px 10px}.no3d[hidden]{display:none}.no3d .dark{margin-top:12px}.panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100dvh}
+.top{padding:14px 22px 0}.note{background:var(--warnb);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.where{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.where b{font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;text-align:left;min-height:58px}
+.steps small{display:block;color:var(--mut);font-size:13px}.steps b{font-weight:600;font-size:15px}.steps [aria-current]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--sel)}
+.body{overflow:auto;padding:14px 22px 22px;overscroll-behavior:contain}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.q h2{font-size:18px;line-height:1.25;margin:0 0 3px;font-weight:600}.q p{margin:0 0 11px;color:var(--mut);font-size:15px}.q p:last-child{margin-bottom:0}.q h2+.g,.q h2+.row,.q h2+.btn{margin-top:10px}
+.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(var(--w,128px),1fr))}
+.o{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-height:48px;text-align:left;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.25}
+.o:hover:not(:disabled){border-color:var(--line2);background:#fafbff}.o[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--sel);font-weight:600}
+.o:disabled{background:var(--soft);color:var(--mut);cursor:not-allowed}.o small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.o.c{flex-direction:column;align-items:stretch;gap:6px}.o.m{justify-content:center;text-align:center}
+.sw{width:30px;height:30px;border-radius:50%;flex:none;border:1px solid #0002;background-size:cover}svg.gem{width:32px;height:32px;flex:none}svg.lay{width:100%;height:38px;display:block;border-radius:6px}.o:disabled svg,.o:disabled .sw{opacity:.4}
+.btn{background:var(--acc);border:1px solid var(--acc);color:#fff;border-radius:12px;min-height:46px;padding:8px 18px;font-weight:600}.btn.l{background:#fff;color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.msg{border-radius:12px;padding:11px 13px;font-size:15px;margin-top:11px;background:var(--okb);color:#22583a}.msg.w{background:var(--warnb);color:var(--warn)}
+.alert{background:var(--errb);border:1px solid #f0b4ae;border-radius:18px;padding:16px;margin-bottom:12px}.alert h2{margin:0 0 4px;font-size:18px;color:var(--err)}.alert p{margin:0 0 12px}
+select{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;background:#fff;font-size:16px}
+dl{margin:0}dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--soft)}dl div:first-child{border:0}dt{color:var(--mut)}dd{margin:0;font-weight:500}
+.price{border-top:1px solid var(--line);background:var(--card);padding:9px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.price b{font-size:20px;white-space:nowrap}.price small{color:var(--mut);font-size:13px;text-align:right}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#171b26;color:#fff;padding:9px 22px}.nav span{text-align:center;font-size:14px;color:#c6cddb}.nav .btn{min-height:46px}.nav .dark:disabled{opacity:.4}
+.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#151823;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;max-width:min(92vw,460px);z-index:9;box-shadow:0 8px 24px #0004}.toast:empty{display:none}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:34dvh minmax(0,1fr)}.panel{height:auto}.stage canvas{inset:44px 0 0;height:calc(100% - 44px)}
+.brand{left:14px;right:14px;top:8px}.brand small{display:none}.brand b{font-size:16px;line-height:36px}.hint{left:14px;right:14px;bottom:4px}.hint span{display:none}.hint{justify-content:flex-end}.dark{min-height:44px}
+.top{padding:8px 12px 0}.note{font-size:13px;padding:5px 10px;margin-bottom:7px}.where{margin-bottom:7px}.where b{font-size:16px}.steps{gap:6px}.steps button{padding:5px 9px;min-height:46px;border-radius:10px}.steps b{font-size:13px;line-height:1.15;display:block}.steps small{display:none}
+.body{padding:10px 12px 14px}.q{padding:13px;border-radius:14px}.price{padding:6px 14px}.price b{font-size:18px}.nav{padding:7px 12px}.g.two{grid-template-columns:repeat(2,minmax(0,1fr))}.g.one{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:7.5em minmax(0,1fr)}}
+@media(max-width:860px) and (max-height:600px){.app{grid-template-rows:28dvh minmax(0,1fr)}.note{display:none}}
+.tag{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:20;background:#b3261e;color:#fff;font:700 11px/1.7 "DM Sans",system-ui,sans-serif;letter-spacing:.06em;padding:0 10px;border-radius:0 0 6px 6px;pointer-events:none;white-space:nowrap}
+.btn:disabled,.steps button:disabled{opacity:.45;cursor:not-allowed}.price b.old{opacity:.45}.start{min-height:40vh;display:grid;place-items:center;text-align:center;color:var(--mut)}.note:empty{display:none}
+</style></head><body>
+<div class="tag">TEST PAGE</div>
+<div class="app"><section class="stage" aria-label="Your ring"><div class="brand"><div><small id="bsmall"></small><b id="bname"></b></div></div>
+<canvas id="cv" role="img" aria-label="3D picture of your ring. Drag to turn it."></canvas><div class="hint"><span id="drag"></span><button class="dark" data-a="reset" id="reset" hidden></button></div></section>
+<section class="panel"><header class="top" id="top"></header><main class="body" id="body"><div class="start" role="status">Loading…</div></main><div class="price" id="price" aria-live="polite"></div><nav class="nav" id="nav" hidden></nav></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="data/stone-rules.js?v=535c58655a40"></script><script src="data/stone-looks.js?v=6ccd1606d648"></script><script src="data/stone-ring-3d.js?v=265dbeb1125a"></script><script src="data/stones-page.js?v=cd00e64c62ce"></script>
+</body></html>
