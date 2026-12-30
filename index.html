@@ -530,10 +530,9 @@ body.staff-mode{padding-bottom:64px}
   min-height:280px;padding:20px;
 }
 .v2-preview{flex-direction:column;gap:10px}
-.v2-preview #dragCaption{display:flex;align-items:center;justify-content:center;gap:28px;font-family:var(--font-body);font-size:.8rem;font-weight:500;letter-spacing:.02em;color:var(--text);opacity:.85;-webkit-user-select:none;user-select:none}
+.v2-preview #dragCaption{ letter-spacing:.02em;-webkit-user-select:none;user-select:none}
 .v2-preview #dragCaption .drag-hint{pointer-events:none}
-.v2-preview #dragCaption .reset-image-btn{font-family:inherit;font-size:inherit;font-weight:500;letter-spacing:inherit;color:var(--text);background:var(--bg2,transparent);border:1px solid var(--border);border-radius:999px;padding:5px 14px;cursor:pointer;opacity:1;transition:background .15s,box-shadow .15s}
-.v2-preview #dragCaption .reset-image-btn:hover{background:var(--bg3);box-shadow:var(--shadow-sm)}
+.v2-preview #dragCaption .reset-image-btn{font-family:inherit;font-weight:500;letter-spacing:inherit;cursor:pointer;transition:background .15s,box-shadow .15s}
 .v2-preview #dragCaption .reset-image-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .v2-preview #crossSectionHost{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:4px}
 .v2-preview #crossSectionHost .cs-label{font-family:var(--font-body);font-size:.62rem;font-weight:600;letter-spacing:.18em;color:var(--text-muted);text-transform:uppercase}
@@ -1531,7 +1530,8 @@ body.nb-pc.nb-bs{--nb-ring-h:92px}
 .nb-pc-g b{font-weight:inherit}
 .nb-ff .nb-pc-g b{display:inline-block;white-space:nowrap}
 .nb-bm .mat-group-sub{font-family:'DM Sans',Arial}
-.drag-hint{min-width:117px}
+.drag-hint{min-width:161px}
+@media(min-width:900px) and (max-width:1049px){#dragCaption{flex-direction:column}}
 body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 @media(max-width:899.98px){.nb-bs .v2-preview{height:92px!important;min-height:0!important;padding:4px 10px!important}}
 @media(max-width:899.98px) and (max-height:699.98px){.nb-bs .v2-preview{height:56px!important}}
@@ -1621,7 +1621,7 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 
   <div class="v2-layout">
     <!-- LEFT: live ring viewer (fixed desktop / pinned-top mobile) -->
-    <aside class="v2-preview"><div class="stage-label"><span class="live-dot"></span>Live design view</div><div id="ringPreview"></div><div id="dragCaption"><span class="drag-hint">↔ Drag to rotate</span><button type="button" id="resetImageBtn" class="reset-image-btn">⟳ Reset image</button></div><div id="crossSectionHost"><div class="cs-label">PROFILE CROSS-SECTION</div></div></aside>
+    <aside class="v2-preview"><div class="stage-label"><span class="live-dot"></span>Live design view</div><div id="ringPreview"></div><div id="dragCaption"><span class="drag-hint">↔ Drag to turn your ring</span><button type="button" id="resetImageBtn" class="reset-image-btn">⟳ Reset image</button></div><div id="crossSectionHost"><div class="cs-label">PROFILE CROSS-SECTION</div></div></aside>
 
     <!-- RIGHT: focused editor console with all seven original tools -->
     <main class="studio-controls">
@@ -8290,7 +8290,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='aea22eee42d2', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='88f98da6869f', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
