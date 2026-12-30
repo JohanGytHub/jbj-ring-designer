@@ -1,6 +1,7 @@
 /* 2026-12-30 STONE BUILDER: the stone rules, in one place. Used by stones.html, by data/add-stones.js in the Ring Builder and by the stone price service, so all three
    give the same answer. No numbers and no words live here: every value comes from the stone settings (stone-settings.json, through /stone-config).
    A ring "r" is the Ring Builder's own design link: { bm, w, p, st:[{material,width}], sl, f, sz }.
+   One ring can hold several sets of stones, one set in each place: a list of "t" (a single set is also written without the list).
    Stones "t" are { layout, stone, cut, set, ct, bezel, n, pos, at:{ inlay, mid } }; mid = the middle of the place, as a share of the ring width. */
 (function(G){
 'use strict';
@@ -44,6 +45,7 @@ G.JBJ_STONES={ make:function(cfg){
     if(r.w<l.min_ring_width_mm-E) return say(X.needs_width,{ mm:f(l.min_ring_width_mm) });
     if(side(l)&&!metalOk(r.bm)) return say(X.blocked_metal,{ metal:name(r.bm) });
     if(side(l)&&z.inlay) return X.base_metal_only;
+    if(side(l)&&z.a>E) return X.left_piece_only;
     if(off(l)&&zones(r).length>1) return X.plain_ring_only;
     return '';
   }
@@ -68,8 +70,9 @@ G.JBJ_STONES={ make:function(cfg){
     y=layBlock(r,z,l); if(y) return l.name+': '+y.charAt(0).toLowerCase()+y.slice(1)+'.';
     return sizeFits(z,l,t.ct)?'':X.stones_do_not_fit+(side(l)?'':' '+say(X.needs_room,{ need:f(need(l,t.ct)+2*edge(z)), have:f(z.b-z.a) }));
   }
-  function best(r,t){   /* the same stones in the largest size that fits, or null */
-    if(ringWhy(r)) return null; var l=lay(t.layout), all=zones(r).filter(may), z=zoneOf(r,t); if(!z||!may(z)||layWhy(r,z,l)) z=all.filter(function(z){ return !layWhy(r,z,l); })[0]; if(!z) return null;
+  function best(r,t,busy){   /* the same stones in the largest size that fits, or null; busy = places that hold other stones */
+    function open(z){ return !busy||busy.indexOf(z.id)<0; }
+    if(ringWhy(r)) return null; var l=lay(t.layout), all=zones(r).filter(function(z){ return may(z)&&open(z); }), z=zoneOf(r,t); if(!z||!open(z)||!may(z)||layWhy(r,z,l)) z=all.filter(function(z){ return !layWhy(r,z,l); })[0]; if(!z) return null;
     var ok=l.sizes_ct.filter(function(c){ return sizeFits(z,l,c); }).sort(function(a,b){ return mm(b)-mm(a); }), c=ok.filter(function(c){ return mm(c)<=mm(t.ct)+E; })[0]||ok[ok.length-1];
     if(!c) return null; var o=JSON.parse(JSON.stringify(t)); o.ct=c; o.at=spot(z); return o;
   }
@@ -85,8 +88,8 @@ G.JBJ_STONES={ make:function(cfg){
     return { layout:l.name, stone:keep(o.stone,st), cut:keep(o.cut,live(l.cuts,C.stone_cuts)), set:keep(o.set,live(l.settings,C.settings)), ct:ok.indexOf(o.ct)>=0?o.ct:ok[Math.floor((ok.length-1)/2)],
       bezel:keep(o.bezel,bz), n:n.type==='choice'?(n.options.indexOf(o.n)>=0?o.n:n.default):0, pos:o.pos==='Right'?'Right':'Left', at:spot(z) };
   }
-  function start(r,old){   /* the first stones for this ring, or null */
-    if(ringWhy(r)) return null; var zs=zones(r).filter(function(z){ return !zoneWhy(z); }), i, ls=on(C.layouts), first=by(ls,'name',C.start_layout); if(first) ls=[first].concat(ls.filter(function(l){ return l!==first; }));
+  function start(r,old,busy){   /* the first stones for this ring, or null; busy = places that hold other stones */
+    if(ringWhy(r)) return null; var zs=zones(r).filter(function(z){ return !zoneWhy(z)&&(!busy||busy.indexOf(z.id)<0); }), i, ls=on(C.layouts), first=by(ls,'name',C.start_layout); if(first) ls=[first].concat(ls.filter(function(l){ return l!==first; }));
     zs.sort(function(a,b){ return Math.abs(a.mid-.5)-Math.abs(b.mid-.5); });
     for(i=0;i<zs.length;i++){ var l=ls.filter(function(l){ return !layWhy(r,zs[i],l); })[0]; if(l) return defaults(r,zs[i],l,old); } return null;
   }
@@ -99,7 +102,16 @@ G.JBJ_STONES={ make:function(cfg){
     return { count:n, full:full(l)||(spaced&&n>1), rows:l.rows, mm:a, gap:R.gap_between_stones_mm, pitch:a*(t.set==='Bezel'?R.bezel_outside_size_factor:1)+(tight?R.gap_between_stones_mm:R.gap_between_flush_or_bezel_stones_mm),
       cut:t.cut, setting:t.set, metal:t.bezel, seat:z.mat, color:k.screen_color, look:k.screen_look||'clear', x:x, side:side(l)?-1:0 };
   }
-  return { zones:zones, zoneOf:zoneOf, zoneWhy:zoneWhy, ringWhy:ringWhy, layWhy:layWhy, sizeFits:sizeFits, check:check, best:best, clean:clean, count:count, defaults:defaults, start:start, line:line, model:model, spot:spot,
+  /* ---------- several sets of stones on one ring ---------- */
+  function list(x){ return Array.isArray(x)?x:x?[x]:[]; } function pack(a){ return a.length>1?a:a[0]||null; }
+  function cleanAll(x,strict){ var a=list(x), o=a.map(clean); if(strict) return a.length&&a.length<=R.max_places_with_stones&&o.every(Boolean)?o:null; o=o.filter(Boolean).slice(0,R.max_places_with_stones); return o.length?o:null; }
+  function faults(r,a){ var seen=[]; return a.map(function(t){ var y=check(r,t), z=zoneOf(r,t); if(z&&seen.indexOf(z.id)>=0) return X.two_in_one_place; if(z) seen.push(z.id); return y; }); }
+  function checkAll(r,a){ return faults(r,a).filter(Boolean)[0]||''; }
+  function busy(r,a,but){ return a.filter(function(t){ return t!==but; }).map(function(t){ var z=zoneOf(r,t); return z?z.id:''; }); }
+  function more(r,a,old){ return a.length<R.max_places_with_stones?start(r,old,busy(r,a)):null; }   /* one more set, in a place that is still free */
+  function modelAll(r,a){ if(!a||!a.length||checkAll(r,a)) return null; return a.map(function(t){ return model(r,t); }); }
+  function where(r,t){ var z=zoneOf(r,t), l=lay(t.layout), p=side(l)?X.zone_side:z.name+', '+name(z.mat); return off(l)?p+', '+X[t.pos==='Right'?'right':'left']:p; }
+  return { pack:pack, cleanAll:cleanAll, faults:faults, checkAll:checkAll, busy:busy, more:more, modelAll:modelAll, where:where, zones:zones, zoneOf:zoneOf, zoneWhy:zoneWhy, ringWhy:ringWhy, layWhy:layWhy, sizeFits:sizeFits, check:check, best:best, clean:clean, count:count, defaults:defaults, start:start, line:line, model:model, spot:spot,
     lay:lay, stone:stone, mm:mm, side:side, off:off, full:full, name:name, metalOk:metalOk, say:say, f:f, on:on };
 } };
 })(typeof globalThis!=='undefined'?globalThis:window);

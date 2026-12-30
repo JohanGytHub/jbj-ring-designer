@@ -16,26 +16,34 @@
   function ring(){ try{ var s=state, d=Number(BUILDER.ring_size.default); if(!s.baseMetal||!(s.ringWidth>0)||!s.profile||!s.finish) return null;
     var l=(s.strips||[]).map(function(x){ return { material:x.material, width:Number(x.width) }; }); if(l.some(function(x){ return !Object.prototype.hasOwnProperty.call(cfg.groups,x.material)||!(x.width>0); })) return null;
     return { bm:s.baseMetal, w:Number(s.ringWidth), p:s.profile, st:l, sl:s.sleeve||s.baseMetal, f:s.finish, sz:Number(s.ringSize)||d }; }catch(e){ return null; } }
-  function keep(){ var o=rec(); try{ if(st) store().setItem(KEY,JSON.stringify({ v:1, t:o?o.t:Date.now(), q:o?o.q:'', st:st })); }catch(e){} }
+  function keep(){ var o=rec(); try{ if(st) store().setItem(KEY,JSON.stringify({ v:1, t:o?o.t:Date.now(), q:o?o.q:'', st:J.pack(st) })); }catch(e){} }
 
   /* ---------- the stones in the 3D ring (the renderer data/stone-ring-3d.js asks this before every ring it draws) ---------- */
-  W.__JBJ_STONE_MODEL__=function(){ var r=st&&J&&ring(); return r?J.model(r,st):null; };
+  W.__JBJ_STONE_MODEL__=function(){ var r=st&&J&&ring(); return r?J.modelAll(r,st):null; };
   function redraw(){ try{ var P=W.__NB_R3P__, g=P&&P.ring(), m=P&&P.state.model; if(!g||!m) return; var k=JSON.stringify(W.__JBJ_STONE_MODEL__()); if(k===lastModel) return; lastModel=k; g.set(m).catch(function(){}); }catch(e){} }
 
   /* ---------- going to the stone builder ---------- */
   function go(){
     var B=back(), o; if(!B) return; try{ B.save(); o=B.saved(); }catch(e){} if(!o||!o.q) return;
     var u='stones.html'+o.q, L=''; try{ L=W.__NB_LISTING__&&W.__NB_LISTING__.get()||''; }catch(e){} if(L) u+='&listing='+encodeURIComponent(L);
-    if(st) u+='&stones='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(st)))));
+    if(st) u+='&stones='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(J.pack(st))))));
+    if(staff()) u+='&staff';
     A.go(u);
   }
   A.go=function(u){ location.href=u; };
 
+  /* staff (?staff): the Ring Builder's own staff sign-in; its price service checks it with every request */
+  function staff(){ try{ return _staffMode===true; }catch(e){ return false; } }
+  function token(){ try{ return staff()&&(_staffToken||staffStoredToken())||''; }catch(e){ return ''; } }
+  function usd(n){ return '$'+Number(n).toLocaleString('en-US',{ minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  function staffLines(){ var s=price&&price.staff, Z=cfg.set.staff_texts; if(!s||!token()) return []; var o=[[Z.title,'p']]; if(cfg.placeholder_prices) o.push([Z.test,'n']); o.push([Z.ring+': '+usd(s.ring_total)]);
+    s.sets.forEach(function(x){ o.push([x.place+': '+usd(x.total)]); x.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); }); o.push([Z.setup+': '+usd(s.setup)],[s.markup.label+': '+usd(s.markup.price)],[Z.total+': '+usd(s.total),'p']); return o; }
+
   /* ---------- the price range of the ring with these stones ---------- */
   function money(n){ return '$'+Number(n).toLocaleString('en-US'); }
   function wantPrice(r){
-    var k=JSON.stringify({ design:{ baseMetal:r.bm, ringWidth:r.w, profile:r.p, finish:r.f, sleeve:r.sl, ringSize:r.sz, strips:r.st }, stones:st }); if(k===ask) return; ask=k; price=null; var my=++seq; clearTimeout(ptimer);
-    ptimer=setTimeout(function(){ fetch(SVC+'/stone-estimate',{ method:'POST', headers:{ 'Content-Type':'application/json' }, body:k }).then(function(x){ return x.json(); }).then(function(a){ if(my!==seq) return; price=a&&a.ok&&a.with_stones?a:null; A.state.price=price; later(); },function(){ if(my===seq) ask=''; }); },450);
+    var k=JSON.stringify({ design:{ baseMetal:r.bm, ringWidth:r.w, profile:r.p, finish:r.f, sleeve:r.sl, ringSize:r.sz, strips:r.st }, stones:J.pack(st) }), tok=token(); if(k+tok===ask) return; ask=k+tok; price=null; var my=++seq; clearTimeout(ptimer);
+    ptimer=setTimeout(function(){ fetch(SVC+'/stone-estimate',{ method:'POST', headers:Object.assign({ 'Content-Type':'application/json' },tok?{ Authorization:'Bearer '+tok }:{}), body:k }).then(function(x){ return x.json(); }).then(function(a){ if(my!==seq) return; price=a&&a.ok&&a.with_stones?a:null; A.state.price=price; later(); },function(){ if(my===seq) ask=''; }); },450);
   }
 
   /* ---------- the card ---------- */
@@ -51,13 +59,13 @@
     if(v.b.length){ var r=el('div','r'); v.b.forEach(function(x){ r.appendChild(btn(x[0],x[1],x[2])); }); c.appendChild(r); } if(v.n) c.appendChild(el('p','n',v.n));
   }
   function low(x){ return x.charAt(0).toLowerCase()+x.slice(1); }
-  function moved(r,b){ var a=J.zoneOf(r,st), z=J.zoneOf(r,b); return !a||a.id!==z.id; }
+  function moved(r,t,b){ var a=J.zoneOf(r,t), z=J.zoneOf(r,b); return !a||a.id!==z.id; }
   function drop(){ forget(); price=null; ask=''; later(); }
   function view(){
     var r=ring(); if(!r) return null; var why, b;
-    if(st){ why=J.check(r,st);
-      if(why){ b=J.best(r,st); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
-      wantPrice(r); return { h:T.has_title, p:[[J.line(r,st)],[price?J.say(T.price,{ low:money(price.low), high:money(price.high) }):'','p']], b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
+    if(st){ var F=J.faults(r,st), i=0; while(i<F.length&&!F[i]) i++; why=F[i]||''; var bad=st[i];
+      if(why){ b=J.best(r,bad,J.busy(r,st,bad)); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,bad,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st[i]=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
+      wantPrice(r); return { h:T.has_title, p:st.map(function(t){ return [st.length>1?J.where(r,t)+': '+J.line(r,t):J.line(r,t)]; }).concat([[price?J.say(T.price,{ low:money(price.low), high:money(price.high) }):'','p']],staffLines()), b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
     if(J.start(r)) return { h:T.title, p:[[T.text]], b:[[T.add,0,go]], n:'' };
     why=J.ringWhy(r)||J.zones(r).map(J.zoneWhy).filter(Boolean)[0]||''; return { h:T.title, p:[[why]], b:[], n:'' };
   }
@@ -73,15 +81,14 @@
 
   /* ---------- the quote: the stones go along in the customer's note and in the design link, both of which the quote already has ---------- */
   function quoteText(){
-    var r=st&&J&&ring(); if(!r) return ''; if(J.check(r,st)) return T.quote_bad;
-    var z=J.zoneOf(r,st), l=J.lay(st.layout), pl=J.side(l)?cfg.set.texts.zone_side:z.name+', '+J.name(z.mat); if(J.off(l)) pl+=', '+cfg.set.texts[st.pos==='Right'?'right':'left'];
-    return [J.say(T.quote_stones,{ line:J.line(r,st), place:pl, bezel:st.set==='Bezel'?' '+J.say(T.quote_bezel,{ metal:J.name(st.bezel) }):'' }), price&&ask.indexOf(JSON.stringify(st))>0?J.say(T.quote_price,{ low:money(price.low), high:money(price.high) }):'', cfg.placeholder_prices?T.quote_test:''].filter(Boolean).join(' ');
+    var r=st&&J&&ring(); if(!r) return ''; if(J.checkAll(r,st)) return T.quote_bad;
+    return st.map(function(t,i){ return J.say(st.length>1?T.quote_many:T.quote_stones,{ n:i+1, of:st.length, line:J.line(r,t), place:J.where(r,t), bezel:t.set==='Bezel'?' '+J.say(T.quote_bezel,{ metal:J.name(t.bezel) }):'' }); }).concat([price&&ask.indexOf(JSON.stringify(J.pack(st)))>0?J.say(T.quote_price,{ low:money(price.low), high:money(price.high) }):'', cfg.placeholder_prices?T.quote_test:'']).filter(Boolean).join(' ');
   }
   var nf=W.fetch;
   W.fetch=function(u,i){
     try{ if(st&&i&&typeof i.body==='string'&&typeof SERVICES!=='undefined'&&SERVICES&&u===SERVICES.quote_url){ var b=JSON.parse(i.body), x=quoteText();
       if(x){ var own=typeof b.notes==='string'&&b.notes?T.quote_note+' '+b.notes:'', mx=Number(BUILDER.limits.notes_max_length)||0; b.notes=(x+(own?' '+own:'')).slice(0,mx||undefined);
-        var e=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(st))))); if(typeof b.shareUrl==='string'&&b.shareUrl.indexOf('?design=')>0&&b.shareUrl.length+e.length<3900) b.shareUrl+='&stones='+e;
+        var e=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(J.pack(st)))))); if(typeof b.shareUrl==='string'&&b.shareUrl.indexOf('?design=')>0&&b.shareUrl.length+e.length<3900) b.shareUrl+='&stones='+e;
         i=Object.assign({},i,{ body:JSON.stringify(b) }); } } }catch(err){}
     return nf.call(this,u,i);
   };
@@ -93,12 +100,12 @@
     cfg=c; J=W.JBJ_STONES.make(cfg); T=cfg.set.ring_builder_card; css();
     var o=rec(), q=first(), d=q.get('design'), has=false; try{ has=!!store().getItem('nb-ring-design'); }catch(e){}
     /* a link from a quote carries the stones beside the ring: ?design=...&stones=... */
-    var ls=null; try{ if(d&&q.get('stones')) ls=J.clean(JSON.parse(decodeURIComponent(escape(atob(q.get('stones').replace(/ /g,'+')))))); }catch(e){}
-    if(ls){ st=ls; try{ store().setItem(KEY,JSON.stringify({ v:1, t:Date.now(), q:'?design='+encodeURIComponent(d.replace(/ /g,'+')), st:st })); }catch(e){}
+    var ls=null; try{ if(d&&q.get('stones')) ls=J.cleanAll(JSON.parse(decodeURIComponent(escape(atob(q.get('stones').replace(/ /g,'+')))))); }catch(e){}
+    if(ls){ st=ls; try{ store().setItem(KEY,JSON.stringify({ v:1, t:Date.now(), q:'?design='+encodeURIComponent(d.replace(/ /g,'+')), st:J.pack(st) })); }catch(e){}
       if(!W.__NB_R3__||!W.__NB_R3__._jbj) core3(); }
     else if(o){ /* the stones belong to the ring they were chosen for: another design link, a new design or too long ago = no stones */
       var od=''; try{ od=new URLSearchParams(o.q).get('design'); }catch(e){}
-      if(Date.now()-o.t>cfg.set.keep_stones_days*864e5||(d?d.replace(/ /g,'+')!==od:!has)) forget(); else st=J.clean(o.st); if(!st) forget(); }
+      if(Date.now()-o.t>cfg.set.keep_stones_days*864e5||(d?d.replace(/ /g,'+')!==od:!has)) forget(); else st=J.cleanAll(o.st); if(!st) forget(); }
     ['click','change','keyup'].forEach(function(n){ D.addEventListener(n,later,true); });
     new MutationObserver(function(l){ for(var i=0;i<l.length;i++){ var x=l[i].target; if(!(x.closest&&x.closest('.jbj-st'))){ later(); return; } } }).observe(D.getElementById('v2-acc-stack')||D.body,{ childList:true, subtree:true });
     W.addEventListener('pagehide',function(){ try{ var n=W.__V2_NEW_DESIGN__; if(n&&n.leaving) forget(); }catch(e){} });
