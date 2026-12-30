@@ -17,7 +17,7 @@ function goodRing(z){return!!z&&typeof z==='object'&&!Array.isArray(z)&&own(cfg.
 function fromQuery(q){try{const p=new URLSearchParams(q),z=dec(p.get('design')||'');if(!goodRing(z))return null;const m={};for(const k of MARKS)if(p.has(k))m[k]=p.get(k).slice(0,300);return{z,m}}catch(e){return null}}
 function saved(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&o.v===1&&typeof o.q==='string'&&Date.now()-o.t<C.keep_stones_days*864e5?o:null}catch(e){return null}}
 // the Ring Builder's own saved ring (its record, only read here): opened again as the customer left it when the ring did not change on this page
-function rbSaved(){try{const o=JSON.parse(localStorage.getItem('nb-ring-design')||'null'),x=o&&o.v===1&&typeof o.q==='string'&&typeof o.t==='number'?fromQuery(o.q):null;return x?{...x,t:o.t,nul:Array.isArray(o.nul)?o.nul:[]}:null}catch(e){return null}}
+function rbSaved(){try{const o=JSON.parse(localStorage.getItem('nb-ring-design')||'null'),x=o&&o.v===1&&typeof o.q==='string'&&typeof o.t==='number'?fromQuery(o.q):null;return x?{...x,t:o.t,nul:Array.isArray(o.nul)?o.nul:[],step:o.step}:null}catch(e){return null}}
 const old=saved(),P0=new URLSearchParams(location.search),linked=fromQuery(location.search),rb=rbSaved(),mine=old&&fromQuery(old.q),kept=linked?null:mine&&(!rb||old.t>rb.t)?mine:rb||mine;
 const same=()=>!!rb&&JSON.stringify(rb.z)===JSON.stringify(r)&&['su','sg','ps'].every(k=>rb.m[k]===marks[k]);
 let ringIn=linked||kept,example=!ringIn;if(!ringIn)ringIn={z:C.start_ring,m:{}};
@@ -27,7 +27,7 @@ if(!t)t=J.start(r);
 const names=m=>J.name(m),query=()=>{const p=new URLSearchParams();p.set('design',enc(r));for(const k in marks)p.set(k,marks[k]);return'?'+p};
 function keep(){try{if(t)localStorage.setItem(KEY,JSON.stringify({v:1,t:Date.now(),q:query(),st:t}));else localStorage.removeItem(KEY)}catch(e){}
   try{const p=new URLSearchParams(query());if(t)p.set('stones',enc(t));history.replaceState(null,'',location.pathname+'?'+p)}catch(e){}}
-function toRing(where){keep();const s=same();location.href=s&&(where||rb.nul.includes('ringSize'))?'index.html':'index.html'+query()+(where?'&step='+where:'')}
+function toRing(where){keep();const s=same();location.href=s&&(rb.nul.includes('ringSize')||(where&&rb.step===where))?'index.html':'index.html'+query()+(where?'&step='+where:'')}
 const unsized=()=>marks.su==='1'||(same()&&rb.nul.includes('ringSize'));
 // ---- the price range: always asked of the price service
 let P={k:'',wait:false,a:null,err:''},seq=0,pt=0;
