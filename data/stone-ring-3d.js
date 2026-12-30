@@ -414,12 +414,12 @@ function section(m) {
   const Ro = Ri + T - Math.max(0, top) * .5, F = (x) => Ro + sm(x), ang = (x) => -Math.atan((sm(x + .02) - sm(x - .02)) / .04);
   const segs = m.segs, first = segs[0], last = segs[segs.length - 1], deep = .55, dip = (g) => g.key === '?' ? deep : 0;
   const edge = (g, zone) => { // g = -1 / +1: rounding of the outer corner and the flat side, from the face down to the sleeve seam
-    const dp = dip(zone); let f = bev ? .16 : m.stones && m.stones.side ? .12 : .28, xe = hw - f, b = 0; f = Math.min(f, hw * .3); for (let i = 0; i < 12; i++) { b = g * ang(g * xe); xe = hw - f + f * Math.sin(b); }
+    const dp = dip(zone); let f = bev ? .16 : [].concat(m.stones || []).some((g) => g.side) ? .12 : .28, xe = hw - f, b = 0; f = Math.min(f, hw * .3); for (let i = 0; i < 12; i++) { b = g * ang(g * xe); xe = hw - f + f * Math.sin(b); }
     const E = F(g * xe) - dp, c = [xe - f * Math.sin(b), E - f * Math.cos(b)], H = [];
     for (let i = 0; i <= 12; i++) { const t = b + (Math.PI / 2 - b) * i / 12; H.push([g * (c[0] + f * Math.sin(t)), c[1] + f * Math.cos(t), g * Math.sin(t), Math.cos(t), 1]); }
     H.push([g * hw, c[1], g, 0, 2]); return { H, xe, low: c[1] };
   };
-  const L0 = edge(-1, first), R0 = edge(1, last), low = Math.min(L0.low, R0.low) - Ri, cr = m.stones && m.stones.side ? .3 : Math.min(T * .42, low * .8), rs = Ri + Math.min(cr + .14, low * .92), cx = Math.min(1.5, hw * .4), gap = m.finish === 'Hammer' ? .13 : .17;
+  const L0 = edge(-1, first), R0 = edge(1, last), low = Math.min(L0.low, R0.low) - Ri, cr = [].concat(m.stones || []).some((g) => g.side) ? .3 : Math.min(T * .42, low * .8), rs = Ri + Math.min(cr + .14, low * .92), cx = Math.min(1.5, hw * .4), gap = m.finish === 'Hammer' ? .13 : .17;
   const zones = []; let s = 0, prev = null; const all = [];
   const push = (z, p) => { if (prev) s += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (p[0] <= 0) z.mid = [s, p[0]]; z.p.push([p[0], p[1], p[2], p[3], p[4], s]); };
   segs.forEach((g, i) => {
@@ -551,8 +551,12 @@ class Ring {
     if (!this.sh) { this.sh = this.tex2(gl.RGBA8, 192, 192, 6); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sh, 0); gl.viewport(0, 0, 192, 192); this.quad(this.p.shadow, { uG: G }); this.bind(0, gl.TEXTURE_2D, this.sh); gl.generateMipmap(gl.TEXTURE_2D); }
     const used = new Set(s.zones.map((z) => z.key)); for (const [key, e] of this.tex) if (!used.has(key)) { if (e.im) e.im.onload = e.im.onerror = null; gl.deleteTexture(e.plain); if (e.t) gl.deleteTexture(e.t); this.tex.delete(key); }
   }
-  gems(m, s) { // where each stone sits
-    this.gm = null; const g = m.stones; if (!g || !g.count) return; const gl = this.gl, L = [], a = g.mm / 2, prof = [];
+  gems(m, s) { // every set of stones on this ring
+    for (const G of this.gm || []) { this.gl.deleteVertexArray(G.vao); this.gl.deleteBuffer(G.vbo); }
+    const a = [].concat(m.stones || []).filter((g) => g && g.count).map((g) => this.gemSet(m, s, g)); this.gm = a.length ? a : null;
+  }
+  gemSet(m, s, g) { // where each stone of one set sits
+    const gl = this.gl, L = [], a = g.mm / 2, prof = [];
     s.zones.forEach((z) => { if (!z.inner) for (const p of z.p) if (p[4] < 1.5) prof.push(p); });
     const at = (x) => { let i = 1; while (i < prof.length - 1 && prof[i][0] < x) i++; const p = prof[i - 1], q = prof[i], k = q[0] - p[0] < 1e-6 ? 0 : Math.max(0, Math.min(1, (x - p[0]) / (q[0] - p[0]))), n = [p[2] + (q[2] - p[2]) * k, p[3] + (q[3] - p[3]) * k], l = Math.hypot(...n); return [p[1] + (q[1] - p[1]) * k, n[0] / l, n[1] / l]; };
     const rows = g.rows || 1, rp = g.mm + g.gap, start = 58 * rad; let pitch = 9;
@@ -560,10 +564,10 @@ class Ring {
       if (g.side) { R = (s.Ri + .3 + s.Ro) / 2; nx = g.side; nr = 0; kt = kx = 0; } else { [R, nx, nr] = at(x); const p = at(x - .4), q = at(x + .4); kx = Math.max(0, (Math.atan2(q[1], q[2]) - Math.atan2(p[1], p[2])) / .8); kt = nr / R; }
       const step = g.full ? 2 * Math.PI / g.count : (g.pitch || rp) / R, pt = Math.min(step * R / 2 / a, 9); pitch = Math.min(pitch, pt); const edge = g.setting === 'Channel' ? .965 : 1.10, half = rp / 2 / a;
       for (let i = 0; i < g.count; i++) L.push(g.side ? g.side * s.hw : x, R, start + (g.full ? i : i - (g.count - 1) / 2) * step, a, nx, nr, kt, kx, r ? half + .001 : edge, r < rows - 1 ? half + .001 : edge, !g.full && !i ? 1.04 : 0, !g.full && i === g.count - 1 ? 1.04 : 0); }
-    if (this.gvao) { gl.deleteVertexArray(this.gvao); gl.deleteBuffer(this.gvbo); } this.gvao = gl.createVertexArray(); this.gvbo = gl.createBuffer(); gl.bindVertexArray(this.gvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.gvbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.STATIC_DRAW);
+    const vao = gl.createVertexArray(), vbo = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.STATIC_DRAW);
     for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i, 1); }
     const set = { Flush: 0, Bezel: 1, Channel: 2, Bead: 3, 'Bead Channel': 3 }[g.setting] || 0, f0 = metalF0(String(g.seat || m.base).toLowerCase(), this.color(g.seat || m.base)), pl = CUTS[g.cut] || CUTS.Round, c = hex(g.color).map(lin), half = rp / 2 / a, open = set < 2;
-    this.gm = { n: L.length / 12, u: { 'uPl[0]': new Float32Array(pl.flat()), uNp: pl.length, uSet: set, uSq: g.cut === 'Princess' ? 1 : 0, uCol: c, uF0: f0, uFm: set === 1 ? metalF0(String(g.metal || m.base).toLowerCase(), '') : f0, uZg: [-.17, .10, -.21, -.13][set], uPt: open ? 1.3 : pitch, uPitch: open ? 1.32 : pitch + .22, uRow: open ? 1.32 : rows > 1 ? half + .22 : 1.3, uPx1: rows > 1 ? half : 1.3, uCloud: g.look === 'opal' ? 2 : g.look === 'cloudy' ? 1 : 0, uTop: set === 1 ? .33 : .42 } };
+    return { vao, vbo, n: L.length / 12, u: { 'uPl[0]': new Float32Array(pl.flat()), uNp: pl.length, uSet: set, uSq: g.cut === 'Princess' ? 1 : 0, uCol: c, uF0: f0, uFm: set === 1 ? metalF0(String(g.metal || m.base).toLowerCase(), '') : f0, uZg: [-.17, .10, -.21, -.13][set], uPt: open ? 1.3 : pitch, uPitch: open ? 1.32 : pitch + .22, uRow: open ? 1.32 : rows > 1 ? half + .22 : 1.3, uPx1: rows > 1 ? half : 1.3, uCloud: g.look === 'opal' ? 2 : g.look === 'cloudy' ? 1 : 0, uTop: set === 1 ? .33 : .42 } };
   }
   /* ----- size, view ----- */
   resize(cw, ch, dpr) {
@@ -587,7 +591,7 @@ class Ring {
   resume() { if (!this.off) return; this.off = 0; if (this.n || this.next || !this.sec) this.kick(); else { this.n = 0; this.kick(); } }
   stats() { let t = 0; for (const e of this.tex.values()) if (e.t) t++; return { renderer: this.name, msFrame: this.ms === undefined ? null : +this.ms.toFixed(1), quality: this.q, textures: t, frame: this.n, scale: this.scale, size: [this.w, this.h] }; }
   destroy() { if (this.dead) return; this.dead = true; cancelAnimationFrame(this.raf); this.raf = 0; const gl = this.gl, c = this.cv; c.removeEventListener('webglcontextlost', this.lost); c.removeEventListener('webglcontextrestored', this.back);
-    if (!gl.isContextLost()) { for (const e of this.tex.values()) { if (e.im) e.im.onload = e.im.onerror = null; gl.deleteTexture(e.plain); gl.deleteTexture(e.t); } for (const t of [this.nz, this.sh, this.acc, this.res, ...Object.values(this.env)]) gl.deleteTexture(t); for (const t of [this.rbc, this.rbd]) gl.deleteRenderbuffer(t); for (const f of [this.fb, this.msfb, this.resfb]) gl.deleteFramebuffer(f); for (const k in this.p) gl.deleteProgram(this.p[k].p); gl.deleteBuffer(this.vbo); gl.deleteVertexArray(this.vao); gl.deleteVertexArray(this.vao0); if (this.gvao) { gl.deleteVertexArray(this.gvao); gl.deleteBuffer(this.gvbo); } }
+    if (!gl.isContextLost()) { for (const e of this.tex.values()) { if (e.im) e.im.onload = e.im.onerror = null; gl.deleteTexture(e.plain); gl.deleteTexture(e.t); } for (const t of [this.nz, this.sh, this.acc, this.res, ...Object.values(this.env)]) gl.deleteTexture(t); for (const t of [this.rbc, this.rbd]) gl.deleteRenderbuffer(t); for (const f of [this.fb, this.msfb, this.resfb]) gl.deleteFramebuffer(f); for (const k in this.p) gl.deleteProgram(this.p[k].p); gl.deleteBuffer(this.vbo); gl.deleteVertexArray(this.vao); gl.deleteVertexArray(this.vao0); for (const G of this.gm || []) { gl.deleteVertexArray(G.vao); gl.deleteBuffer(G.vbo); } }
     this.tex.clear(); for (const w of this.wait) w.no(new Error('destroyed')); this.wait = []; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   /* ----- drawing ----- */
   kick() { if (!this.raf && !this.off && !this.dead && !this.gone) this.raf = requestAnimationFrame((t) => { this.raf = 0; try { if (this.step(t)) this.kick(); } catch (e) { this.fail(e); } }); }
@@ -632,7 +636,7 @@ class Ring {
     const em = toL([ey[0], -2 * c.Ro - ey[1], ey[2]]), mi = dark ? .16 : .13; gl.cullFace(gl.FRONT); gl.colorMask(false, false, false, false); pass(mi, em);
     gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); pass(mi, em); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.cullFace(gl.BACK); pass(0, toL(ey));
-    if (this.gm && !this.noGem && P0.gem.ok) { const R = P0.gem, G = this.gm; gl.useProgram(R.p); gl.bindVertexArray(this.gvao); this.put(R, all); this.put(R, { uMir: 0, uEye: toL(ey), ...G.u }); gl.uniform4fv(R.u['uPl[0]'][0], G.u['uPl[0]']); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, G.n); gl.bindVertexArray(this.vao); }
+    if (this.gm && !this.noGem && P0.gem.ok) { const R = P0.gem; gl.useProgram(R.p); this.put(R, all); for (const G of this.gm) { gl.bindVertexArray(G.vao); this.put(R, { uMir: 0, uEye: toL(ey), ...G.u }); gl.uniform4fv(R.u['uPl[0]'][0], G.u['uPl[0]']); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, G.n); } gl.bindVertexArray(this.vao); }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.msfb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.resfb); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     let from = this.res, us = [w / W, h / H];
     if (k >= 0) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.acc, 0); gl.viewport(0, 0, W, H); if (k) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / (k + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } this.bind(0, gl.TEXTURE_2D, this.res); this.quad(P0.copy, { uT: 0, uZ: us, uOut: 0 }); gl.disable(gl.BLEND); from = this.acc; us = [1, 1]; }
