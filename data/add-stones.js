@@ -57,7 +57,7 @@
     var r=ring(); if(!r) return null; var why, b;
     if(st){ why=J.check(r,st);
       if(why){ b=J.best(r,st); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
-      wantPrice(r); return { h:T.has_title, p:[[J.line(r,st)],[price?J.say(T.price,{ low:money(price.low), high:money(price.high) }):'','p']], b:[[T.change,0,go],[T.drop,1,drop]], n:T.no_quote }; }
+      wantPrice(r); return { h:T.has_title, p:[[J.line(r,st)],[price?J.say(T.price,{ low:money(price.low), high:money(price.high) }):'','p']], b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
     if(J.start(r)) return { h:T.title, p:[[T.text]], b:[[T.add,0,go]], n:'' };
     why=J.ringWhy(r)||J.zones(r).map(J.zoneWhy).filter(Boolean)[0]||''; return { h:T.title, p:[[why]], b:[], n:'' };
   }
@@ -71,11 +71,32 @@
   }
   function later(){ if(!timer) timer=setTimeout(paint,120); }
 
+  /* ---------- the quote: the stones go along in the customer's note and in the design link, both of which the quote already has ---------- */
+  function quoteText(){
+    var r=st&&J&&ring(); if(!r) return ''; if(J.check(r,st)) return T.quote_bad;
+    var z=J.zoneOf(r,st), l=J.lay(st.layout), pl=J.side(l)?cfg.set.texts.zone_side:z.name+', '+J.name(z.mat); if(J.off(l)) pl+=', '+cfg.set.texts[st.pos==='Right'?'right':'left'];
+    return [J.say(T.quote_stones,{ line:J.line(r,st), place:pl, bezel:st.set==='Bezel'?' '+J.say(T.quote_bezel,{ metal:J.name(st.bezel) }):'' }), price&&ask.indexOf(JSON.stringify(st))>0?J.say(T.quote_price,{ low:money(price.low), high:money(price.high) }):'', cfg.placeholder_prices?T.quote_test:''].filter(Boolean).join(' ');
+  }
+  var nf=W.fetch;
+  W.fetch=function(u,i){
+    try{ if(st&&i&&typeof i.body==='string'&&typeof SERVICES!=='undefined'&&SERVICES&&u===SERVICES.quote_url){ var b=JSON.parse(i.body), x=quoteText();
+      if(x){ var own=typeof b.notes==='string'&&b.notes?T.quote_note+' '+b.notes:'', mx=Number(BUILDER.limits.notes_max_length)||0; b.notes=(x+(own?' '+own:'')).slice(0,mx||undefined);
+        var e=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(st))))); if(typeof b.shareUrl==='string'&&b.shareUrl.indexOf('?design=')>0&&b.shareUrl.length+e.length<3900) b.shareUrl+='&stones='+e;
+        i=Object.assign({},i,{ body:JSON.stringify(b) }); } } }catch(err){}
+    return nf.call(this,u,i);
+  };
+  /* the 3D ring with stones, when this page was opened without it (a quote's link) and the 3D ring has not started yet */
+  function core3(){ if(W.__NB_R3__) return; var u=me.getAttribute('data-ring'); if(!u) return; var x=el('script'); x.src=u; x.async=false; x.onload=later; D.head.appendChild(x); }
+
   /* ---------- start ---------- */
   function start(c){
     cfg=c; J=W.JBJ_STONES.make(cfg); T=cfg.set.ring_builder_card; css();
     var o=rec(), q=first(), d=q.get('design'), has=false; try{ has=!!store().getItem('nb-ring-design'); }catch(e){}
-    if(o){ /* the stones belong to the ring they were chosen for: another design link, a new design or too long ago = no stones */
+    /* a link from a quote carries the stones beside the ring: ?design=...&stones=... */
+    var ls=null; try{ if(d&&q.get('stones')) ls=J.clean(JSON.parse(decodeURIComponent(escape(atob(q.get('stones').replace(/ /g,'+')))))); }catch(e){}
+    if(ls){ st=ls; try{ store().setItem(KEY,JSON.stringify({ v:1, t:Date.now(), q:'?design='+encodeURIComponent(d.replace(/ /g,'+')), st:st })); }catch(e){}
+      if(!W.__NB_R3__||!W.__NB_R3__._jbj) core3(); }
+    else if(o){ /* the stones belong to the ring they were chosen for: another design link, a new design or too long ago = no stones */
       var od=''; try{ od=new URLSearchParams(o.q).get('design'); }catch(e){}
       if(Date.now()-o.t>cfg.set.keep_stones_days*864e5||(d?d.replace(/ /g,'+')!==od:!has)) forget(); else st=J.clean(o.st); if(!st) forget(); }
     ['click','change','keyup'].forEach(function(n){ D.addEventListener(n,later,true); });

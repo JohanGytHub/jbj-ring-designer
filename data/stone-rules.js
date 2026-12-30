@@ -14,7 +14,7 @@ G.JBJ_STONES={ make:function(cfg){
   function name(m){ return cfg.names&&Object.prototype.hasOwnProperty.call(cfg.names,m)?cfg.names[m]:m; }
   function grp(m){ return Object.prototype.hasOwnProperty.call(cfg.groups,m)?cfg.groups[m]:''; }
   function on(l){ return l.filter(function(x){ return x.enabled; }); }
-  function metalOk(m){ return SI.blocked_materials.indexOf(m)<0&&SI.material_groups.indexOf(grp(m))>=0; }
+  function metalOk(m){ return Object.prototype.hasOwnProperty.call(SI.can_hold_a_stone,m)&&SI.can_hold_a_stone[m]===true; }
   /* the places on the ring: every strip of the design; ring metal beside ring metal is one place */
   function zones(r){
     var at=0, out=[], w=Number(r.w);
@@ -97,7 +97,7 @@ G.JBJ_STONES={ make:function(cfg){
     var l=lay(t.layout), z=zoneOf(r,t), h=r.w/2, a=mm(t.ct), n=count(r,t), k=stone(t.stone), x=(z.a+z.b)/2-h, spaced=l.stone_count.type==='choice', tight=t.set!=='Flush'&&t.set!=='Bezel';
     if(off(l)) x=(t.pos==='Right'?1:-1)*Math.min(r.w*R.off_center.shift_share_of_ring_width,h-edge(z)-need(l,t.ct)/2);
     return { count:n, full:full(l)||(spaced&&n>1), rows:l.rows, mm:a, gap:R.gap_between_stones_mm, pitch:a*(t.set==='Bezel'?R.bezel_outside_size_factor:1)+(tight?R.gap_between_stones_mm:R.gap_between_flush_or_bezel_stones_mm),
-      cut:t.cut, setting:t.set, metal:t.bezel, seat:z.mat, color:k.screen_color, look:k.name==='Opal'?'opal':k.screen_look, x:x, side:side(l)?-1:0 };
+      cut:t.cut, setting:t.set, metal:t.bezel, seat:z.mat, color:k.screen_color, look:k.screen_look||'clear', x:x, side:side(l)?-1:0 };
   }
   return { zones:zones, zoneOf:zoneOf, zoneWhy:zoneWhy, ringWhy:ringWhy, layWhy:layWhy, sizeFits:sizeFits, check:check, best:best, clean:clean, count:count, defaults:defaults, start:start, line:line, model:model, spot:spot,
     lay:lay, stone:stone, mm:mm, side:side, off:off, full:full, name:name, metalOk:metalOk, say:say, f:f, on:on };
