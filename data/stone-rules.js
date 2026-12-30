@@ -11,6 +11,9 @@ G.JBJ_STONES={ make:function(cfg){
   function say(s,v){ return String(s).replace(/\{(\w+)\}/g,function(m,k){ return v&&v[k]!=null?v[k]:m; }); }
   function by(l,k,v){ return l.filter(function(x){ return x[k]===v; })[0]; }
   function lay(n){ return by(C.layouts,'name',n); } function stone(n){ return by(C.stones,'name',n); }
+  /* a stone can come in fewer cuts and sizes than the builder has: only what has a price is in stone.sizes */
+  function comes(n,cut,ct){ var s=stone(n), l=s&&s.sizes&&Object.prototype.hasOwnProperty.call(s.sizes,cut)?s.sizes[cut]:[]; return ct===undefined?l.length>0:l.indexOf(ct)>=0; }
+  function stoneName(n){ var s=stone(n); return s?(s.quality_of||s.name)+(s.grade?' '+s.grade:'')+(s.about&&!s.about_in_name?' ('+low(s.about)+')':''):n; }
   function mm(ct){ return by(C.stone_sizes,'carat',ct).mm; }
   function name(m){ return cfg.names&&Object.prototype.hasOwnProperty.call(cfg.names,m)?cfg.names[m]:m; }
   function grp(m){ return Object.prototype.hasOwnProperty.call(cfg.groups,m)?cfg.groups[m]:''; }
@@ -72,7 +75,7 @@ G.JBJ_STONES={ make:function(cfg){
   }
   function check(r,t){   /* '' = these stones fit this ring; else the reason in the customer's words */
     var y=ringWhy(r); if(y) return y; var z=zoneOf(r,t); if(!z) return X.place_gone;
-    var l=lay(t.layout); y=zoneWhy(z); if(!may(z)) return y;
+    var l=lay(t.layout); y=zoneWhy(z); if(!may(z)) return y; if(!comes(t.stone,t.cut,t.ct)) return X.stone_not_in_size;
     if(side(l)&&posWhy(r,l,t.pos)) return l.name+': '+low(posWhy(r,l,t.pos))+'.';
     y=layBlock(r,z,l); if(y) return l.name+': '+y.charAt(0).toLowerCase()+y.slice(1)+'.';
     return sizeFits(z,l,t.ct)?'':X.stones_do_not_fit+(side(l)?'':' '+say(X.needs_room,{ need:f(need(l,t.ct)+2*edge(z)), have:f(z.b-z.a) }));
@@ -86,9 +89,11 @@ G.JBJ_STONES={ make:function(cfg){
   }
   function fits(r,t,others){ return !check(r,t)&&!(others||[]).some(function(o){ return pair(r,t,o); }); }
   function sized(t){ var m=mm(t.ct); function gap(c){ var d=mm(c)-m; return d>E?1e3+d:-d; } return lay(t.layout).sizes_ct.slice().sort(function(a,b){ return gap(a)-gap(b); }); }   /* the same size, then smaller, then larger */
+  /* the sizes to try, in this cut and then in the layout's other cuts */
+  function tries(t){ var c=[t.cut].concat(lay(t.layout).cuts.filter(function(x){ var y=by(C.stone_cuts,'name',x); return x!==t.cut&&y&&y.enabled; })), s=sized(t), o=[]; c.forEach(function(x){ s.forEach(function(z){ if(comes(t.stone,x,z)) o.push([x,z]); }); }); return o; }
   function settle(r,t,others,stay){   /* the same stones in this place in the nearest size, and side of the ring, that goes with the others; null = none. stay = keep the side */
-    var l=lay(t.layout), ps=side(l)&&!stay?[t.pos].concat(l.sides):[t.pos], cs=sized(t), i, k, o;
-    for(k=0;k<ps.length;k++) for(i=0;i<cs.length;i++){ o=JSON.parse(JSON.stringify(t)); o.ct=cs[i]; o.pos=ps[k]; if(side(l)) o.at=spot(zoneOf(r,o)); if(fits(r,o,others)) return o; } return null;
+    var l=lay(t.layout), ps=side(l)&&!stay?[t.pos].concat(l.sides):[t.pos], cs=tries(t), i, k, o;
+    for(k=0;k<ps.length;k++) for(i=0;i<cs.length;i++){ o=JSON.parse(JSON.stringify(t)); o.cut=cs[i][0]; o.ct=cs[i][1]; o.pos=ps[k]; if(side(l)) o.at=spot(zoneOf(r,o)); if(fits(r,o,others)) return o; } return null;
   }
   function best(r,t,others){   /* the same stones where and in the size that fits, or null; others = the other sets on the ring */
     if(ringWhy(r)) return null; var z=zoneOf(r,t), l=lay(t.layout), o=z&&settle(r,t,others), i, all=zones(r); if(o||side(l)) return o||null;
@@ -111,13 +116,14 @@ G.JBJ_STONES={ make:function(cfg){
   function start(r,old,others){   /* the first stones for this ring, or null; others = the sets it has already */
     if(ringWhy(r)) return null; var zs=zones(r).filter(function(z){ return !zoneWhy(z); }), i, k, o, ls=on(C.layouts), first=by(ls,'name',C.start_layout); if(first) ls=[first].concat(ls.filter(function(l){ return l!==first; }));
     zs.sort(function(a,b){ return Math.abs(a.mid-.5)-Math.abs(b.mid-.5); });
-    for(i=0;i<zs.length;i++) for(k=0;k<ls.length;k++) if(!layWhy(r,zs[i],ls[k])){ o=settle(r,defaults(r,zs[i],ls[k],old),others); if(o) return o; } return null;
+    for(i=0;i<zs.length;i++) for(k=0;k<ls.length;k++) if(!layWhy(r,zs[i],ls[k])){ o=settle(r,defaults(r,zs[i],ls[k],old),others); if(o) return o; }
+    return old?start(r,null,others):null;   /* that stone does not come in a size that fits: the first stone of the list */
   }
   function putWhy(r,z,l,t,others){   /* why these stones cannot take this layout in this place now, or '' */
-    var y=layWhy(r,z,l), d; if(y) return y; d=defaults(r,z,l,t); if(settle(r,d,others)) return ''; return others.map(function(o){ return pair(r,d,o); }).filter(Boolean)[0]===X.side_too_close?X.side_too_close:X.place_taken;
+    var y=layWhy(r,z,l), d; if(y) return y; d=defaults(r,z,l,t); if(settle(r,d,others)) return ''; if(!settle(r,d,[])) return X.stone_not_here; return others.map(function(o){ return pair(r,d,o); }).filter(Boolean)[0]===X.side_too_close?X.side_too_close:X.place_taken;
   }
   function total(r,t){ return count(r,t)*lay(t.layout).rows*rings(t); }   /* every stone of this set */
-  function line(r,t){ var l=lay(t.layout); return say(X.line,{ count:total(r,t), stone:t.stone, cut:t.cut.toLowerCase(), ct:t.ct, setting:t.set.toLowerCase(), layout:l.name+(side(l)?', '+X.sides[t.pos]:'') }); }
+  function line(r,t){ var l=lay(t.layout); return say(X.line,{ count:total(r,t), stone:stoneName(t.stone), cut:t.cut.toLowerCase(), ct:t.ct, setting:t.set.toLowerCase(), layout:l.name+(side(l)?', '+X.sides[t.pos]:'') }); }
   function middle(r,t){   /* the middle of the stones, in mm from the middle of the ring */
     var l=lay(t.layout), z=zoneOf(r,t), h=r.w/2; return off(l)?(t.pos==='Right'?1:-1)*Math.min(r.w*R.off_center.shift_share_of_ring_width,h-edge(z)-need(l,t.ct)/2):(z.a+z.b)/2-h;
   }
@@ -138,6 +144,6 @@ G.JBJ_STONES={ make:function(cfg){
   function modelAll(r,a){ if(!a||!a.length||checkAll(r,a)) return null; return a.reduce(function(o,t){ var m=model(r,t), n; o.push(m); if(rings(t)>1){ n=JSON.parse(JSON.stringify(m)); n.side=1; o.push(n); } return o; },[]); }
   function where(r,t){ var z=zoneOf(r,t), l=lay(t.layout), p=side(l)?X.zone_side+', '+X.sides[t.pos]:z.name+', '+name(z.mat); return off(l)?p+', '+X[t.pos==='Right'?'right':'left']:p; }
   return { posWhy:posWhy, sideZones:sideZones, holds:holds, total:total, pack:pack, cleanAll:cleanAll, faults:faults, checkAll:checkAll, rest:rest, clash:pair, settle:settle, fits:fits, putWhy:putWhy, more:more, modelAll:modelAll, where:where, zones:zones, zoneOf:zoneOf, zoneWhy:zoneWhy, ringWhy:ringWhy, layWhy:layWhy, sizeFits:sizeFits, check:check, best:best, clean:clean, count:count, defaults:defaults, start:start, line:line, model:model, spot:spot,
-    lay:lay, stone:stone, mm:mm, side:side, off:off, full:full, name:name, metalOk:metalOk, say:say, f:f, on:on };
+    lay:lay, stone:stone, stoneName:stoneName, comes:comes, mm:mm, side:side, off:off, full:full, name:name, metalOk:metalOk, say:say, f:f, on:on };
 } };
 })(typeof globalThis!=='undefined'?globalThis:window);

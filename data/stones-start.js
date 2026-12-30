@@ -7,5 +7,5 @@
   function add(u,a,then){ var s=D.createElement('script'), k; s.async=false; for(k in a) s.setAttribute(k,a[k]); s.src=u; if(then) s.onload=s.onerror=then; (D.head||D.documentElement).appendChild(s); }
   if(me&&/[?&]3d/.test(me.src)){ if(W.__JBJ_R3F__) add(R3,{},function(){ add(W.__JBJ_R3F__,{}); }); return; }
   if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__=1;
-  add(B+'stone-rules.js?v=e3d86f866abb',{}); add(B+'add-stones.js?v=4691fb172093',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' });
+  add(B+'stone-rules.js?v=18729263692e',{}); add(B+'add-stones.js?v=4691fb172093',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' });
 })();
