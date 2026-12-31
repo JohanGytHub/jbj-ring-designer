@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Custom Ring Builder","applicationCategory":"DesignApplication","operatingSystem":"Web","url":"https://www.jewelrybyjohan.com/pages/custom-ring-builder","description":"Design and build a custom wedding band with inlays such as meteorite, dinosaur bone, wood, antler, and mokume. Choose your base metal, width, profile, inlays, sleeve, and finish, then receive an instant price and quote.","provider":{"@type":"Organization","name":"Jewelry by Johan","url":"https://www.jewelrybyjohan.com"},"featureList":["Design custom wedding bands online","Meteorite inlays","Dinosaur bone inlays","Wood inlays","Antler and mokume inlays","Choose base metal, width, profile, and finish","Instant price and quote"]}
 </script>
-<!-- OLD-LOOK-FLASH F2, 2026-12-28 RELOAD-STEP, 2026-12-29 FASTER, 2026-12-29 SCREEN-PROPOSALS (2, 3) -->
+<!-- OLD-LOOK-FLASH F2, 2026-12-28 RELOAD-STEP, 2026-12-29 FASTER, 2026-12-29 SCREEN-PROPOSALS (2, 3), 2026-12-30 STONES-RANGE-GUARD -->
 <script>
 (function(){var D=document,W=window,c,S,C,l,m,A=(/^(127|loc)/.test(location.host)?location.origin:'https://jbj-ring-quote-test.johan-475.workers.dev')+'/designer-config';
 function add(h,b){b?D.write(h):D.head.insertAdjacentHTML('beforeend',h)}
@@ -31,6 +31,7 @@ add('<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wgh
 function first(){var b=D.body.classList,q=new URLSearchParams(location.search),s=q.get('design'),t='metal',h=history.state,r,d;
 b.add('nb-b0','nb-b1','nb-easy','v2-hide-prices');if(matchMedia('(min-width:768px)').matches)b.add('nb-pc');
 D.startViewTransition=null;D.documentElement.className+=' nb-ff';
+try{if(q.get('stones')||localStorage.getItem('jbj-stones-1'))D.documentElement.className+=' nb-sg-wait'}catch(e){}
 try{if(localStorage.getItem('jbj-theme')=='dark')D.documentElement.setAttribute('data-theme','dark');C=localStorage.getItem('nb-names');r=JSON.parse(localStorage.getItem('nb-ring-design'));if(!(Date.now()-r.t<2592e6))r=0;if(s&&r&&sessionStorage.getItem('nb-ring-link')===history.length+s)s=0}catch(e){}
 try{if(s)l=1,t=q.get('step')=='compose'?'compose':'summary';else{s=new URLSearchParams(r.q).get('design');t=r.step||t}
 d=JSON.parse(decodeURIComponent(escape(atob(s.replace(/ /g,'+')))));if(h&&h.nbB&&h.s)t=h.w||h.s;
@@ -1539,6 +1540,7 @@ body:has(#v2-pricing-error) .nb-fo :is(.nb-spin,b){display:none}
 @media(min-width:900px){.nb-bs .studio-controls{margin-left:calc(clamp(300px,30vw,480px) - 55vw);z-index:60}.nb-bs .v2-header{width:clamp(300px,30vw,480px)!important}.nb-bs .studio-brand-copy{display:none}}
 .nb-sr-top{display:none}
 @media(max-width:767.98px){.nb-st>.nb-sr-top{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--nb-ok)}}
+.nb-sg-wait :is(.nb-range-main,.nb-range:not(:has(.nb-groups)),.nb-cust-sees,.summary-total,#v2-price){display:none!important}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
   :root{--nb-ls-l:env(safe-area-inset-left,0px);--nb-ls-r:env(safe-area-inset-right,0px);--nb-ls-b:env(safe-area-inset-bottom,0px);--nb-ls-w:calc(clamp(230px,36vw,350px) + var(--nb-ls-l))}
   html,body:not(#nb-ls#nb-ls) .studio-controls{scroll-padding:8px 0 62px!important}
@@ -8290,7 +8292,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='57da37e46098', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='de38c77a502d', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';
