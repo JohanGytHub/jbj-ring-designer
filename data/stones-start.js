@@ -1,73 +1,118 @@
-/* STONE BUILDER, version 2026-12-31c: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
+/* STONE BUILDER, version 2026-12-31d: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
    This small file is the only one without a version mark (asked for anew by the browser within minutes); it carries the marks of the others, so the Ring Builder needs no new build when they change.
-   Asked for as "?3d" (a ring with stones): the 3D ring with stones first, then the Ring Builder's own 3D file (window.__JBJ_R3F__), also when the first one fails.
-   It also holds the safety net for a ring WITH stones, which needs neither the stone service nor another file:
-   - the customer sees no price range, from the first moment and as long as the ring has stones;
-   - when the stones cannot be loaded, the Summary says so, with "Try again" and "Take the stones out";
-   - a quote never leaves without the stones: they are put into the design link and the notes when data/add-stones.js did not do it.
-   A ring without stones: nothing here does anything. */
+   Asked for as "?3d" (a ring with stones): the 3D ring with stones first, then the Ring Builder's own 3D file (window.__JBJ_R3F__), also when the first one fails. */
 (function(){
   'use strict';
-  var W=window, D=document, me=D.currentScript, B='data/', R3=B+'stone-ring-3d.js?v=cece5d126bb6', KEY='jbj-stones-1';
+  var W=window, D=document, me=D.currentScript, B='data/', R3=B+'stone-ring-3d.js?v=cece5d126bb6';
   function add(u,a,then){ var s=D.createElement('script'), k; s.async=false; for(k in a) s.setAttribute(k,a[k]); s.src=u; if(then) s.onload=s.onerror=then; (D.head||D.documentElement).appendChild(s); }
-  if(me&&/[?&]3d/.test(me.src)){ if(W.__JBJ_R3F__) add(R3,{},function(){ add(W.__JBJ_R3F__,{}); }); return; }
-  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2026-12-31c';
-
-  /* the words for when the settings (stone-settings.json: no_price) are not here; they are used only then */
-  var WORDS={ price:'We email you a quote with the price.', title:'Your stones', down:'We could not load your stones just now. We kept them, and they go along with your quote request.', again:'Try again', out:'Take the stones out' };
-  var WAIT=8000, H=D.documentElement.classList, s=D.createElement('style');
-  s.textContent='.jbj-st-np .nb-s7r-r,.jbj-st-np .nb-range-main,.jbj-st-np .nb-range-v,.jbj-st-np .nb-sr-b,.jbj-st-np .nb-s7r-keep,.jbj-st-np .nb-s7r-eng,.jbj-st-on .nb-cust-sees{display:none!important}'
-    +'.jbj-st-np .nb-rd-price::after,.jbj-st-np .nb-sr-w::after{content:'+JSON.stringify(WORDS.price)+';display:block;font-weight:600;line-height:1.35}.jbj-st-np .nb-rd-price::after{font-size:17px}'
-    +'.jbj-st-np .nb-sr-w::after{position:absolute;top:0;right:0;max-width:50%;font-size:14px;text-align:right}';
-  (D.head||D.documentElement).appendChild(s);
-
-  /* ---------- the stones of the ring on this page, exactly as they were kept; null = a ring without stones ---------- */
-  function kept(){
-    var q, o=null, d, od='';
-    try{ q=new URL(performance.getEntriesByType('navigation')[0].name).searchParams; }catch(e){ q=new URLSearchParams(location.search); }
-    d=q.get('design'); d=d&&d.replace(/ /g,'+');
-    try{ if(d&&q.get('stones')){ o=JSON.parse(decodeURIComponent(escape(atob(q.get('stones').replace(/ /g,'+'))))); if(o&&typeof o==='object') return o; } }catch(e){}
-    try{ o=JSON.parse(W.localStorage.getItem(KEY)||'null'); if(!o||o.v!==1||typeof o.q!=='string'||!o.st||typeof o.st!=='object') return null;
-      if(o.d>0&&Date.now()-o.t>o.d*864e5) return null; od=new URLSearchParams(o.q).get('design'); if(d?d!==od:!W.localStorage.getItem('nb-ring-design')) return null; return o.st; }catch(e){ return null; }
+  if(me&&/[?&]3d/.test(me.src)){ if(W.__JBJ_R3F__&&!W.__NB_R3P__) add(R3,{},function(){ add(W.__JBJ_R3F__,{}); }); return; }
+  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2026-12-31d';
+  /* ---------- THE SAFETY NET of a ring with stones (one text, in part 369zo and in data/stones-start.js; whichever runs first makes it). It needs no other file and no service. ----------
+     It knows which stones belong to the ring on this page, hides every price from the customer while there are any, says so when the stones cannot be loaded, and puts the stones into every quote.
+     A ring without stones: it does nothing at all. */
+  function net(){
+    var W=window, D=document, N=W.__JBJ_STONES_NET__; if(N&&N.v) return N;
+    var KEY='jbj-stones-1', SPENT='jbj-stones-link', DAY=864e5, H=D.documentElement.classList;
+    /* the words for when the settings (stone-settings.json) are not here; used only then */
+    var WORDS={ price:'We email you a quote with the price.', title:'Your stones', down:'We could not load your stones just now. We kept them, and they go along with your quote request.', again:'Try again', out:'Take the stones out' };
+    function store(n){ try{ return W[n]||null; }catch(e){ return null; } }
+    function get(s,k){ try{ return JSON.parse(store(s).getItem(k)||'null'); }catch(e){ return null; } }
+    function dec(x){ return JSON.parse(decodeURIComponent(escape(atob(String(x).replace(/ /g,'+'))))); }
+    function enc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+    /* what makes a ring the same ring: metal, width, shape, sleeve, finish and inlays (not its size or engraving). '' = no ring */
+    function id(q){ try{ var z=dec(new URLSearchParams(q).get('design')), n=function(x){ return Number(x).toFixed(2); }; return z&&z.bm?JSON.stringify([z.bm,n(z.w),z.p,z.sl||z.bm,z.f,(z.st||[]).map(function(s){ return [s.material,n(s.width)]; })]):''; }catch(e){ return ''; } }
+    /* stones as our own pages write them: only the known parts, plain short words, at most 8 places. Anything else is not ours. null = none */
+    function pick(x){
+      var o=[].concat(x).slice(0,8).map(function(t){ var a=t&&t.at, r={}, ok=!!t&&typeof t==='object'&&!!a&&typeof a==='object'&&a.mid>=0&&a.mid<=1; if(!ok) return null;
+        ['layout','stone','cut','set','ct','bezel','pos'].forEach(function(k){ if(typeof t[k]==='string'&&/^[\p{L}\p{N} .,'()\/&+-]{1,60}$/u.test(t[k])) r[k]=t[k]; else ok=false; });
+        r.n=t.n>=0&&t.n<100?Number(t.n):0; r.at={ inlay:!!a.inlay, mid:Number(a.mid) }; return ok?r:null; }).filter(Boolean);
+      return o.length?o.length>1?o:o[0]:null;
+    }
+    var nv={}, q0, L='', D0=null, raw='', ls=null, R0=get('localStorage','nb-ring-design');   /* the ring the Ring Builder kept, as it was when this page opened */
+    try{ nv=performance.getEntriesByType('navigation')[0]||nv; }catch(e){}
+    try{ q0=new URL(nv.name).searchParams; }catch(e){ q0=new URLSearchParams(location.search); }
+    if(q0.get('design')) L='?design='+encodeURIComponent(q0.get('design')); raw=L&&q0.get('stones')||''; if(raw) try{ ls=pick(dec(raw)); }catch(e){}
+    if(!(R0&&typeof R0.q==='string'&&Date.now()-R0.t<30*DAY)) R0=null;
+    /* the stones in the page's link count when the link is opened; after that (reload, back) the kept stones do, because the customer may have changed or removed them */
+    var spent=nv.type!=='navigate'&&get('sessionStorage',SPENT)===raw, fresh=false, t0=Date.now();
+    function rec(){ var o=get('localStorage',KEY); return o&&o.v===1&&typeof o.q==='string'&&typeof o.t==='number'&&Date.now()-o.t<(o.d>0?o.d:30)*DAY?o:null; }
+    /* B = the Ring Builder's own record: which ring it opened, the one of the link (B.link) or the one it had kept (B.restored) */
+    function builder(){ var B=W.__V2_BACK__, s=B&&B.state; return s&&(s.ready||s.sent)?s:null; }
+    function find(){
+      var s=builder(), rings, o=rec(); N.own=false;
+      if(ls&&!spent&&(!s||s.link)){ fresh=true; return ls; } fresh=false;
+      rings=(s?[s.link?L:s.restored?s.restored.q:'']:[L,R0?R0.q:'']).map(id).filter(Boolean);
+      if(!o||!rings.some(function(r){ return r===id(o.q)||r===id(o.r||''); })) return null;
+      N.own=!o.l; return pick(o.st);
+    }
+    N=W.__JBJ_STONES_NET__={ v:'2026-12-31d', st:null, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null,
+      /* data/add-stones.js: the stones as the settings allow them (null = none), and later changes */
+      set:function(st){ N.ready=true; N.failed=false; if(!st){ N.out(); return; } N.st=st; N.own=true; write(); look(); card(); },
+      out:function(){ N.st=null; mark(); try{ store('localStorage').removeItem(KEY); }catch(e){} look(); card(); },
+      fail:function(){ if(!N.ready&&!N.text&&N.st){ N.failed=true; card(); } },
+      when:function(f){ if(N.decided) f(); else wait.push(f); }, hidden:function(){ return !!N.st&&!N.show&&!staff(); }, look:function(){ look(); } };
+    var wait=[], hid=null, was=null, box=null, iv=0, nf=W.fetch;
+    /* the kept record: q = the ring the stones were chosen for, r = that ring as it is now, l = 1 while the stones come from a link and were not checked yet */
+    function write(){ if(!N.st) return; try{ var o=rec()||{}, k=get('localStorage','nb-ring-design'), s=builder(), r=k&&typeof k.q==='string'&&s&&(s.restored||k.t>=t0)?k.q:'', c=JSON.stringify(o);
+      if(fresh||!o.q){ o={ v:1, t:Date.now(), q:fresh?L:r||L, d:o.d }; fresh=false; } o.st=N.st; if(N.own) delete o.l; else o.l=1; if(r) o.r=r; if(o.q&&JSON.stringify(o)!==c) store('localStorage').setItem(KEY,JSON.stringify(o)); }catch(e){} }
+    function mark(){ if(raw) try{ store('sessionStorage').setItem(SPENT,JSON.stringify(raw)); }catch(e){} }
+    /* staff see prices only when they are signed in, not by adding ?staff to the link */
+    function staff(){ try{ return _staffMode===true&&!!(_staffToken||staffStoredToken()); }catch(e){ return false; } }
+    function real(){ var S=W.__NB_S7__, f=S&&S.engPrices; return f?(f._jbj||f).call(S):null; }
+    function look(){
+      var on=N.hidden(), S=W.__NB_S7__, f=S&&S.engPrices; H.toggle('jbj-st-on',!!N.st); H.toggle('jbj-st-np',on);
+      if(f&&!f._jbj){ S.engPrices=function(){ return N.hidden()?null:f.call(S); }; S.engPrices._jbj=f; hid=null; }
+      try{ if(on&&BUILDER.price_display!=='off'){ was=[BUILDER.price_display]; BUILDER.price_display='off'; } else if(!on&&was){ BUILDER.price_display=was[0]; was=null; } }catch(e){}
+      if(on!==hid){ hid=on; try{ D.dispatchEvent(new CustomEvent('nb-s7-change',{ detail:{ from:'stones' } })); }catch(e){} }
+    }
+    function tick(){
+      if(!N.decided&&builder()){ N.st=find(); if(N.st) mark(); done(); }
+      if(N.decided&&N.st) write(); look(); card();
+      if(N.st||!N.decided) setTimeout(tick,N.decided?500:60);
+    }
+    function done(){ N.decided=true; wait.splice(0).forEach(function(f){ try{ f(); }catch(e){} }); }
+    /* when the stones could not be loaded */
+    function card(){
+      if(!N.failed||N.ready||!N.st){ if(box){ box.remove(); box=null; } return; }
+      var h=D.querySelector('#acc-body-summary .nb-s7r'); if(!h) return;
+      if(!box){ box=D.createElement('section'); box.setAttribute('role','status'); box.setAttribute('data-jbj-stones','down'); box.style.cssText='margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,138,160,.35);font-size:15px;line-height:1.45';
+        var t=D.createElement('h3'), p=D.createElement('p'), r=D.createElement('div'); t.textContent=WORDS.title; t.style.cssText='margin:0 0 4px;font-size:16px;font-weight:600'; p.textContent=WORDS.down; p.style.margin='0 0 8px'; r.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
+        [[WORDS.again,function(){ N.failed=false; card(); if(N.retry) N.retry(); }],[WORDS.out,N.out]].forEach(function(x){ var b=D.createElement('button'); b.type='button'; b.textContent=x[0]; b.style.cssText='font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(128,138,160,.6);background:transparent;color:inherit;cursor:pointer'; b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); x[1](); }); r.appendChild(b); });
+        box.appendChild(t); box.appendChild(p); box.appendChild(r); }
+      if(box.parentNode!==h) h.appendChild(box);
+    }
+    /* a quote never leaves without the stones: they go into its design link, and into the notes in front of the customer's own note, which is never cut */
+    function quote(i){
+      var b=JSON.parse(i.body), x='', l=b.shareUrl, e='&stones='+encodeURIComponent(enc(N.st)), fits=true, own, mx=1e6; try{ x=N.text&&N.text()||''; }catch(z){}
+      if(typeof l==='string'&&l.indexOf('?design=')>0&&!/[?&]stones=/.test(l)){ fits=l.length+e.length<3900; b.shareUrl=l+(fits?e:'&stones=x'); }   /* x: too long for the link; the quote still counts as one with stones */
+      if(!x) x='STONES (not checked, '+(N.ready?'the ring was not complete':'the stone builder was not loaded')+'). '
+        +(N.own?[].concat(N.st).map(function(t){ return [t.stone,t.cut,t.ct+' ct',t.set,t.layout].join(', '); }).join(' | ')+'.':fits?'Open the design link to see them.':'They did not fit in the design link. Ask the customer which stones.');
+      own=typeof b.notes==='string'&&b.notes?N.note+' '+b.notes:''; try{ mx=Number(BUILDER.limits.notes_max_length)||mx; }catch(z){}
+      if(own&&x.length+own.length+1>mx) x=x.slice(0,Math.max(6,mx-own.length-1)); b.notes=x+(own?' '+own:''); return Object.assign({},i,{ body:JSON.stringify(b) });
+    }
+    N.st=find(); if(!N.st){ N.decided=true; return N; }
+    var s=D.createElement('style');
+    s.textContent='.jbj-st-np .nb-s7r-r,.jbj-st-np .nb-range-main,.jbj-st-np .nb-range-v,.jbj-st-np .nb-sr-b,.jbj-st-np .nb-s7r-keep,.jbj-st-np .nb-s7r-eng,.jbj-st-on .nb-cust-sees{display:none!important}'
+      +'.jbj-st-np .nb-rd-price::after,.jbj-st-np .nb-sr-w::after{content:'+JSON.stringify(WORDS.price)+';display:block;font-weight:600;line-height:1.35}.jbj-st-np .nb-rd-price::after{font-size:17px}'
+      +'.jbj-st-np .nb-sr-w::after{position:absolute;top:0;right:0;max-width:50%;font-size:14px;text-align:right}';
+    (D.head||D.documentElement).appendChild(s);
+    W.fetch=function(u,i){
+      var en=null, g, p, c;   /* staff still get the engraving price that was kept from the customer: it is put back for the moment in which the Ring Builder writes the quote */
+      try{ if(N.st&&i&&typeof i.body==='string'&&typeof SERVICES!=='undefined'&&SERVICES&&u===SERVICES.quote_url){ i=quote(i);
+        g=N.hidden()&&W.__NB_S7__&&W.__NB_S7__.eng; p=g&&g.cents==null&&real(); c=p&&(g.type==='text'?p.text:p[g.kind]); if(c>0){ g.cents=c; en=g; } } }catch(err){}
+      try{ return nf.call(this,u,i); }finally{ if(en) en.cents=null; }
+    };
+    /* the Ring Builder keeps the ring when the page is left: the stones stay with that ring. "New design": no stones */
+    W.addEventListener('pagehide',function(){ try{ var n=W.__V2_NEW_DESIGN__; if(n&&n.leaving) N.out(); else if(N.decided) write(); }catch(e){} });
+    tick(); return N;
   }
-  /* data/add-stones.js takes over with set(): from then on it says which stones there are and whether a price may show */
-  var N=W.__JBJ_STONES_NET__={ st:kept(), ready:false, failed:false, retry:null,
-    set:function(st,hide){ N.st=st; N.ready=true; N.failed=false; look(hide); card(); },
-    fail:function(){ if(!N.ready){ N.failed=true; card(); } } };
-  function look(hide){ H.toggle('jbj-st-on',!!N.st); H.toggle('jbj-st-np',!!N.st&&hide!==false); }
-  look();
-
-  /* ---------- when the stones could not be loaded ---------- */
-  var box=null, iv=0;
-  function card(){
-    var on=N.failed&&!N.ready&&!!N.st; if(!on){ clearInterval(iv); iv=0; if(box){ box.remove(); box=null; } return; }
-    if(!iv) iv=setInterval(card,400);
-    var h=D.querySelector('#acc-body-summary .nb-s7r'); if(!h) return;
-    if(!box){ box=D.createElement('section'); box.setAttribute('role','status'); box.setAttribute('data-jbj-stones','down'); box.style.cssText='margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,138,160,.35);font-size:15px;line-height:1.45';
-      var t=D.createElement('h3'), p=D.createElement('p'), r=D.createElement('div'); t.textContent=WORDS.title; t.style.cssText='margin:0 0 4px;font-size:16px;font-weight:600'; p.textContent=WORDS.down; p.style.margin='0 0 8px'; r.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
-      [[WORDS.again,function(){ N.failed=false; card(); load(); }],[WORDS.out,function(){ N.st=null; try{ W.localStorage.removeItem(KEY); }catch(e){} look(); card(); }]].forEach(function(x){ var b=D.createElement('button'); b.type='button'; b.textContent=x[0]; b.style.cssText='font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(128,138,160,.6);background:transparent;color:inherit;cursor:pointer'; b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); x[1](); }); r.appendChild(b); });
-      box.appendChild(t); box.appendChild(p); box.appendChild(r); }
-    if(box.parentNode!==h) h.appendChild(box);
-  }
-
-  /* ---------- a quote never leaves without the stones ---------- */
-  var nf=W.fetch;
-  W.fetch=function(u,i){
-    try{ if(N.st&&i&&typeof i.body==='string'&&typeof SERVICES!=='undefined'&&SERVICES&&u===SERVICES.quote_url){ var b=JSON.parse(i.body), l=b.shareUrl;
-      if(typeof l==='string'&&l.indexOf('?design=')>0&&!/[?&]stones=/.test(l)){ var e=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(N.st)))));
-        if(l.length+e.length<3900) b.shareUrl=l+'&stones='+e;
-        if(!/^STONES/.test(b.notes||'')) b.notes='STONES (not checked, the stone service did not answer): '+[].concat(N.st).map(function(t){ return [t.stone,t.cut,t.ct+' ct',t.set,t.layout].join(', '); }).join(' | ').slice(0,900)+'.'+(b.notes?' CUSTOMER NOTE: '+b.notes:'');
-        i=Object.assign({},i,{ body:JSON.stringify(b) }); } } }catch(x){}
-    return nf.call(this,u,i);
-  };
-
-  /* ---------- the other files; "Try again" asks again for what is missing ---------- */
-  var tm=0;
+  var N=net(), tm=0; if(!N.st) D.documentElement.classList.remove('jbj-st-np');
+  /* the other files; "Try again" asks again for what is missing */
   function load(){
-    clearTimeout(tm); tm=setTimeout(N.fail,WAIT);   /* whatever hangs: after this time the customer is told */
-    if(W.__JBJ_ADD_STONES__){ if(N.retry) N.retry(); return; }
+    clearTimeout(tm); tm=setTimeout(N.fail,8000);   /* whatever hangs: after this time the customer is told */
+    if(W.__JBJ_ADD_STONES__){ if(N.again) N.again(); return; }
     add(B+'stone-rules.js?v=18729263692e',{},function(e){ if(e&&e.type==='error') N.fail(); });
-    add(B+'add-stones.js?v=5af5026b29d0',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
+    add(B+'add-stones.js?v=b721556a1730',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
   }
-  load();
+  N.retry=load; load();
 })();
