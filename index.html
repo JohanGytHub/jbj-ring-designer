@@ -7218,7 +7218,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
             init=Object.assign({},init,{ body:JSON.stringify(body) });
           }
         }catch(e){}
-        if(isQuote) init=Object.assign({},init,{ body:linkSafe(init.body).replace(/"shareUrl":"[^"]*/,function(l){ if(!/nb-sg-wait/.test(document.documentElement.className)) return l; var x='&stones=',s=x+encodeURIComponent((new URLSearchParams(location.search).get('stones')||'x').replace(/ /g,'+')); return l+(l.length+s.length<3900?s:x+'x'); }) });
+        if(isQuote) init=Object.assign({},init,{ body:linkSafe(init.body).replace(/"shareUrl":"[^"]*/,function(l){ var N=window.__JBJ_STONES_NET__; if(N&&(N.st||N.lost||N.decided)||!/nb-sg-wait/.test(document.documentElement.className)) return l; var x='&stones=',s=x+encodeURIComponent((new URLSearchParams(location.search).get('stones')||'x').replace(/ /g,'+')); return l+(l.length+s.length<3900?s:x+'x'); }) });
         if(isEstimate){
           var seq=++NB.seq; NB.pending=true; schedule();
           var done=function(json){ if(seq!==NB.seq) return; NB.pending=false; applyEstimate(json); };
@@ -8292,7 +8292,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 (function(){
-  var FILE='data/redesign-inlays.js', VER='1be0ffe66727', HOLD_MS=12000, WAITS=[1500,4000];
+  var FILE='data/redesign-inlays.js', VER='920d8354255c', HOLD_MS=12000, WAITS=[1500,4000];
   var L={ loaded:false, failed:false, tries:0, order:[] }, html=document.documentElement, timer=null;
   html.classList.add('nb-ri-wait');
   var css=document.createElement('style'); css.id='nbRiWaitCss';

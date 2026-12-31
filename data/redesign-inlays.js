@@ -5886,7 +5886,7 @@ void 'nb-s7-p3b-369w1';
     function get(s,k){ try{ return JSON.parse(store(s).getItem(k)||'null'); }catch(e){ return null; } }
     function dec(x){ return JSON.parse(decodeURIComponent(escape(atob(String(x).replace(/ /g,'+'))))); }
     function enc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
-    function id(q){ try{ var z=dec(new URLSearchParams(q).get('design')), n=function(x){ return Number(x).toFixed(2); }; return z&&z.bm?JSON.stringify([z.bm,n(z.w),z.p,z.sl||z.bm,z.f,(z.st||[]).map(function(s){ return [s.material,n(s.width)]; })]):''; }catch(e){ return ''; } }
+    function id(q){ try{ var z=dec(new URLSearchParams(q).get('design')), n=function(x){ return Number(x).toFixed(2); }, st; st=z&&z.bm?(z.st||[]).map(function(s){ return [s.material,n(s.width)]; }):[]; while(st.length&&st[st.length-1][0]===z.bm) st.pop();     return z&&z.bm?JSON.stringify([z.bm,n(z.w),z.p,z.sl||z.bm,z.f,st]):''; }catch(e){ return ''; } }
     function pick(x){
       var o=[].concat(x).slice(0,8).map(function(t){ var a=t&&t.at, r={}, ok=!!t&&typeof t==='object'&&!!a&&typeof a==='object'&&a.mid>=0&&a.mid<=1; if(!ok) return null;
         ['layout','stone','cut','set','ct','bezel','pos'].forEach(function(k){ if(typeof t[k]==='string'&&/^[^<>"\\{}|\u0000-\u001f]{1,60}$/.test(t[k])) r[k]=t[k]; else ok=false; });
@@ -5911,13 +5911,13 @@ void 'nb-s7-p3b-369w1';
       if(!k){ if(raw&&!ls&&!spent&&(!s||s.link)){ N.lost=true; fresh=true; } else if(mine&&o.x) N.lost=true; }
       return k;
     }
-    N=W.__JBJ_STONES_NET__={ v:'2026-12-31m', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
+    N=W.__JBJ_STONES_NET__={ v:'2026-12-31q', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
       set:function(st){ N.ready=true; N.failed=false; if(!st){ N.out(); return; } N.st=st; N.lost=false; N.own=true; write(); look(); card(); },
       out:function(){ N.st=null; N.lost=false; mark(); try{ store('localStorage').removeItem(KEY); }catch(e){} clean(); look(); card(); },
       fail:function(){ if(!N.ready&&!N.text&&(N.st||N.lost)){ N.failed=true; card(); } },
       when:function(f){ if(N.decided) f(); else wait.push(f); }, hidden:function(){ return (!!N.st||N.lost)&&!N.show&&!staff(); }, look:function(){ look(); } };
     var wait=[], hid=null, was=null, had=false, box=null, iv=0, nf=W.fetch;
-    function write(){ if(!N.st&&!N.lost) return; try{ var o=rec()||{}, k=get('localStorage','nb-ring-design'), s=builder(), r=k&&typeof k.q==='string'&&s&&(s.restored||k.t>=t0)?k.q:'', c=JSON.stringify(o);
+    function write(){ if(stale||(!N.st&&!N.lost)) return; try{ var o=rec()||{}, k=get('localStorage','nb-ring-design'), s=builder(), r=k&&typeof k.q==='string'&&s&&(s.restored||k.t>=t0)?k.q:'', c=JSON.stringify(o);
       if(fresh||!o.q){ o={ v:1, t:Date.now(), q:fresh?L:r||L, d:o.d }; fresh=false; } if(N.st){ o.st=N.st; delete o.x; } else { delete o.st; o.x=1; } if(N.days>0) o.d=N.days; if(N.own) delete o.l; else o.l=1; if(r) o.r=r; if(o.q&&JSON.stringify(o)!==c) store('localStorage').setItem(KEY,JSON.stringify(o)); }catch(e){} }
     function clean(){ try{ var u=new URL(location.href); if(u.searchParams.has('stones')){ u.searchParams.delete('stones'); history.replaceState(history.state,'',u.pathname+u.search+u.hash); } }catch(e){} }
     function mark(){ if(raw) try{ store('sessionStorage').setItem(SPENT,JSON.stringify(raw)); }catch(e){} }
@@ -5954,6 +5954,13 @@ void 'nb-s7-p3b-369w1';
       own=typeof b.notes==='string'&&b.notes?N.note+' '+b.notes:''; try{ mx=Number(BUILDER.limits.notes_max_length)||mx; }catch(z){}
       if(own&&x.length+own.length+1>mx) x=x.slice(0,Math.max(0,mx-own.length-1)); if(!own||x.length>5) b.notes=x+(own?' '+own:'');     return Object.assign({},i,{ body:JSON.stringify(b) });
     }
+    var stale=false, sig0=null, kept0=true, away=false;
+    function sig(){ var o=rec(); return o?JSON.stringify([id(o.q),id(o.r||''),o.st==null?null:o.st,o.x?1:0]):''; }
+    function hide(){ if(!away&&!stale){ away=true; kept0=H.contains('nb-sg-wait'); H.add('nb-sg-wait'); } }
+    N.hide=function(){ try{ hide(); setTimeout(here,4000); }catch(e){} };
+    W.addEventListener('pagehide',function(){ try{ if(stale) return; sig0=sig(); hide(); setTimeout(here,1000); }catch(e){} });
+    function here(){ try{ if(!away||stale) return; if(sig0!==null&&sig()!==sig0){ stale=true; location.reload(); return; } away=false; if(!kept0) H.remove('nb-sg-wait'); }catch(e){} }
+    W.addEventListener('pageshow',here); D.addEventListener('visibilitychange',function(){ if(D.visibilityState==='visible') here(); });
     N.st=find(); if(!N.st&&!N.lost){ N.decided=true; return N; }
     var s=D.createElement('style');
     s.textContent='.jbj-st-np .nb-s7r-r,.jbj-st-np .nb-range-main,.jbj-st-np .nb-range-v,.jbj-st-np .nb-sr-b,.jbj-st-np .nb-s7r-keep,.jbj-st-np .nb-s7r-eng,.jbj-st-on .nb-cust-sees{display:none!important}'
@@ -5966,7 +5973,7 @@ void 'nb-s7-p3b-369w1';
         g=N.hidden()&&W.__NB_S7__&&W.__NB_S7__.eng; p=g&&g.cents==null&&real(); c=p&&(g.type==='text'?p.text:p[g.kind]); if(c>0){ g.cents=c; en=g; } } }catch(err){}
       try{ return nf.call(this,u,i); }finally{ if(en) en.cents=null; }
     };
-    W.addEventListener('pagehide',function(){ try{ var n=W.__V2_NEW_DESIGN__; if(n&&n.leaving) N.out(); else if(N.decided) write(); }catch(e){} });
+    W.addEventListener('pagehide',function(){ try{ if(stale) return; var n=W.__V2_NEW_DESIGN__; if(n&&n.leaving) N.out(); else if(N.decided) write(); sig0=sig(); }catch(e){} });
     tick(); return N;
   }
   try{
