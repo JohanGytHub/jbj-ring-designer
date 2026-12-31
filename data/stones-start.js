@@ -14,7 +14,7 @@
     var W=window, D=document, N=W.__JBJ_STONES_NET__; if(N&&N.v) return N;
     var KEY='jbj-stones-1', SPENT='jbj-stones-link', DAY=864e5, H=D.documentElement.classList;
     /* the words for when the settings (stone-settings.json) are not here; used only then */
-    var WORDS={ price:'We email you a quote with the price.', title:'Your stones', down:'We could not load your stones just now. We kept them, and they go along with your quote request.', again:'Try again', out:'Take the stones out' };
+    var WORDS={ price:'We email you a quote with the price.', down:'We could not load your stones, but they go along with your quote.', again:'Try again', out:'Take the stones out' };
     function store(n){ try{ return W[n]||null; }catch(e){ return null; } }
     function get(s,k){ try{ return JSON.parse(store(s).getItem(k)||'null'); }catch(e){ return null; } }
     function dec(x){ return JSON.parse(decodeURIComponent(escape(atob(String(x).replace(/ /g,'+'))))); }
@@ -76,10 +76,11 @@
     function card(){
       if(!N.failed||N.ready||!N.st){ if(box){ box.remove(); box=null; } return; }
       var h=D.querySelector('#acc-body-summary .nb-s7r'); if(!h) return;
-      if(!box){ box=D.createElement('section'); box.setAttribute('role','status'); box.setAttribute('data-jbj-stones','down'); box.style.cssText='margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,138,160,.35);font-size:15px;line-height:1.45';
-        var t=D.createElement('h3'), p=D.createElement('p'), r=D.createElement('div'); t.textContent=WORDS.title; t.style.cssText='margin:0 0 4px;font-size:16px;font-weight:600'; p.textContent=WORDS.down; p.style.margin='0 0 8px'; r.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
-        [[WORDS.again,function(){ N.failed=false; card(); if(N.retry) N.retry(); }],[WORDS.out,N.out]].forEach(function(x){ var b=D.createElement('button'); b.type='button'; b.textContent=x[0]; b.style.cssText='font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(128,138,160,.6);background:transparent;color:inherit;cursor:pointer'; b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); x[1](); }); r.appendChild(b); });
-        box.appendChild(t); box.appendChild(p); box.appendChild(r); }
+      /* one short sentence and two small buttons on one line, so that "Get my quote" stays in view on a phone */
+      if(!box){ box=D.createElement('section'); box.setAttribute('role','status'); box.setAttribute('data-jbj-stones','down'); box.style.cssText='margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,138,160,.35);font-size:14px;line-height:1.35';
+        var p=D.createElement('p'), r=D.createElement('div'); p.textContent=WORDS.down; p.style.margin='0'; r.style.cssText='display:flex;gap:20px;margin-bottom:-10px';
+        [[WORDS.again,function(){ N.failed=false; card(); if(N.retry) N.retry(); }],[WORDS.out,N.out]].forEach(function(x){ var b=D.createElement('button'); b.type='button'; b.textContent=x[0]; b.style.cssText='font:inherit;font-weight:600;min-height:44px;padding:0;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer'; b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); x[1](); }); r.appendChild(b); });
+        box.appendChild(p); box.appendChild(r); }
       if(box.parentNode!==h) h.appendChild(box);
     }
     /* a quote never leaves without the stones: they go into its design link, and into the notes in front of the customer's own note, which is never cut */
