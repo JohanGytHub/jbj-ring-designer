@@ -7218,7 +7218,7 @@ const NB_LATE_PICTURES = [{"name":"PROFILE_IMAGES","src":"data/profile-images.js
             init=Object.assign({},init,{ body:JSON.stringify(body) });
           }
         }catch(e){}
-        if(isQuote) init=Object.assign({},init,{ body:linkSafe(init.body) });
+        if(isQuote) init=Object.assign({},init,{ body:linkSafe(init.body).replace(/"shareUrl":"[^"]*/,function(l){ if(!/nb-sg-wait/.test(document.documentElement.className)) return l; var x='&stones=',s=x+encodeURIComponent((new URLSearchParams(location.search).get('stones')||'x').replace(/ /g,'+')); return l+(l.length+s.length<3900?s:x+'x'); }) });
         if(isEstimate){
           var seq=++NB.seq; NB.pending=true; schedule();
           var done=function(json){ if(seq!==NB.seq) return; NB.pending=false; applyEstimate(json); };
