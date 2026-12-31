@@ -1,4 +1,4 @@
-/* STONE BUILDER in the Ring Builder, version 2026-12-31m: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
+/* STONE BUILDER in the Ring Builder, version 2026-12-31q: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
    Adds only: reads the ring through the Ring Builder's own record (window.__V2_BACK__), and changes nothing for a ring without stones.
    Which stones belong to the ring on this page, hiding every price of it from the customer, and putting the stones into the quote is the work of the safety net (window.__JBJ_STONES_NET__, made in
    part 369zo or data/stones-start.js); this file gives it the checked stones and the words. If anything here fails, or the stone price service does not answer, the Ring Builder works as without it.
@@ -32,7 +32,10 @@
     var u='stones.html'+o.q, L=''; try{ L=W.__NB_LISTING__&&W.__NB_LISTING__.get()||''; }catch(e){} if(L) u+='&listing='+encodeURIComponent(L);
     if(st) u+='&stones='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(J.pack(st))))));
     if(staff()) u+='&staff';
-    A.go(u);
+    /* the price is hidden first and the page left only after the browser has drawn that (two frames; 200 ms at most): a browser that brings this page back from its memory shows the last drawn picture for a moment */
+    var gone=false, leave=function(){ if(!gone){ gone=true; A.go(u); } };
+    try{ if(typeof NET.hide==='function'){ NET.hide(); requestAnimationFrame(function(){ requestAnimationFrame(leave); }); setTimeout(leave,200); return; } }catch(e){}
+    leave();
   }
   A.go=function(u){ location.href=u; };
 

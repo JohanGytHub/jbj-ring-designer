@@ -22,7 +22,7 @@ function saved(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');retur
 function rbSaved(){try{const o=JSON.parse(localStorage.getItem('nb-ring-design')||'null'),x=o&&o.v===1&&typeof o.q==='string'&&typeof o.t==='number'?fromQuery(o.q):null;return x?{...x,t:o.t,nul:Array.isArray(o.nul)?o.nul:[],step:o.step}:null}catch(e){return null}}
 const old=saved(),P0=new URLSearchParams(location.search),linked=fromQuery(location.search),rb=rbSaved(),mine=old&&fromQuery(old.q),kept=linked?null:mine&&(!rb||old.t>rb.t)?mine:rb||mine;
 // the same metal, width, shape, sleeve, finish and inlays = the same ring; stones kept for another ring are not used
-const ringId=z=>z?JSON.stringify([z.bm,z.w.toFixed(2),z.p,z.sl||z.bm,z.f,z.st.map(s=>[s.material,s.width.toFixed(2)])]):'';
+const ringId=z=>{if(!z)return'';const st=z.st.map(s=>[s.material,s.width.toFixed(2)]);while(st.length&&st[st.length-1][0]===z.bm)st.pop();return JSON.stringify([z.bm,z.w.toFixed(2),z.p,z.sl||z.bm,z.f,st])};   // base-metal strips at the end say nothing: the Ring Builder writes the same ring with and without them
 const same=()=>!!rb&&JSON.stringify(rb.z)===JSON.stringify(r)&&['su','sg','ps'].every(k=>rb.m[k]===marks[k]);
 let ringIn=linked||kept,example=!ringIn;if(!ringIn)ringIn={z:C.start_ring,m:{}};
 let r=clone(ringIn.z),marks={...ringIn.m},t=null,sets=[],cur=0,step=0,fam=U.all,ring3=null,tt=0;
