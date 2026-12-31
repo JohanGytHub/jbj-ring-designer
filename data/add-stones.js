@@ -1,4 +1,4 @@
-/* STONE BUILDER in the Ring Builder, version 2026-12-31d: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
+/* STONE BUILDER in the Ring Builder, version 2026-12-31e: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
    Adds only: reads the ring through the Ring Builder's own record (window.__V2_BACK__), and changes nothing for a ring without stones.
    Which stones belong to the ring on this page, hiding every price of it from the customer, and putting the stones into the quote is the work of the safety net (window.__JBJ_STONES_NET__, made in
    part 369zo or data/stones-start.js); this file gives it the checked stones and the words. If anything here fails, or the stone price service does not answer, the Ring Builder works as without it.
@@ -92,7 +92,7 @@
   /* ---------- start ---------- */
   function start(c){
     cfg=c; J=W.JBJ_STONES.make(cfg); T=cfg.set.ring_builder_card; css();
-    NET.show=cfg.customer_prices===true; NET.note=T.quote_note; NET.text=quoteText;
+    NET.show=cfg.customer_prices===true; NET.days=cfg.set.keep_stones_days; NET.note=T.quote_note; NET.text=quoteText;
     NET.when(function(){ try{ if(NET.st){ st=J.cleanAll(NET.st); NET.set(st?J.pack(st):null); if(st) core3(); } else NET.ready=true; later(); }catch(e){ J=st=null; NET.text=null; NET.ready=false; NET.fail(); } });
     ['click','change','keyup'].forEach(function(n){ D.addEventListener(n,later,true); });
     new MutationObserver(function(l){ for(var i=0;i<l.length;i++){ var x=l[i].target; if(!(x.closest&&x.closest('.jbj-st'))){ later(); return; } } }).observe(D.getElementById('v2-acc-stack')||D.body,{ childList:true, subtree:true });
