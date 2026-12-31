@@ -1,4 +1,4 @@
-/* 2026-12-30 STONE BUILDER: the screens of stones.html. No values here: names, rules and words come from /stone-config, prices from /stone-estimate. Customers see no price;
+/* STONE BUILDER, version 2026-12-31c: the screens of stones.html. No values here: names, rules and words come from /stone-config, prices from /stone-estimate. Customers see no price;
    staff (?staff, signed in) see every price. A setting of the price service (customer_prices) can show customers a price range.
    The ring arrives as the Ring Builder's own design link (?design=..., unchanged) and goes back the same way. The stones travel beside it: ?stones= in this page's address
    and localStorage "jbj-stones-1", which data/add-stones.js reads in the Ring Builder. */
@@ -9,7 +9,7 @@ const API=/^(127\.|localhost$)/.test(location.hostname)?location.origin:document
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/ /g,'+')))));
 const clone=o=>JSON.parse(JSON.stringify(o)),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let cfg;
-try{const x=await fetch(API+'/stone-config');cfg=await x.json();if(!cfg.set)throw 0}
+try{const w=new AbortController(),x=setTimeout(()=>w.abort(),10000);try{cfg=await(await fetch(API+'/stone-config',{signal:w.signal})).json()}finally{clearTimeout(x)}if(!cfg.set)throw 0}
 catch(e){$('body').innerHTML='<div class="start" role="alert"><div><p>The stone builder did not load. Please try again.</p><button class="btn" id="re">Try again</button></div></div>';$('re').addEventListener('click',()=>location.reload());return}
 const C=cfg.set,U=C.screen_texts,X=C.texts,R=C.rules,SI=R.stones_may_sit_in,J=W.JBJ_STONES.make(cfg),say=J.say,f1=J.f,mm=J.mm;
 // ---- the ring and the stones we start with
@@ -32,7 +32,7 @@ const put=x=>{if(x)sets[cur]=x;else sets.splice(cur,1);cur=Math.max(0,Math.min(c
 const meta=n=>(document.querySelector('meta[name='+n+']')||{}).content||'',STAFF=P0.has('staff'),SK=meta('staff-store'),RAPI=/^(127\.|localhost$)/.test(location.hostname)?location.origin:meta('ring-service'),Z=C.staff_texts;
 function token(){if(!STAFF)return'';try{const o=JSON.parse(localStorage.getItem(SK)||'null');return o&&typeof o.t==='string'&&o.exp>Date.now()+6e4?o.t:''}catch(e){return''}}
 const names=m=>J.name(m),query=()=>{const p=new URLSearchParams();p.set('design',enc(r));for(const k in marks)p.set(k,marks[k]);return'?'+p};
-function keep(){try{if(t)localStorage.setItem(KEY,JSON.stringify({v:1,t:Date.now(),q:query(),st:J.pack(sets)}));else localStorage.removeItem(KEY)}catch(e){}
+function keep(){try{if(t)localStorage.setItem(KEY,JSON.stringify({v:1,d:C.keep_stones_days,t:Date.now(),q:query(),st:J.pack(sets)}));else localStorage.removeItem(KEY)}catch(e){}
   try{const p=new URLSearchParams(query());if(t)p.set('stones',enc(J.pack(sets)));if(STAFF)p.set('staff','');history.replaceState(null,'',location.pathname+'?'+p)}catch(e){}}
 function toRing(where){keep();const s=same();location.href=s&&(rb.nul.includes('ringSize')||(where&&rb.step===where))?'index.html'+(STAFF?'?staff':''):'index.html'+query()+(where?'&step='+where:'')+(STAFF?'&staff':'')}
 const unsized=()=>marks.su==='1'||(same()&&rb.nul.includes('ringSize'));
