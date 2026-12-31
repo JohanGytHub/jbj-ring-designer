@@ -1,4 +1,4 @@
-/* STONE BUILDER, version 2026-12-31c: the screens of stones.html. No values here: names, rules and words come from /stone-config, prices from /stone-estimate. Customers see no price;
+/* STONE BUILDER, version 2026-12-31d: the screens of stones.html. No values here: names, rules and words come from /stone-config, prices from /stone-estimate. Customers see no price;
    staff (?staff, signed in) see every price. A setting of the price service (customer_prices) can show customers a price range.
    The ring arrives as the Ring Builder's own design link (?design=..., unchanged) and goes back the same way. The stones travel beside it: ?stones= in this page's address
    and localStorage "jbj-stones-1", which data/add-stones.js reads in the Ring Builder. */
@@ -9,7 +9,8 @@ const API=/^(127\.|localhost$)/.test(location.hostname)?location.origin:document
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/ /g,'+')))));
 const clone=o=>JSON.parse(JSON.stringify(o)),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let cfg;
-try{const w=new AbortController(),x=setTimeout(()=>w.abort(),10000);try{cfg=await(await fetch(API+'/stone-config',{signal:w.signal})).json()}finally{clearTimeout(x)}if(!cfg.set)throw 0}
+const timed=(u,ms,o)=>{const w=new AbortController(),x=setTimeout(()=>w.abort(),ms);return fetch(u,{...o,signal:w.signal}).then(async r=>{const a=await r.json().catch(()=>({}));return{status:r.status,json:async()=>a}}).finally(()=>clearTimeout(x))};   // a request that hangs counts as no answer
+try{cfg=await(await timed(API+'/stone-config',10000)).json();if(!cfg.set)throw 0}
 catch(e){$('body').innerHTML='<div class="start" role="alert"><div><p>The stone builder did not load. Please try again.</p><button class="btn" id="re">Try again</button></div></div>';$('re').addEventListener('click',()=>location.reload());return}
 const C=cfg.set,U=C.screen_texts,X=C.texts,R=C.rules,SI=R.stones_may_sit_in,J=W.JBJ_STONES.make(cfg),say=J.say,f1=J.f,mm=J.mm;
 // ---- the ring and the stones we start with
@@ -20,10 +21,12 @@ function saved(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');retur
 // the Ring Builder's own saved ring (its record, only read here): opened again as the customer left it when the ring did not change on this page
 function rbSaved(){try{const o=JSON.parse(localStorage.getItem('nb-ring-design')||'null'),x=o&&o.v===1&&typeof o.q==='string'&&typeof o.t==='number'?fromQuery(o.q):null;return x?{...x,t:o.t,nul:Array.isArray(o.nul)?o.nul:[],step:o.step}:null}catch(e){return null}}
 const old=saved(),P0=new URLSearchParams(location.search),linked=fromQuery(location.search),rb=rbSaved(),mine=old&&fromQuery(old.q),kept=linked?null:mine&&(!rb||old.t>rb.t)?mine:rb||mine;
+// the same metal, width, shape, sleeve, finish and inlays = the same ring; stones kept for another ring are not used
+const ringId=z=>z?JSON.stringify([z.bm,z.w.toFixed(2),z.p,z.sl||z.bm,z.f,z.st.map(s=>[s.material,s.width.toFixed(2)])]):'';
 const same=()=>!!rb&&JSON.stringify(rb.z)===JSON.stringify(r)&&['su','sg','ps'].every(k=>rb.m[k]===marks[k]);
 let ringIn=linked||kept,example=!ringIn;if(!ringIn)ringIn={z:C.start_ring,m:{}};
 let r=clone(ringIn.z),marks={...ringIn.m},t=null,sets=[],cur=0,step=0,fam=U.all,ring3=null,tt=0;
-{let s=null;try{if(P0.get('stones'))s=dec(P0.get('stones'))}catch(e){}if(!s&&old&&!linked)s=old.st;sets=J.cleanAll(s)||[]}
+{let s=null;try{if(P0.get('stones'))s=dec(P0.get('stones'))}catch(e){}if(!s&&old&&!linked&&mine&&(kept===mine||[old.q,old.r||''].some(q=>ringId((fromQuery(q)||{}).z)===ringId(kept.z))))s=old.st;sets=J.cleanAll(s)||[]}
 if(!sets.length)sets=[J.start(r)].filter(Boolean);
 t=sets[0]||null;
 // sets = the stones of every place on the ring, t = the ones being chosen now
@@ -41,7 +44,7 @@ let P={k:'',wait:false,a:null,err:''},seq=0,pt=0;
 const SHOW=()=>cfg.customer_prices===true||!!token(),exact=()=>P.a&&P.a.staff||null;
 function price(now){if(!SHOW()){clearTimeout(pt);seq++;P={k:'',wait:false,a:null,err:''};return paintPrice()}const body={design:{baseMetal:r.bm,ringWidth:r.w,profile:r.p,finish:r.f,sleeve:r.sl||r.bm,ringSize:r.sz,strips:r.st.map(s=>({material:s.material,width:s.width}))},stones:t&&!J.checkAll(r,sets)?J.pack(sets):null},k=JSON.stringify(body),tok=token();
   if(k===P.k&&!now)return paintPrice();P.k=k;P.wait=true;paintPrice();clearTimeout(pt);const my=++seq;
-  pt=setTimeout(async()=>{let a=null,err='';try{const x=await fetch(API+'/stone-estimate',{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:k});a=await x.json();if(x.status===401){try{localStorage.removeItem(SK)}catch(e){}signIn(Z.session);err='staff'}else if(!a.ok)err=a.error||'x'}catch(e){err='net'}if(my!==seq)return;P.wait=false;P.err=err;if(!err)P.a=a;paintPrice();if(step===2&&$('prow'))$('prow').textContent=words();staffPaint()},now?0:220)}
+  pt=setTimeout(async()=>{let a=null,err='';try{const x=await timed(API+'/stone-estimate',10000,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:k});a=await x.json();if(x.status===401){try{localStorage.removeItem(SK)}catch(e){}signIn(Z.session);err='staff'}else if(!a.ok)err=a.error||'x'}catch(e){err='net'}if(my!==seq)return;P.wait=false;P.err=err;if(!err)P.a=a;paintPrice();if(step===2&&$('prow'))$('prow').textContent=words();staffPaint()},now?0:220)}
 const cash=n=>'$'+Number(n).toLocaleString('en-US'),words=()=>!SHOW()?U.no_price:P.err?(P.err==='ring_not_priced'?U.price_none:P.err==='price_missing'?U.price_missing:U.price_retry):exact()?usd(exact().total):P.a?say(U.range,{low:cash(P.a.low),high:cash(P.a.high)}):U.price_wait;
 function paintPrice(){if(!SHOW()){$('price').innerHTML=`<span>${esc(U.no_price)}</span>`;return}const e=P.err&&!P.wait,x=exact();$('price').innerHTML=e?`<span>${esc(words())}</span>${P.err==='ring_not_priced'||P.err==='price_missing'?'':`<button class="btn l" data-a="reprice">${esc(U.retry)}</button>`}`:`<b class="${P.wait?'old':''}">${esc(P.a?words():'…')}</b><small>${esc(P.wait?U.price_wait:x&&x.missing?Z.total_missing:x&&P.a.with_stones?Z.total:P.a&&P.a.with_stones?U.price_with:U.price_without)}</small>`}
 const usd=n=>n===null?Z.missing:'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -50,7 +53,7 @@ function staffPaint(){const d=$('staff');if(!d)return;const s=!P.err&&P.a&&P.a.s
 function signIn(m){if($('signin'))return;const o=document.createElement('div');o.id='signin';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');const Y=Z.sign_in;
   o.innerHTML=`<form><h2>${esc(Y.title)}</h2><p>${esc(m||Y.text)}</p><input id="skey" type="password" autocomplete="current-password" aria-label="${esc(Y.key)}" placeholder="${esc(Y.key)}"><p id="serr" role="alert"></p><button class="btn">${esc(Y.go)}</button><button class="btn l" type="button" id="sno">${esc(Y.no)}</button></form>`;document.body.append(o);$('skey').focus();
   $('sno').addEventListener('click',()=>{const u=new URL(location.href);u.searchParams.delete('staff');location.replace(u)});
-  o.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=$('skey').value.trim();if(!k)return;let a={},st=0;try{const x=await fetch(RAPI+'/staff/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})});st=x.status;a=await x.json()}catch(e){}
+  o.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=$('skey').value.trim();if(!k)return;let a={},st=0;try{const x=await timed(RAPI+'/staff/session',15000,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})});st=x.status;a=await x.json()}catch(e){}
     if(!a.ok||typeof a.token!=='string'){$('serr').textContent=st===401?Y.wrong:Y.failed;$('skey').select();return}try{localStorage.setItem(SK,JSON.stringify({t:a.token,exp:Date.now()+Math.max(60,Number(a.expiresIn)||0)*1000}))}catch(e){}o.remove();price(true)})}
 // ---- the 3D ring
 const metal=k=>['Metals','Metals Precious'].includes(cfg.groups[k]);
