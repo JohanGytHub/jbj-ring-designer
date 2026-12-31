@@ -1,4 +1,4 @@
-/* STONE BUILDER, version 2026-12-31d: the screens of stones.html. No values here: names, rules and words come from /stone-config, prices from /stone-estimate. Customers see no price;
+/* STONE BUILDER, version 2026-12-31e: the screens of stones.html. No values here: names, rules and words come from /stone-config, prices from /stone-estimate. Customers see no price;
    staff (?staff, signed in) see every price. A setting of the price service (customer_prices) can show customers a price range.
    The ring arrives as the Ring Builder's own design link (?design=..., unchanged) and goes back the same way. The stones travel beside it: ?stones= in this page's address
    and localStorage "jbj-stones-1", which data/add-stones.js reads in the Ring Builder. */

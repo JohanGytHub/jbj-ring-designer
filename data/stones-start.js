@@ -1,4 +1,4 @@
-/* STONE BUILDER, version 2026-12-31d: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
+/* STONE BUILDER, version 2026-12-31e: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
    This small file is the only one without a version mark (asked for anew by the browser within minutes); it carries the marks of the others, so the Ring Builder needs no new build when they change.
    Asked for as "?3d" (a ring with stones): the 3D ring with stones first, then the Ring Builder's own 3D file (window.__JBJ_R3F__), also when the first one fails. */
 (function(){
@@ -6,7 +6,7 @@
   var W=window, D=document, me=D.currentScript, B='data/', R3=B+'stone-ring-3d.js?v=cece5d126bb6';
   function add(u,a,then){ var s=D.createElement('script'), k; s.async=false; for(k in a) s.setAttribute(k,a[k]); s.src=u; if(then) s.onload=s.onerror=then; (D.head||D.documentElement).appendChild(s); }
   if(me&&/[?&]3d/.test(me.src)){ if(W.__JBJ_R3F__&&!W.__NB_R3P__) add(R3,{},function(){ add(W.__JBJ_R3F__,{}); }); return; }
-  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2026-12-31d';
+  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2026-12-31e';
   /* ---------- THE SAFETY NET of a ring with stones (one text, in part 369zo and in data/stones-start.js; whichever runs first makes it). It needs no other file and no service. ----------
      It knows which stones belong to the ring on this page, hides every price from the customer while there are any, says so when the stones cannot be loaded, and puts the stones into every quote.
      A ring without stones: it does nothing at all. */
@@ -21,10 +21,10 @@
     function enc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
     /* what makes a ring the same ring: metal, width, shape, sleeve, finish and inlays (not its size or engraving). '' = no ring */
     function id(q){ try{ var z=dec(new URLSearchParams(q).get('design')), n=function(x){ return Number(x).toFixed(2); }; return z&&z.bm?JSON.stringify([z.bm,n(z.w),z.p,z.sl||z.bm,z.f,(z.st||[]).map(function(s){ return [s.material,n(s.width)]; })]):''; }catch(e){ return ''; } }
-    /* stones as our own pages write them: only the known parts, plain short words, at most 8 places. Anything else is not ours. null = none */
+    /* stones as our own pages write them: only the known parts, names as the staff page allows them, at most 8 places. Anything else is not ours. null = none */
     function pick(x){
       var o=[].concat(x).slice(0,8).map(function(t){ var a=t&&t.at, r={}, ok=!!t&&typeof t==='object'&&!!a&&typeof a==='object'&&a.mid>=0&&a.mid<=1; if(!ok) return null;
-        ['layout','stone','cut','set','ct','bezel','pos'].forEach(function(k){ if(typeof t[k]==='string'&&/^[\p{L}\p{N} .,'()\/&+-]{1,60}$/u.test(t[k])) r[k]=t[k]; else ok=false; });
+        ['layout','stone','cut','set','ct','bezel','pos'].forEach(function(k){ if(typeof t[k]==='string'&&/^[^<>"\\{}|\u0000-\u001f]{1,60}$/.test(t[k])) r[k]=t[k]; else ok=false; });
         r.n=t.n>=0&&t.n<100?Number(t.n):0; r.at={ inlay:!!a.inlay, mid:Number(a.mid) }; return ok?r:null; }).filter(Boolean);
       return o.length?o.length>1?o:o[0]:null;
     }
@@ -45,7 +45,7 @@
       if(!o||!rings.some(function(r){ return r===id(o.q)||r===id(o.r||''); })) return null;
       N.own=!o.l; return pick(o.st);
     }
-    N=W.__JBJ_STONES_NET__={ v:'2026-12-31d', st:null, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null,
+    N=W.__JBJ_STONES_NET__={ v:'2026-12-31e', st:null, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
       /* data/add-stones.js: the stones as the settings allow them (null = none), and later changes */
       set:function(st){ N.ready=true; N.failed=false; if(!st){ N.out(); return; } N.st=st; N.own=true; write(); look(); card(); },
       out:function(){ N.st=null; mark(); try{ store('localStorage').removeItem(KEY); }catch(e){} look(); card(); },
@@ -54,12 +54,13 @@
     var wait=[], hid=null, was=null, box=null, iv=0, nf=W.fetch;
     /* the kept record: q = the ring the stones were chosen for, r = that ring as it is now, l = 1 while the stones come from a link and were not checked yet */
     function write(){ if(!N.st) return; try{ var o=rec()||{}, k=get('localStorage','nb-ring-design'), s=builder(), r=k&&typeof k.q==='string'&&s&&(s.restored||k.t>=t0)?k.q:'', c=JSON.stringify(o);
-      if(fresh||!o.q){ o={ v:1, t:Date.now(), q:fresh?L:r||L, d:o.d }; fresh=false; } o.st=N.st; if(N.own) delete o.l; else o.l=1; if(r) o.r=r; if(o.q&&JSON.stringify(o)!==c) store('localStorage').setItem(KEY,JSON.stringify(o)); }catch(e){} }
+      if(fresh||!o.q){ o={ v:1, t:Date.now(), q:fresh?L:r||L, d:o.d }; fresh=false; } o.st=N.st; if(N.days>0) o.d=N.days; if(N.own) delete o.l; else o.l=1; if(r) o.r=r; if(o.q&&JSON.stringify(o)!==c) store('localStorage').setItem(KEY,JSON.stringify(o)); }catch(e){} }
     function mark(){ if(raw) try{ store('sessionStorage').setItem(SPENT,JSON.stringify(raw)); }catch(e){} }
     /* staff see prices only when they are signed in, not by adding ?staff to the link */
     function staff(){ try{ return _staffMode===true&&!!(_staffToken||staffStoredToken()); }catch(e){ return false; } }
     function real(){ var S=W.__NB_S7__, f=S&&S.engPrices; return f?(f._jbj||f).call(S):null; }
     function look(){
+      if(!N.st&&!hid&&!was) return;   /* a ring that never had stones: nothing is touched */
       var on=N.hidden(), S=W.__NB_S7__, f=S&&S.engPrices; H.toggle('jbj-st-on',!!N.st); H.toggle('jbj-st-np',on);
       if(f&&!f._jbj){ S.engPrices=function(){ return N.hidden()?null:f.call(S); }; S.engPrices._jbj=f; hid=null; }
       try{ if(on&&BUILDER.price_display!=='off'){ was=[BUILDER.price_display]; BUILDER.price_display='off'; } else if(!on&&was){ BUILDER.price_display=was[0]; was=null; } }catch(e){}
@@ -68,7 +69,7 @@
     function tick(){
       if(!N.decided&&builder()){ N.st=find(); if(N.st) mark(); done(); }
       if(N.decided&&N.st) write(); look(); card();
-      if(N.st||!N.decided) setTimeout(tick,N.decided?500:60);
+      if(N.st||!N.decided) setTimeout(tick,N.decided||Date.now()-t0>3e4?500:60);
     }
     function done(){ N.decided=true; wait.splice(0).forEach(function(f){ try{ f(); }catch(e){} }); }
     /* when the stones could not be loaded */
@@ -88,7 +89,7 @@
       if(!x) x='STONES (not checked, '+(N.ready?'the ring was not complete':'the stone builder was not loaded')+'). '
         +(N.own?[].concat(N.st).map(function(t){ return [t.stone,t.cut,t.ct+' ct',t.set,t.layout].join(', '); }).join(' | ')+'.':fits?'Open the design link to see them.':'They did not fit in the design link. Ask the customer which stones.');
       own=typeof b.notes==='string'&&b.notes?N.note+' '+b.notes:''; try{ mx=Number(BUILDER.limits.notes_max_length)||mx; }catch(z){}
-      if(own&&x.length+own.length+1>mx) x=x.slice(0,Math.max(6,mx-own.length-1)); b.notes=x+(own?' '+own:''); return Object.assign({},i,{ body:JSON.stringify(b) });
+      if(own&&x.length+own.length+1>mx) x=x.slice(0,Math.max(0,mx-own.length-1)); if(!own||x.length>5) b.notes=x+(own?' '+own:'');   /* no room at all: the customer's note stays as it is, the link names the stones */ return Object.assign({},i,{ body:JSON.stringify(b) });
     }
     N.st=find(); if(!N.st){ N.decided=true; return N; }
     var s=D.createElement('style');
@@ -112,7 +113,7 @@
     clearTimeout(tm); tm=setTimeout(N.fail,8000);   /* whatever hangs: after this time the customer is told */
     if(W.__JBJ_ADD_STONES__){ if(N.again) N.again(); return; }
     add(B+'stone-rules.js?v=18729263692e',{},function(e){ if(e&&e.type==='error') N.fail(); });
-    add(B+'add-stones.js?v=b721556a1730',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
+    add(B+'add-stones.js?v=3f4e9dc93914',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
   }
   N.retry=load; load();
 })();
