@@ -1,4 +1,4 @@
-/* STONE BUILDER, version 2026-12-31s: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
+/* STONE BUILDER, version 2027-01-01u: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
    This small file is the only one without a version mark (asked for anew by the browser within minutes); it carries the marks of the others, so the Ring Builder needs no new build when they change.
    Asked for as "?3d" (a ring with stones): the 3D ring with stones first, then the Ring Builder's own 3D file (window.__JBJ_R3F__), also when the first one fails. */
 (function(){
@@ -6,7 +6,7 @@
   var W=window, D=document, me=D.currentScript, B='data/', R3=B+'stone-ring-3d.js?v=cece5d126bb6';
   function add(u,a,then){ var s=D.createElement('script'), k; s.async=false; for(k in a) s.setAttribute(k,a[k]); s.src=u; if(then) s.onload=s.onerror=then; (D.head||D.documentElement).appendChild(s); }
   if(me&&/[?&]3d/.test(me.src)){ if(W.__JBJ_R3F__&&!W.__NB_R3P__) add(R3,{},function(){ add(W.__JBJ_R3F__,{}); }); return; }
-  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2026-12-31s';
+  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2027-01-01u';
   /* ---------- THE SAFETY NET of a ring with stones (one text, in part 369zo and in data/stones-start.js; whichever runs first makes it). It needs no other file and no service. ----------
      It knows which stones belong to the ring on this page, puts them into every price request and every quote, and says so when the stones cannot be loaded.
      The price range (contract D10 with the Ring Builder, 2026-12-31): a ring with stones shows a range ONLY when the Ring Builder's price service says the stones are in it. Until then, and in every other case, every amount stays hidden.
@@ -51,7 +51,7 @@
       if(!k){ if(raw&&!ls&&!spent&&(!s||s.link)){ N.lost=true; fresh=true; } else if(mine&&o.x) N.lost=true; }
       return k;
     }
-    N=W.__JBJ_STONES_NET__={ v:'2026-12-31s', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
+    N=W.__JBJ_STONES_NET__={ v:'2027-01-01u', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
       /* data/add-stones.js: the stones as the settings allow them (null = none), and later changes */
       set:function(st){ N.ready=true; N.failed=false; if(!st){ N.out(); return; } N.st=st; N.lost=false; N.own=true; write(); look(); card(); },
       out:function(){ N.st=null; N.lost=false; mark(); try{ store('localStorage').removeItem(KEY); }catch(e){} clean(); look(); card(); },
@@ -66,10 +66,17 @@
     function mark(){ if(raw) try{ store('sessionStorage').setItem(SPENT,JSON.stringify(raw)); }catch(e){} }
     /* staff see prices only when they are signed in, not by adding ?staff to the link */
     function staff(){ try{ return _staffMode===true&&!!(_staffToken||staffStoredToken()); }catch(e){ return false; } }
+    /* the size the stones are counted for. Size unknown with a size group: the size the Ring Builder's program used for the stones, which its /estimate answer names (SIZE_FIELD, the one place for that name; 0 = no answer yet,
+       or an answer that names none: the size the page has). A size the customer picked always rules. Only the number of stones shown follows it: the stones in the request, in the link and in the kept record do not change */
+    var SIZE_FIELD='stonesSize', used=0, asks=0;
+    function group(){ try{ var z=W.__V2_SIZE__.state; return !!z.unknown&&z.group>0; }catch(e){ return false; } }
+    N.countSize=function(sz){ return used&&group()?used:sz; };
+    function sized(n,a){ if(n!==asks||!a||a.ok!==true) return; var v=a[SIZE_FIELD]; v=typeof v==='number'&&v>0&&v<30?v:0; if(v!==used){ used=v; if(N.resized) N.resized(); } }
     function real(){ var S=W.__NB_S7__, f=S&&S.engPrices; return f?(f._jbj||f).call(S):null; }
     /* ---- the range of a ring with stones. E.sent: the stones text of the last price request that left through this net (null = none yet); E.first: when the first such request
        left that is still unanswered; E.ans: the answer for it; E.called: the stones text for which the Ring Builder was last told to price again; E.since: since when these stones are held */
-    var E={ sent:null, first:0, ans:null, called:null, late:'', since:Date.now(), cur:null, can:false };
+    /* E.quiet: the answer on screen while the Ring Builder asks again quietly; E.next: the good quiet answer that waits until the Ring Builder has drawn it; E.page: the mark of the range the Ring Builder drew last */
+    var E={ sent:null, first:0, ans:null, called:null, late:'', since:Date.now(), cur:null, can:false, quiet:null, next:null, page:null };
     /* the stones as they go into a price request and into the quote's link. 'x' = stones that cannot be read or are too long to send; '' = no stones */
     /* one text for the same stones, however they reached this page (link, kept record, settings): the parts always in the same order */
     function text(){ var f=function(t){ return { layout:t.layout, stone:t.stone, cut:t.cut, set:t.set, ct:t.ct, bezel:t.bezel, n:t.n, pos:t.pos, at:{ inlay:!!t.at.inlay, mid:t.at.mid } }; }; try{ return enc(Array.isArray(N.st)?N.st.map(f):f(N.st)); }catch(e){ return enc(N.st); } }
@@ -81,7 +88,7 @@
       return (E.sent===k&&E.first?Date.now()-E.first>45000:!E.can&&Date.now()-E.since>45000)?'np':'wait';   /* no answer in 45 s, or a Ring Builder page that cannot price again */
     }
     /* the Ring Builder's own 'price again' (its part 369w). false = not there (yet) */
-    function again(){ var S=W.__NB_S7__; try{ if(S&&typeof S.priceAgain==='function'){ E.can=true; S.priceAgain(); return true; } }catch(e){} return false; }
+    function again(q){ var S=W.__NB_S7__; try{ if(S&&typeof S.priceAgain==='function'){ E.can=true; if(q) S.priceAgain({ quiet:true }); else S.priceAgain(); return true; } }catch(e){} return false; }
     /* whenever the stones held now are not those of the last price request: price again. Once per change, never on a redraw */
     function ask(){
       if(!N.decided) return; var k=key(); if(E.cur!==k){ E.cur=k; E.since=Date.now(); } if(E.called===k) return;
@@ -91,12 +98,21 @@
     function got(k,a){
       if(k!==key()) return; var m=a&&typeof a.stones==='string'?a.stones:''; E.ans={ k:k, m:m }; E.first=0;
       /* the stone prices came too late: one more try after 5 seconds, then it stays at 'no price' */
-      if((m==='no_price'||m==='not_in')&&a.stonesWhy==='late'&&E.late!==k){ E.late=k; setTimeout(function(){ try{ if(key()===k&&E.ans&&E.ans.k===k&&E.ans.m===m){ E.ans=null; E.first=0; if(!again()) E.ans={ k:k, m:m }; look(); } }catch(e){} },5000); }
+      if((m==='no_price'||m==='not_in')&&a.stonesWhy==='late'&&E.late!==k){ E.late=k; setTimeout(function(){ try{ if(key()===k&&E.ans&&E.ans.k===k&&E.ans.m===m){
+        if(m==='not_in'&&W.__NB_S7__&&W.__NB_S7__.priceAgainQuiet===true){ E.quiet=E.ans; again(true); look(); return; }   /* the customer is reading this range and its sentence: both stay until the new answer is here */
+        E.ans=null; E.first=0; if(!again()) E.ans={ k:k, m:m }; look(); } }catch(e){} },5000); }
       look();
     }
+    /* the answer to a quiet request; was = our answer when it left. Only a good answer counts, and only while 'was' is still our answer: otherwise what is on screen stays */
+    function gotQuiet(k,a,was){ var m=a&&a.ok===true&&/^(in|not_in)$/.test(a.stones)?a.stones:''; if(m&&k===key()&&E.ans===was){ E.next={ k:k, m:m, was:was, t:Date.now() }; look(); } }
+    /* the Ring Builder changes its range in one step and then says so (nb-s7-change): the sentence goes in that same step, so the range without the stones never stands there without it */
+    function swap(){ var n=E.next, S=W.__NB_S7__; if(!n) return; if(E.ans!==n.was){ E.next=null; return; }
+      if(n.m===n.was.m||E.page===n.m||(Date.now()-n.t>1500&&S&&S.stonesMark===n.m)){ E.ans={ k:n.k, m:n.m }; E.next=null; } }
     /* the sentence under the range while the range does not hold the stones. The Ring Builder's page looks for the attribute data-jbj-st-notin: without it, it hides that range again */
     var ni=null;
-    D.addEventListener('nb-s7-change',function(ev){ try{ if(!(ev&&ev.detail&&ev.detail.from==='stones')&&(N.st||N.lost)) setTimeout(look,0); }catch(e){} });   /* the Ring Builder redrew: look at once, so the sentence is back before anyone can see the range without it */
+    D.addEventListener('nb-s7-change',function(ev){ try{ var d=ev&&ev.detail; if(d&&d.from==='stones') return; if(d&&d.stones!==undefined) E.page=d.stones;
+      if(d&&d.stones===null&&E.quiet&&E.ans===E.quiet){ E.ans=null; E.first=0; }   /* not honoured: the Ring Builder cleared its range after all, so wait as after a plain 'price again' */
+      if(N.st||N.lost){ if(E.next) look(); setTimeout(look,0); } }catch(e){} });   /* the Ring Builder redrew: look at once, so the sentence is back before anyone can see the range without it */
     function note(on){
       try{ var h=on&&D.querySelector('#acc-body-summary .nb-s7r .nb-rd-price'), t=String(N.notInText||WORDS.notin);
         if(!h){ if(ni){ ni.remove(); ni=null; } return; }
@@ -107,7 +123,7 @@
     }
     function look(){
       if(N.st||N.lost) had=true; if(!had) return;   /* a ring that never had stones: nothing is touched */
-      ask();
+      ask(); swap();
       var mode=state(), on=mode==='np', S=W.__NB_S7__, f=S&&S.engPrices; H.toggle('jbj-st-on',!!N.st||N.lost); H.toggle('jbj-st-np',on); H.toggle('jbj-st-wait',mode==='wait'); H.toggle('jbj-st-notin',mode==='notin'); note(mode==='notin');
       if(f&&!f._jbj){ S.engPrices=function(){ return N.hidden()?null:f.call(S); }; S.engPrices._jbj=f; hid=null; }
       try{ if(on&&BUILDER.price_display!=='off'){ was=[BUILDER.price_display]; BUILDER.price_display='off'; } else if(!on&&was){ BUILDER.price_display=was[0]; was=null; } }catch(e){}
@@ -161,15 +177,16 @@
       +'.jbj-st-wait .nb-s7r-v,.jbj-st-wait .nb-s7r-was,.jbj-st-wait .nb-range-v,.jbj-st-wait .nb-sr-v,.jbj-st-wait .nb-sr-was{visibility:hidden!important}';
     (D.head||D.documentElement).appendChild(s);
     W.fetch=function(u,i){
-      var en=null, g, p, c, k='', b, r;   /* staff still get the engraving price that was kept from the customer: it is put back for the moment in which the Ring Builder writes the quote */
+      var en=null, g, p, c, k='', b, r, qa=null, an=0;   /* staff still get the engraving price that was kept from the customer: it is put back for the moment in which the Ring Builder writes the quote */
       /* every price request of this page names the stones held now (never a ring without stones), and its answer is read here as well */
       try{ if(i&&typeof i.body==='string'&&typeof SERVICES!=='undefined'&&SERVICES&&u===SERVICES.estimate_url){ k=key(); b=k?JSON.parse(i.body):null;
         if(b&&typeof b==='object'&&!Array.isArray(b)){ b.stones=k; i=Object.assign({},i,{ body:JSON.stringify(b) }); } else k='';
-        if(E.sent!==k||E.ans||!E.first) E.first=Date.now(); E.sent=k; E.ans=null; if(k) setTimeout(look,0); } else k=''; }catch(err){ k=''; }
+        if(k) an=group()?++asks:0; if(k&&i.nbQuiet&&E.ans&&E.ans.k===k) qa=E.ans;   /* a quiet request: our answer, state and sentence stay */
+        else { if(E.sent!==k||E.ans||!E.first) E.first=Date.now(); E.sent=k; E.ans=null; if(k) setTimeout(look,0); } } else k=''; }catch(err){ k=''; }
       try{ if((N.st||N.lost)&&i&&typeof i.body==='string'&&typeof SERVICES!=='undefined'&&SERVICES&&u===SERVICES.quote_url){ i=quote(i);
         g=N.hidden()&&W.__NB_S7__&&W.__NB_S7__.eng; p=g&&g.cents==null&&real(); c=p&&(g.type==='text'?p.text:p[g.kind]); if(c>0){ g.cents=c; en=g; } } }catch(err){}
       try{ r=nf.call(this,u,i); }finally{ if(en) en.cents=null; }
-      if(k) try{ r.then(function(x){ if(x&&x.ok) return x.clone().json().then(function(a){ got(k,a); }); }).then(null,function(){}); }catch(err){}
+      if(k) try{ r.then(function(x){ if(x&&x.ok) return x.clone().json().then(function(a){ if(an) sized(an,a); if(qa) gotQuiet(k,a,qa); else got(k,a); }); }).then(null,function(){}); }catch(err){}
       return r;
     };
     /* the Ring Builder keeps the ring when the page is left: the stones stay with that ring. "New design": no stones */
@@ -181,8 +198,8 @@
   function load(){
     clearTimeout(tm); tm=setTimeout(N.fail,8000);   /* whatever hangs: after this time the customer is told */
     if(W.__JBJ_ADD_STONES__){ if(N.again) N.again(); return; }
-    add(B+'stone-rules.js?v=18729263692e',{},function(e){ if(e&&e.type==='error') N.fail(); });
-    add(B+'add-stones.js?v=266a81a873da',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
+    add(B+'stone-rules.js?v=d6c3e41fd070',{},function(e){ if(e&&e.type==='error') N.fail(); });
+    add(B+'add-stones.js?v=0459da273a9d',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
   }
   N.retry=load; load();
 })();

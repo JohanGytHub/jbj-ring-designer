@@ -16,6 +16,9 @@
     var l=(s.strips||[]).map(function(x){ return { material:x.material, width:Number(x.width) }; }); if(l.some(function(x){ return !Object.prototype.hasOwnProperty.call(cfg.groups,x.material)||!(x.width>0); })) return null;
     return { bm:s.baseMetal, w:Number(s.ringWidth), p:s.profile, st:l, sl:s.sleeve||s.baseMetal, f:s.finish, sz:Number(s.ringSize)||d }; }catch(e){ return null; } }
   function keep(){ if(st) NET.set(J.pack(st)); }
+  /* the same ring, with the size its stones are counted for: another one only while the size is unknown with a size group and the Ring Builder's answer named the size it used. The 3D ring keeps its own size, and so its own stones */
+  function counted(){ var r=ring(); if(r&&typeof NET.countSize==='function') r.sz=NET.countSize(r.sz); return r; }
+  function listing(){ try{ return W.__NB_LISTING__&&W.__NB_LISTING__.get()||''; }catch(e){ return ''; } }
   /* words that an older stone-settings.json does not have yet; used only then */
   var SPARE={ off_title:'Please look at your stones', off_text:'A stone you chose is no longer offered. Pick another stone or take the stones out.', off_pick:'Pick another stone', quote_off:'STONES: the customer chose stones that are no longer offered: {stones}. Please offer another stone.',
     lost_title:'Your stones', lost_text:'We could not read the stones in this link. Pick them again, or request your quote and we will ask you about them.', lost_pick:'Pick the stones again', quote_lost:'STONES: the design link named stones that could not be read. Ask the customer which stones.' };
@@ -29,7 +32,7 @@
   /* ---------- going to the stone builder ---------- */
   function go(){
     var B=back(), o; if(!B) return; try{ B.save(); o=B.saved(); }catch(e){} if(!o||!o.q) return;
-    var u='stones.html'+o.q, L=''; try{ L=W.__NB_LISTING__&&W.__NB_LISTING__.get()||''; }catch(e){} if(L) u+='&listing='+encodeURIComponent(L);
+    var u='stones.html'+o.q, L=listing(); if(L) u+='&listing='+encodeURIComponent(L);
     if(st) u+='&stones='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(J.pack(st))))));
     if(staff()) u+='&staff';
     /* the price is hidden first and the page left only after the browser has drawn that (two frames; 200 ms at most): a browser that brings this page back from its memory shows the last drawn picture for a moment */
@@ -43,7 +46,9 @@
   function staff(){ try{ return _staffMode===true; }catch(e){ return false; } }
   function token(){ try{ return staff()&&(_staffToken||staffStoredToken())||''; }catch(e){ return ''; } }
   function usd(n){ return n===null?cfg.set.staff_texts.missing:'$'+Number(n).toLocaleString('en-US',{ minimumFractionDigits:2, maximumFractionDigits:2 }); }
-  function staffLines(){ var s=price&&price.staff, Z=cfg.set.staff_texts; if(!s||!token()) return []; var o=[[Z.title,'p']]; if(s.missing) o.push([J.say(Z.missing_note,{ n:s.missing }),'p']); if(cfg.placeholder_prices) o.push([Z.test,'n']); o.push([Z.ring+': '+usd(s.ring_total)]);
+  /* a confirmed made-to-order band (the Ring Builder keeps this key only while there is one): our ring line is the price of a plain ring, so it is left out */
+  function band(){ try{ return JSON.parse(sessionStorage.getItem('nb-sb-handover')||'null').solidBand===true; }catch(e){ return false; } }
+  function staffLines(){ var s=price&&price.staff, Z=cfg.set.staff_texts; if(!s||!token()) return []; var o=[[Z.title,'p']]; if(s.missing) o.push([J.say(Z.missing_note,{ n:s.missing }),'p']); if(cfg.placeholder_prices) o.push([Z.test,'n']); if(band()) o.push([Z.made_to_order||'Made-to-order band: the price of the ring itself is in the Ring Builder\'s own lines.','n']); else o.push([Z.ring+': '+usd(s.ring_total)]);
     s.sets.forEach(function(x){ o.push([x.place+': '+usd(x.total)]); x.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); }); if(s.setup) o.push([Z.setup+': '+usd(s.setup)]); if(s.multiplier&&s.multiplier.on) o.push([s.multiplier.label+': '+usd(s.multiplier.price)]); o.push([s.markup.label+': '+usd(s.markup.price)],[Z.overhead+': '+usd(s.overhead.total)]); s.overhead.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); return o; }   /* no total of our own here: the Ring Builder's total on this page holds the stones, and ours is the stand-alone calculation */
 
   /* ---------- staff only: every stone line with its price. Customers get their price range from the Ring Builder itself, with the stones in it (contract D10); this card shows them no amount ---------- */
@@ -51,7 +56,7 @@
   function timed(ms){ var c=W.AbortController?new AbortController():null; if(c) setTimeout(function(){ c.abort(); },ms); return c?{ signal:c.signal }:{}; }
   function wantPrice(r){
     if(!token()){ price=null; ask=''; A.state.price=null; return; }
-    var k=JSON.stringify({ design:{ baseMetal:r.bm, ringWidth:r.w, profile:r.p, finish:r.f, sleeve:r.sl, ringSize:r.sz, strips:r.st }, stones:J.pack(st) }), tok=token(); if(k+tok===ask) return; ask=k+tok; price=null; var my=++seq; clearTimeout(ptimer);
+    var L=listing(), k=JSON.stringify(Object.assign({ design:{ baseMetal:r.bm, ringWidth:r.w, profile:r.p, finish:r.f, sleeve:r.sl, ringSize:r.sz, strips:r.st }, stones:J.pack(st) },L?{ listing:L }:{})), tok=token(); if(k+tok===ask) return; ask=k+tok; price=null; var my=++seq; clearTimeout(ptimer);
     ptimer=setTimeout(function(){ fetch(SVC+'/stone-estimate',Object.assign(timed(10000),{ method:'POST', headers:Object.assign({ 'Content-Type':'application/json' },tok?{ Authorization:'Bearer '+tok }:{}), body:k })).then(function(x){ return x.json(); }).then(function(a){ if(my!==seq) return; price=a&&a.ok&&a.with_stones?a:null; A.state.price=price; later(); },function(){ if(my===seq) ask=''; }); },450);
   }
 
@@ -73,7 +78,7 @@
   function moved(r,t,b){ if(J.side(J.lay(t.layout))) return false; var a=J.zoneOf(r,t), z=J.zoneOf(r,b); return !a||a.id!==z.id; }
   function drop(){ forget(); price=null; ask=''; later(); }
   function view(){
-    var r=ring(); if(!r) return null; var why, b;
+    var r=counted(); if(!r) return null; var why, b;
     if(NET.lost) return { h:word('lost_title'), p:[[word('lost_text')]], b:[[word('lost_pick'),0,go],[T.drop,1,drop]], n:'' };   /* no 'your stones go along': they could not be read */
     if(off) return { h:word('off_title'), p:[[word('off_text')]], b:[[word('off_pick'),0,go],[T.drop,1,drop]], n:T.quote_info };
     if(st){ var F=J.faults(r,st), i=0; while(i<F.length&&!F[i]) i++; why=F[i]||''; var bad=st[i];
@@ -95,7 +100,7 @@
   /* ---------- the quote: the stones go along in the customer's note and in the design link, both of which the quote already has ---------- */
   function quoteText(){
     if(NET.lost) return word('quote_lost'); if(off) return J.say(word('quote_off'),{ stones:chosen() });
-    var r=st&&J&&ring(); if(!r) return ''; if(J.checkAll(r,st)) return T.quote_bad;
+    var r=st&&J&&counted(); if(!r) return ''; if(J.checkAll(r,st)) return T.quote_bad;
     return st.map(function(t,i){ return J.say(st.length>1?T.quote_many:T.quote_stones,{ n:i+1, of:st.length, line:J.line(r,t), place:J.where(r,t), bezel:t.set==='Bezel'?' '+J.say(T.quote_bezel,{ metal:J.name(t.bezel) }):'' }); }).join(' ');   /* no range in the note: the quote's own range holds the stones */
   }
   /* the 3D ring with stones, when this page was opened without it (a quote's link) and the 3D ring has not started yet */
@@ -104,7 +109,7 @@
   /* ---------- start ---------- */
   function start(c){
     cfg=c; J=W.JBJ_STONES.make(cfg); T=cfg.set.ring_builder_card; css();
-    if(typeof cfg.set.screen_texts.not_in==='string'&&cfg.set.screen_texts.not_in.trim()) NET.notInText=cfg.set.screen_texts.not_in; NET.days=cfg.set.keep_stones_days; NET.note=T.quote_note; NET.text=quoteText;
+    if(typeof cfg.set.screen_texts.not_in==='string'&&cfg.set.screen_texts.not_in.trim()) NET.notInText=cfg.set.screen_texts.not_in; NET.days=cfg.set.keep_stones_days; NET.note=T.quote_note; NET.text=quoteText; NET.resized=later;
     NET.when(function(){ try{ if(NET.st){ var a=[].concat(NET.st); st=J.cleanAll(a);
         if(!st||st.length<a.length){ off=true; NET.ready=true; NET.failed=false; NET.look(); }   /* a stone is no longer offered: the stones stay with the ring as they were chosen */
         else NET.set(J.pack(st)); if(st) core3(); } else NET.ready=true; later(); }catch(e){ J=st=null; NET.text=null; NET.ready=false; NET.fail(); } });
