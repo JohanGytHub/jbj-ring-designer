@@ -1,4 +1,4 @@
-/* STONE BUILDER in the Ring Builder, version 2026-12-31q: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
+/* STONE BUILDER in the Ring Builder, version 2026-12-31r: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
    Adds only: reads the ring through the Ring Builder's own record (window.__V2_BACK__), and changes nothing for a ring without stones.
    Which stones belong to the ring on this page, hiding every price of it from the customer, and putting the stones into the quote is the work of the safety net (window.__JBJ_STONES_NET__, made in
    part 369zo or data/stones-start.js); this file gives it the checked stones and the words. If anything here fails, or the stone price service does not answer, the Ring Builder works as without it.
@@ -44,13 +44,13 @@
   function token(){ try{ return staff()&&(_staffToken||staffStoredToken())||''; }catch(e){ return ''; } }
   function usd(n){ return n===null?cfg.set.staff_texts.missing:'$'+Number(n).toLocaleString('en-US',{ minimumFractionDigits:2, maximumFractionDigits:2 }); }
   function staffLines(){ var s=price&&price.staff, Z=cfg.set.staff_texts; if(!s||!token()) return []; var o=[[Z.title,'p']]; if(s.missing) o.push([J.say(Z.missing_note,{ n:s.missing }),'p']); if(cfg.placeholder_prices) o.push([Z.test,'n']); o.push([Z.ring+': '+usd(s.ring_total)]);
-    s.sets.forEach(function(x){ o.push([x.place+': '+usd(x.total)]); x.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); }); if(s.setup) o.push([Z.setup+': '+usd(s.setup)]); if(s.multiplier&&s.multiplier.on) o.push([s.multiplier.label+': '+usd(s.multiplier.price)]); o.push([s.markup.label+': '+usd(s.markup.price)],[Z.overhead+': '+usd(s.overhead.total)]); s.overhead.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); o.push([(s.missing?Z.total_missing:Z.total)+': '+usd(s.total),'p']); return o; }
+    s.sets.forEach(function(x){ o.push([x.place+': '+usd(x.total)]); x.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); }); if(s.setup) o.push([Z.setup+': '+usd(s.setup)]); if(s.multiplier&&s.multiplier.on) o.push([s.multiplier.label+': '+usd(s.multiplier.price)]); o.push([s.markup.label+': '+usd(s.markup.price)],[Z.overhead+': '+usd(s.overhead.total)]); s.overhead.rows.forEach(function(y){ o.push([y.label+': '+usd(y.price),'n']); }); return o; }   /* no total of our own here: the Ring Builder's total on this page holds the stones, and ours is the stand-alone calculation */
 
-  /* ---------- the price of the ring with these stones: for staff, and for customers only when the settings say so (customer_prices) ---------- */
+  /* ---------- staff only: every stone line with its price. Customers get their price range from the Ring Builder itself, with the stones in it (contract D10); this card shows them no amount ---------- */
   function money(n){ return '$'+Number(n).toLocaleString('en-US'); }
   function timed(ms){ var c=W.AbortController?new AbortController():null; if(c) setTimeout(function(){ c.abort(); },ms); return c?{ signal:c.signal }:{}; }
   function wantPrice(r){
-    if(cfg.customer_prices!==true&&!token()){ price=null; ask=''; A.state.price=null; return; }
+    if(!token()){ price=null; ask=''; A.state.price=null; return; }
     var k=JSON.stringify({ design:{ baseMetal:r.bm, ringWidth:r.w, profile:r.p, finish:r.f, sleeve:r.sl, ringSize:r.sz, strips:r.st }, stones:J.pack(st) }), tok=token(); if(k+tok===ask) return; ask=k+tok; price=null; var my=++seq; clearTimeout(ptimer);
     ptimer=setTimeout(function(){ fetch(SVC+'/stone-estimate',Object.assign(timed(10000),{ method:'POST', headers:Object.assign({ 'Content-Type':'application/json' },tok?{ Authorization:'Bearer '+tok }:{}), body:k })).then(function(x){ return x.json(); }).then(function(a){ if(my!==seq) return; price=a&&a.ok&&a.with_stones?a:null; A.state.price=price; later(); },function(){ if(my===seq) ask=''; }); },450);
   }
@@ -78,7 +78,7 @@
     if(off) return { h:word('off_title'), p:[[word('off_text')]], b:[[word('off_pick'),0,go],[T.drop,1,drop]], n:T.quote_info };
     if(st){ var F=J.faults(r,st), i=0; while(i<F.length&&!F[i]) i++; why=F[i]||''; var bad=st[i];
       if(why){ b=J.best(r,bad,J.rest(st,bad)); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,bad,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st[i]=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
-      wantPrice(r); return { h:T.has_title, p:st.map(function(t){ return [st.length>1?J.where(r,t)+': '+J.line(r,t):J.line(r,t)]; }).concat([[price&&price.low>0?J.say(T.price,{ low:money(price.low), high:money(price.high) }):'','p']],staffLines()), b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
+      wantPrice(r); return { h:T.has_title, p:st.map(function(t){ return [st.length>1?J.where(r,t)+': '+J.line(r,t):J.line(r,t)]; }).concat(staffLines()), b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
     if(J.start(r)) return { h:T.title, p:[[T.text]], b:[[T.add,0,go]], n:'' };
     why=J.ringWhy(r)||J.zones(r).map(J.zoneWhy).filter(Boolean)[0]||''; return { h:T.title, p:[[why]], b:[], n:'' };
   }
@@ -96,7 +96,7 @@
   function quoteText(){
     if(NET.lost) return word('quote_lost'); if(off) return J.say(word('quote_off'),{ stones:chosen() });
     var r=st&&J&&ring(); if(!r) return ''; if(J.checkAll(r,st)) return T.quote_bad;
-    return st.map(function(t,i){ return J.say(st.length>1?T.quote_many:T.quote_stones,{ n:i+1, of:st.length, line:J.line(r,t), place:J.where(r,t), bezel:t.set==='Bezel'?' '+J.say(T.quote_bezel,{ metal:J.name(t.bezel) }):'' }); }).concat([price&&price.low>0&&ask.indexOf(JSON.stringify(J.pack(st)))>0?J.say(T.quote_price,{ low:money(price.low), high:money(price.high) }):'', cfg.placeholder_prices&&cfg.customer_prices===true?T.quote_test:'']).filter(Boolean).join(' ');
+    return st.map(function(t,i){ return J.say(st.length>1?T.quote_many:T.quote_stones,{ n:i+1, of:st.length, line:J.line(r,t), place:J.where(r,t), bezel:t.set==='Bezel'?' '+J.say(T.quote_bezel,{ metal:J.name(t.bezel) }):'' }); }).join(' ');   /* no range in the note: the quote's own range holds the stones */
   }
   /* the 3D ring with stones, when this page was opened without it (a quote's link) and the 3D ring has not started yet */
   function core3(){ if(W.__NB_R3__) return; var u=me.getAttribute('data-ring'); if(!u) return; var x=el('script'); x.src=u; x.async=false; x.onload=later; D.head.appendChild(x); }
@@ -104,7 +104,7 @@
   /* ---------- start ---------- */
   function start(c){
     cfg=c; J=W.JBJ_STONES.make(cfg); T=cfg.set.ring_builder_card; css();
-    NET.show=cfg.customer_prices===true; NET.days=cfg.set.keep_stones_days; NET.note=T.quote_note; NET.text=quoteText;
+    if(typeof cfg.set.screen_texts.not_in==='string'&&cfg.set.screen_texts.not_in.trim()) NET.notInText=cfg.set.screen_texts.not_in; NET.days=cfg.set.keep_stones_days; NET.note=T.quote_note; NET.text=quoteText;
     NET.when(function(){ try{ if(NET.st){ var a=[].concat(NET.st); st=J.cleanAll(a);
         if(!st||st.length<a.length){ off=true; NET.ready=true; NET.failed=false; NET.look(); }   /* a stone is no longer offered: the stones stay with the ring as they were chosen */
         else NET.set(J.pack(st)); if(st) core3(); } else NET.ready=true; later(); }catch(e){ J=st=null; NET.text=null; NET.ready=false; NET.fail(); } });
