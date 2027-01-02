@@ -1,8 +1,8 @@
-/* STONE BUILDER in the Ring Builder, version 2026-12-31r: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
+/* STONE BUILDER in the Ring Builder, version 2027-01-01v: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
    Adds only: reads the ring through the Ring Builder's own record (window.__V2_BACK__), and changes nothing for a ring without stones.
-   Which stones belong to the ring on this page, hiding every price of it from the customer, and putting the stones into the quote is the work of the safety net (window.__JBJ_STONES_NET__, made in
+   Which stones belong to the ring on this page, showing or hiding its price range, and putting the stones into the quote is the work of the safety net (window.__JBJ_STONES_NET__, made in
    part 369zo or data/stones-start.js); this file gives it the checked stones and the words. If anything here fails, or the stone price service does not answer, the Ring Builder works as without it.
-   Stones that the settings no longer offer are not dropped: the ring stays a ring with stones (no price), the card says so, and a quote names them for staff. The same when a link names stones that cannot be read.
+   Stones that the settings no longer offer are not dropped: the ring stays a ring with stones (no range with the stones in it), the card says so, and a quote names them for staff. The same when a link names stones that cannot be read.
    The stones are kept on the customer's device in localStorage "jbj-stones-1" = { v, t, q: the ring's design link, r: that ring as it is now, st: the stones, l: 1 = from a link, not checked yet }. */
 (function(){
   'use strict';
@@ -18,9 +18,12 @@
   function keep(){ if(st) NET.set(J.pack(st)); }
   /* the same ring, with the size its stones are counted for: another one only while the size is unknown with a size group and the Ring Builder's answer named the size it used. The 3D ring keeps its own size, and so its own stones */
   function counted(){ var r=ring(); if(r&&typeof NET.countSize==='function') r.sz=NET.countSize(r.sz); return r; }
+  /* the stones are counted for another size than the page has AND at least one set has another number of stones there: one more sentence for the customer (owner, 2027-01-01; a fixed number, such as 3 stones together, is the same at every size: no sentence). Words: settings, screen_texts.count_for_size */
+  function forSize(q){ var r=ring(), w=cfg.set.screen_texts.count_for_size; return !r||r.sz===q.sz||!st.some(function(t){ return J.total(q,t)!==J.total(r,t); })?[]:[[J.say(typeof w==='string'&&w.trim()?w:SPARE.count_for_size,{ size:J.f(q.sz) })]]; }
   function listing(){ try{ return W.__NB_LISTING__&&W.__NB_LISTING__.get()||''; }catch(e){ return ''; } }
   /* words that an older stone-settings.json does not have yet; used only then */
-  var SPARE={ off_title:'Please look at your stones', off_text:'A stone you chose is no longer offered. Pick another stone or take the stones out.', off_pick:'Pick another stone', quote_off:'STONES: the customer chose stones that are no longer offered: {stones}. Please offer another stone.',
+  var SPARE={ count_for_size:'This number of stones is for ring size {size}, the size we use for your price until we know your exact size.',
+    off_title:'Please look at your stones', off_text:'A stone you chose is no longer offered. Pick another stone or take the stones out.', off_pick:'Pick another stone', quote_off:'STONES: the customer chose stones that are no longer offered: {stones}. Please offer another stone.',
     lost_title:'Your stones', lost_text:'We could not read the stones in this link. Pick them again, or request your quote and we will ask you about them.', lost_pick:'Pick the stones again', quote_lost:'STONES: the design link named stones that could not be read. Ask the customer which stones.' };
   function word(k){ return typeof T[k]==='string'&&T[k]?T[k]:SPARE[k]; }
   function chosen(){ return [].concat(NET.st||[]).map(function(t){ return [t.stone,t.cut,t.ct+' ct',t.set,t.layout].join(', '); }).join(' | '); }
@@ -83,7 +86,7 @@
     if(off) return { h:word('off_title'), p:[[word('off_text')]], b:[[word('off_pick'),0,go],[T.drop,1,drop]], n:T.quote_info };
     if(st){ var F=J.faults(r,st), i=0; while(i<F.length&&!F[i]) i++; why=F[i]||''; var bad=st[i];
       if(why){ b=J.best(r,bad,J.rest(st,bad)); return { h:T.bad_title, p:[[why]], b:(b?[[J.say(moved(r,bad,b)?T.fix_place:T.fix,{ ct:b.ct, place:low(J.zoneOf(r,b).name) }),0,function(){ st[i]=b; keep(); later(); }]]:[]).concat([[T.drop,1,drop]]), n:'' }; }
-      wantPrice(r); return { h:T.has_title, p:st.map(function(t){ return [st.length>1?J.where(r,t)+': '+J.line(r,t):J.line(r,t)]; }).concat(staffLines()), b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
+      wantPrice(r); return { h:T.has_title, p:st.map(function(t){ return [st.length>1?J.where(r,t)+': '+J.line(r,t):J.line(r,t)]; }).concat(forSize(r),staffLines()), b:[[T.change,0,go],[T.drop,1,drop]], n:T.quote_info }; }
     if(J.start(r)) return { h:T.title, p:[[T.text]], b:[[T.add,0,go]], n:'' };
     why=J.ringWhy(r)||J.zones(r).map(J.zoneWhy).filter(Boolean)[0]||''; return { h:T.title, p:[[why]], b:[], n:'' };
   }
