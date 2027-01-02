@@ -1,4 +1,4 @@
-/* STONE BUILDER in the Ring Builder, version 2027-01-01v: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
+/* STONE BUILDER in the Ring Builder, version 2027-01-02x: the "Add stones" card on the Inlays step and on the Summary, and the kept stones in the 3D ring.
    Adds only: reads the ring through the Ring Builder's own record (window.__V2_BACK__), and changes nothing for a ring without stones.
    Which stones belong to the ring on this page, showing or hiding its price range, and putting the stones into the quote is the work of the safety net (window.__JBJ_STONES_NET__, made in
    part 369zo or data/stones-start.js); this file gives it the checked stones and the words. If anything here fails, or the stone price service does not answer, the Ring Builder works as without it.

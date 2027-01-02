@@ -1,4 +1,4 @@
-/* STONE BUILDER, version 2027-01-01v: the screens of stones.html. No values here: names, rules and words come from /stone-config. Customers never see a price, they see a price RANGE;
+/* STONE BUILDER, version 2027-01-02x: the screens of stones.html. No values here: names, rules and words come from /stone-config. Customers never see a price, they see a price RANGE;
    staff (?staff, signed in) see every price. Opened for the Ring Builder (the own quote form is off), the range is the Ring Builder's own, asked of its /estimate with the stones in it,
    or the range of the ring alone with the sentence that the stones are not in it (contract D10, 2026-12-31), so the two pages cannot disagree. Stand-alone (own quote form on), the range is the stone service's own calculation (2027-01-01: always).
    The ring arrives as the Ring Builder's own design link (?design=..., unchanged) and goes back the same way. The stones travel beside it: ?stones= in this page's address

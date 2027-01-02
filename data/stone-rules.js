@@ -61,7 +61,12 @@ G.JBJ_STONES={ make:function(cfg){
     if(off(l)&&zones(r).length>1) return X.plain_ring_only;
     return '';
   }
-  function layWhy(r,z,l){ return layBlock(r,z,l)||(l.sizes_ct.some(function(c){ return sizeFits(z,l,c); })?'':X.no_size_fits); }
+  /* too narrow for every size: the smallest width this layout needs here, metal beside the stones included, and the width there is. Without the words with the numbers in the settings: the words without them */
+  function narrow(z,l){
+    var s=side(l), m=Math.min.apply(null,l.sizes_ct.map(function(c){ return Math.min.apply(null,sets(l).map(function(x){ return s?out(c,x)+2*SI.min_metal_each_side_mm.base_metal:need(l,c,x)+2*edge(z)+(off(l)?R.off_center.extra_room_mm:0); })); }));
+    return X.needs_mm?say(X.needs_mm,{ need:f(m), have:f(s?WALL:z.b-z.a) }):X.no_size_fits;
+  }
+  function layWhy(r,z,l){ return layBlock(r,z,l)||(l.sizes_ct.some(function(c){ return sizeFits(z,l,c); })?'':narrow(z,l)); }
   /* the place a kept set of stones means on this ring: same kind of place (inlay or ring metal) that holds the same middle */
   function zoneOf(r,t){ var a=t&&t.at; if(!a) return null; if(side(lay(t.layout))) return sideZones(r,t.pos)[0]||null; var w=Number(r.w), x=a.mid*w;
     return zones(r).filter(function(z){ return z.inlay===!!a.inlay&&x>z.a-E&&x<z.b+E; })[0]||null; }

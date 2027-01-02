@@ -1,4 +1,4 @@
-/* STONE BUILDER, version 2027-01-01v: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
+/* STONE BUILDER, version 2027-01-02x: starts "Add stones" in the Ring Builder. Asked for by the Ring Builder's late file data/redesign-inlays.js (part 369zo), so the page itself holds nothing of it.
    This small file is the only one without a version mark (asked for anew by the browser within minutes); it carries the marks of the others, so the Ring Builder needs no new build when they change.
    Asked for as "?3d" (a ring with stones): the 3D ring with stones first, then the Ring Builder's own 3D file (window.__JBJ_R3F__), also when the first one fails. */
 (function(){
@@ -6,12 +6,13 @@
   var W=window, D=document, me=D.currentScript, B='data/', R3=B+'stone-ring-3d.js?v=cece5d126bb6';
   function add(u,a,then){ var s=D.createElement('script'), k; s.async=false; for(k in a) s.setAttribute(k,a[k]); s.src=u; if(then) s.onload=s.onerror=then; (D.head||D.documentElement).appendChild(s); }
   if(me&&/[?&]3d/.test(me.src)){ if(W.__JBJ_R3F__&&!W.__NB_R3P__) add(R3,{},function(){ add(W.__JBJ_R3F__,{}); }); return; }
-  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2027-01-01v';
+  if(W.__JBJ_STONES_START__||W.__JBJ_ADD_STONES__) return; W.__JBJ_STONES_START__='2027-01-02x';
   /* ---------- THE SAFETY NET of a ring with stones (one text, in part 369zo and in data/stones-start.js; whichever runs first makes it). It needs no other file and no service. ----------
      It knows which stones belong to the ring on this page, puts them into every price request and every quote, and says so when the stones cannot be loaded.
      The price range (contract D10 with the Ring Builder, 2026-12-31): what shows follows the mark in the answer of the Ring Builder's price service.
      "in": the range, with the stones in it. "not_in": the range of the ring alone, always together with the sentence that it does not include the stones. "no_size": nothing of ours, that page has no range then.
-     While the answer is on its way, and with any other answer or none, every amount stays hidden. Signed-in staff see every amount.
+     While the answer is on its way, and with any other answer or none, every amount stays hidden, with one exception: after "not_in" because the stone prices came too late ("late"),
+     the price is asked once more; when the ring page can ask quietly, the range of the ring alone and its sentence stay on screen, on purpose, until that new answer is here. Signed-in staff see every amount.
      A link that names stones which cannot be read (N.lost) counts as a ring with stones: no range, and staff are told to ask.
      A ring without stones: it does nothing at all. */
   function net(){
@@ -53,7 +54,7 @@
       if(!k){ if(raw&&!ls&&!spent&&(!s||s.link)){ N.lost=true; fresh=true; } else if(mine&&o.x) N.lost=true; }
       return k;
     }
-    N=W.__JBJ_STONES_NET__={ v:'2027-01-01v', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
+    N=W.__JBJ_STONES_NET__={ v:'2027-01-02x', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
       /* data/add-stones.js: the stones as the settings allow them (null = none), and later changes */
       set:function(st){ N.ready=true; N.failed=false; if(!st){ N.out(); return; } N.st=st; N.lost=false; N.own=true; write(); look(); card(); },
       out:function(){ N.st=null; N.lost=false; mark(); try{ store('localStorage').removeItem(KEY); }catch(e){} clean(); look(); card(); },
@@ -200,8 +201,8 @@
   function load(){
     clearTimeout(tm); tm=setTimeout(N.fail,8000);   /* whatever hangs: after this time the customer is told */
     if(W.__JBJ_ADD_STONES__){ if(N.again) N.again(); return; }
-    add(B+'stone-rules.js?v=d6c3e41fd070',{},function(e){ if(e&&e.type==='error') N.fail(); });
-    add(B+'add-stones.js?v=86b675174d88',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
+    add(B+'stone-rules.js?v=3903a0773bd6',{},function(e){ if(e&&e.type==='error') N.fail(); });
+    add(B+'add-stones.js?v=95b22b820e5a',{ 'data-ring':R3, 'data-service':'https://jbj-stone-quote-test.johan-475.workers.dev' },function(){ if(!W.__JBJ_ADD_STONES__) N.fail(); });
   }
   N.retry=load; load();
 })();
