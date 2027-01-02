@@ -6016,7 +6016,7 @@ void 'nb-s7-p3b-369w1';
       if(!k){ if(raw&&!ls&&!spent&&(!s||s.link)){ N.lost=true; fresh=true; } else if(mine&&o.x) N.lost=true; }
       return k;
     }
-    N=W.__JBJ_STONES_NET__={ v:'2027-01-01v', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
+    N=W.__JBJ_STONES_NET__={ v:'2027-01-02x', st:null, lost:false, own:false, ready:false, failed:false, decided:false, show:false, text:null, note:'CUSTOMER NOTE:', retry:null, days:0,
       set:function(st){ N.ready=true; N.failed=false; if(!st){ N.out(); return; } N.st=st; N.lost=false; N.own=true; write(); look(); card(); },
       out:function(){ N.st=null; N.lost=false; mark(); try{ store('localStorage').removeItem(KEY); }catch(e){} clean(); look(); card(); },
       fail:function(){ if(!N.ready&&!N.text&&(N.st||N.lost)){ N.failed=true; card(); } },
